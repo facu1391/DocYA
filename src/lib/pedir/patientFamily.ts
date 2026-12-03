@@ -5,6 +5,7 @@ export type PatientFamilyMember = {
   full_name: string;
   document_type: string;
   document_number?: string | null;
+  document_country?: string | null;
   birth_date: string;
   sex: string;
   relationship: string;

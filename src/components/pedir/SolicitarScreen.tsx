@@ -3,7 +3,8 @@
 import { patientFetch } from "@/lib/pedir/session";
 
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { getCountries } from "libphonenumber-js";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -34,7 +35,9 @@ const fechaLocalISO = () => {
 
 const familiarVacio = {
   full_name: "",
+  document_type: "dni",
   document_number: "",
+  document_country: "AR",
   birth_date: "",
   sex: "",
   relationship: "",
@@ -45,6 +48,18 @@ const familiarVacio = {
   address_province: "",
   address_locality: "",
 };
+
+const familyDocumentTypes = new Map([
+  ["dni", "DNI"],
+  ["pasaporte", "Pasaporte"],
+  ["ci", "Cédula de identidad"],
+  ["otro", "Otro"],
+]);
+
+const countryNames = new Intl.DisplayNames(["es"], { type: "region" });
+const documentCountries = getCountries()
+  .map(code => ({ code, name: countryNames.of(code) ?? code }))
+  .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 function fechaFamiliar(value: string) {
   const [year, month, day] = value.split("-");
@@ -175,6 +190,11 @@ export default function SolicitarScreen() {
   const [availableRewards, setAvailableRewards] = useState(0);
   const [referralAttemptKey, setReferralAttemptKey] = useState<string | null>(null);
   const { dark, bg, brandBorder: border, text, muted, inputBg, headerBg, logo } = usePedirTheme();
+  const familyFieldStyle: CSSProperties = {
+    width: "100%", minHeight: 52, marginTop: 6, background: dark ? "#102730" : "#fff",
+    border: `1px solid ${border}`, borderRadius: 14, padding: "13px 14px", color: text,
+    colorScheme: dark ? "dark" : "light", fontSize: 16, boxSizing: "border-box", fontFamily: "inherit",
+  };
   const permiteEfectivo = tipo !== "teleconsulta";
   const categoriaConsulta = esPediatria ? "pediatria" : "adultos";
   const datosPediatricos = useMemo(() => paraOtraPersona
@@ -309,12 +329,16 @@ export default function SolicitarScreen() {
     if (!nuevoFamiliar.full_name.trim() || !nuevoFamiliar.document_number.trim() || !nuevoFamiliar.birth_date || !nuevoFamiliar.sex.trim() || !nuevoFamiliar.relationship.trim()) {
       return notify("Completá los datos de la persona antes de guardarla.", false);
     }
+    if (!nuevoFamiliar.document_country) {
+      return notify("Seleccioná el país que emitió el documento.", false);
+    }
     setGuardandoFamiliar(true);
     try {
       const member = await createPatientFamilyMember(user.access_token, {
         full_name: nuevoFamiliar.full_name.trim(),
-        document_type: "dni",
+        document_type: nuevoFamiliar.document_type,
         document_number: nuevoFamiliar.document_number.trim(),
+        document_country: nuevoFamiliar.document_country,
         birth_date: nuevoFamiliar.birth_date,
         sex: nuevoFamiliar.sex.trim(),
         relationship: nuevoFamiliar.relationship.trim(),
@@ -474,7 +498,7 @@ export default function SolicitarScreen() {
       if (edad >= 18 && esPediatria) { notify("Para esta persona elegí atención de adultos.", false); return false; }
       if (edad >= 18 && !recipientAuthorized) { notify("Confirmá la autorización del paciente.", false); return false; }
       if (!pacienteMenorNombre.trim()) { notify(t.solicitar.nombreNinio, false); return false; }
-      if (!pacienteMenorDni.trim()) { notify(t.solicitar.dniNinio, false); return false; }
+      if (!pacienteMenorDni.trim()) { notify("Completá el número de documento de la persona atendida.", false); return false; }
       const fecha = pacienteMenorFechaNacimiento.trim();
       if (!fecha || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(fecha)) || fecha > fechaLocalISO()) {
         notify(t.solicitar.fechaFormato, false);
@@ -822,6 +846,8 @@ export default function SolicitarScreen() {
                     <div className="family-member-grid" role="radiogroup" aria-label="Elegí quién recibirá la atención">
                       {familiares.map(member => {
                         const seleccionado = familiarSeleccionadoId === member.id;
+                        const documentType = familyDocumentTypes.get(member.document_type) ?? "Documento";
+                        const documentCountry = documentCountries.find(country => country.code === member.document_country);
                         return (
                           <button
                             key={member.id}
@@ -844,7 +870,9 @@ export default function SolicitarScreen() {
                               </span>
                             </span>
                             <span style={{ display: "block", marginTop: 13, paddingTop: 11, borderTop: `1px solid ${border}`, color: muted, fontSize: 12.5, lineHeight: 1.55 }}>
-                              DNI {member.document_number || "Sin informar"} · {fechaFamiliar(member.birth_date)} · {sexoFamiliar(member.sex)}
+                              {documentType} {member.document_number || "Sin informar"}
+                              {documentCountry && ` · ${documentCountry.name}`}
+                              {` · ${fechaFamiliar(member.birth_date)} · ${sexoFamiliar(member.sex)}`}
                             </span>
                           </button>
                         );
@@ -1172,15 +1200,61 @@ export default function SolicitarScreen() {
                 <input autoFocus value={nuevoFamiliar.full_name} onChange={e => setNuevoFamiliar(current => ({ ...current, full_name: e.target.value }))} placeholder={t.solicitar.nombreApellido} style={{ width: "100%", minHeight: 52, marginTop: 6, background: dark ? "#102730" : "#fff", border: `1px solid ${border}`, borderRadius: 14, padding: "13px 14px", color: text, fontSize: 16, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
               </label>
               <label style={{ color: muted, fontSize: 12, fontWeight: 750 }}>
-                DNI
-                <input value={nuevoFamiliar.document_number} onChange={e => setNuevoFamiliar(current => ({ ...current, document_number: e.target.value.replace(/\D/g, "") }))} placeholder="DNI" inputMode="numeric" style={{ width: "100%", minHeight: 52, marginTop: 6, background: dark ? "#102730" : "#fff", border: `1px solid ${border}`, borderRadius: 14, padding: "13px 14px", color: text, fontSize: 16, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
+                Tipo de documento
+                <select
+                  value={nuevoFamiliar.document_type}
+                  onChange={event => {
+                    const documentType = event.target.value;
+                    setNuevoFamiliar(current => ({
+                      ...current,
+                      document_type: documentType,
+                      document_number: "",
+                      document_country: documentType === "dni" ? "AR" : "",
+                    }));
+                  }}
+                  style={familyFieldStyle}
+                >
+                  {Array.from(familyDocumentTypes, ([type, label]) => <option key={type} value={type}>{label}</option>)}
+                </select>
+              </label>
+              <label style={{ color: muted, fontSize: 12, fontWeight: 750 }}>
+                Número de documento
+                <input
+                  value={nuevoFamiliar.document_number}
+                  onChange={event => {
+                    const value = event.target.value;
+                    setNuevoFamiliar(current => ({
+                      ...current,
+                      document_number: current.document_type === "dni" ? value.replace(/\D/g, "") : value,
+                    }));
+                  }}
+                  inputMode={nuevoFamiliar.document_type === "dni" ? "numeric" : "text"}
+                  required
+                  maxLength={40}
+                  style={familyFieldStyle}
+                />
+              </label>
+              <label style={{ color: muted, fontSize: 12, fontWeight: 750 }}>
+                País emisor del documento
+                <select
+                  value={nuevoFamiliar.document_country}
+                  onChange={event => {
+                    const country = event.target.value;
+                    setNuevoFamiliar(current => ({ ...current, document_country: country }));
+                  }}
+                  required
+                  style={familyFieldStyle}
+                >
+                  <option value="">Seleccioná un país</option>
+                  {documentCountries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                </select>
               </label>
               <label style={{ color: muted, fontSize: 12, fontWeight: 750 }}>
                 Fecha de nacimiento
                 <input type="date" required max={fechaLocalISO()} value={nuevoFamiliar.birth_date} onChange={e => setNuevoFamiliar(current => ({ ...current, birth_date: e.target.value }))} style={{ width: "100%", minHeight: 52, marginTop: 6, background: dark ? "#102730" : "#fff", border: `1px solid ${border}`, borderRadius: 14, padding: "13px 14px", color: text, colorScheme: dark ? "dark" : "light", fontSize: 16, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
               </label>
               <label style={{ color: muted, fontSize: 12, fontWeight: 750 }}>
-                Sexo
+                Sexo para documentos médicos
                 <select value={nuevoFamiliar.sex} onChange={e => setNuevoFamiliar(current => ({ ...current, sex: e.target.value }))} required style={{ width: "100%", minHeight: 52, marginTop: 6, background: dark ? "#102730" : "#fff", border: `1px solid ${border}`, borderRadius: 14, padding: "13px 14px", color: nuevoFamiliar.sex ? text : muted, colorScheme: dark ? "dark" : "light", fontSize: 16, outline: "none", boxSizing: "border-box", fontFamily: "inherit", cursor: "pointer" }}>
                   <option value="">Seleccionar</option>
                   <option value="masculino">{t.perfil.masculino}</option>
@@ -1192,7 +1266,10 @@ export default function SolicitarScreen() {
                 Vínculo
                 <input value={nuevoFamiliar.relationship} onChange={e => setNuevoFamiliar(current => ({ ...current, relationship: e.target.value }))} placeholder="Ej.: hijo, hija, nieto/a" style={{ width: "100%", minHeight: 52, marginTop: 6, background: dark ? "#102730" : "#fff", border: `1px solid ${border}`, borderRadius: 14, padding: "13px 14px", color: text, fontSize: 16, outline: "none", boxSizing: "border-box", fontFamily: "inherit" }} />
               </label>
-              <label style={{ color: muted, fontWeight: 750, fontSize: 12 }}>Teléfono del paciente (opcional)<input type="tel" value={nuevoFamiliar.phone} onChange={e => setNuevoFamiliar(current => ({...current, phone: e.target.value}))} style={{ width: "100%", minHeight: 52, marginTop: 6, padding: 14, borderRadius: 14, border: `1px solid ${border}`, background: dark ? "#102730" : "#fff", color: text, fontSize: 16, boxSizing: "border-box" }} /></label>
+              <label style={{ color: muted, fontWeight: 750, fontSize: 12 }}>
+                Teléfono del paciente (opcional)
+                <input type="tel" placeholder="+54… / +55…" maxLength={50} value={nuevoFamiliar.phone} onChange={e => setNuevoFamiliar(current => ({ ...current, phone: e.target.value }))} style={familyFieldStyle} />
+              </label>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 10, padding: "0 22px 22px" }}>
