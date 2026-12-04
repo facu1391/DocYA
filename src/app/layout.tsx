@@ -10,7 +10,15 @@ import { Toaster } from "react-hot-toast";
 import AdvertisingMeasurement from "@/components/marketing/AdvertisingMeasurement";
 
 const SITE_URL = "https://www.docya.com.ar";
-const OG_IMAGE = `${SITE_URL}/og/og-docya.jpg.png`;
+const SOCIAL_TITLE = "DocYa | Atención médica bajo demanda";
+const SOCIAL_DESCRIPTION =
+  "Pedí un médico a domicilio o realizá una teleconsulta desde cualquier lugar de Argentina";
+const SOCIAL_IMAGE = {
+  url: `${SITE_URL}/og/docya-atencion-medica-v2.png`,
+  width: 1200,
+  height: 630,
+  alt: "DocYa. Tu médico, estés donde estés",
+};
 const DOCYA_LOGO_URL = "https://res.cloudinary.com/dqsacd9ez/image/upload/v1788908618/docyanuevo_f1ukcy.png";
 
 export const viewport: Viewport = {
@@ -74,25 +82,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "DocYa — Médico a domicilio",
+    title: SOCIAL_TITLE,
     siteName: "DocYa",
-    description:
-      "Pedí un médico a domicilio, teleconsulta o enfermería desde DocYa. Profesionales verificados y pagos seguros.",
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "DocYa — Atención médica y de enfermería a domicilio",
-      },
-    ],
+    description: SOCIAL_DESCRIPTION,
+    images: [{ ...SOCIAL_IMAGE, type: "image/png" }],
     locale: "es_AR",
   },
   twitter: {
     card: "summary_large_image",
-    title: "DocYa — Médico a domicilio",
-    description: "Pedí un médico a domicilio, teleconsulta o enfermería desde DocYa. Profesionales verificados y pagos seguros.",
-    images: [OG_IMAGE],
+    title: SOCIAL_TITLE,
+    description: SOCIAL_DESCRIPTION,
+    images: [SOCIAL_IMAGE],
     site: "@docya_ar",
   },
   icons: {
