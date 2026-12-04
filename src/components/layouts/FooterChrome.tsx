@@ -16,8 +16,8 @@ export default function FooterChrome() {
   return (
     <>
       <Footer />
-      {pathname !== "/" && <FloatingCTA />}
-      <ScrollToTopButton />
+      {pathname !== "/" && pathname !== "/vision" && <FloatingCTA />}
+      {pathname !== "/vision" && <ScrollToTopButton />}
     </>
   );
 }

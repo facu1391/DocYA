@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sun, Moon, Menu, X, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useI18n, Locale } from "@/lib/i18n/context";
+import { useI18n } from "@/lib/i18n/context";
 
 import ConfirmModal from "@/components/common/ConfirmModal";
 import LoadingSplash from "@/components/common/LoadingSplash";
@@ -19,7 +19,8 @@ const DOCYA_LOGO_URL = "https://res.cloudinary.com/dqsacd9ez/image/upload/v17889
 export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname() ?? "";
-  const useCompactNav = ["/", "/teleconsulta-ads", "/certificados"].includes(pathname);
+  const isVision = pathname === "/vision";
+  const homeAnchor = isVision ? "/" : "";
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -48,10 +49,12 @@ export default function Navbar() {
   const isGraciasPaciente = pathname === "/gracias" && aud === "paciente";
 
   const isPublicAudience =
-    isGraciasPaciente ||
+    isVision || isGraciasPaciente ||
     PUBLIC_PREFIXES.some((p) => (p === "/" ? pathname === "/" : pathname.startsWith(p)));
 
   const inProArea = !isPublicAudience;
+  const useCompactNav = isPublicAudience;
+  const visionLabel = locale === "es" ? "Nuestra visión" : "Our vision";
 
   const LOGOS = isPublicAudience
     ? { light: DOCYA_LOGO_URL, dark: DOCYA_LOGO_URL, alt: "DocYa" }
@@ -101,7 +104,7 @@ export default function Navbar() {
   return (
     <>
       <header
-        style={pathname === "/" ? { background: "#071b25ed", borderColor: "#ffffff12", backdropFilter: "blur(18px)" } : undefined}
+        style={pathname === "/" || isVision ? { background: "#071b25ed", borderColor: "#ffffff12", backdropFilter: "blur(18px)" } : undefined}
         className={[
           "sticky top-0 z-50 w-full border-b",
           "border-[var(--nav-border)]",
@@ -121,30 +124,34 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <div className={`${useCompactNav ? "hidden lg:flex" : "hidden md:flex"} items-center gap-6 text-sm font-medium`}>
+          <div className={`${useCompactNav ? "hidden lg:flex" : "hidden md:flex"} items-center gap-4 xl:gap-6 text-sm font-medium`}>
             {isPublicAudience ? (
               <>
-                <a href="#inicio" className={publicSectionCls}>
+                <a href={`${homeAnchor}#inicio`} className={publicSectionCls}>
                   {t.nav.inicio}
                 </a>
-                <a href={pathname === "/" ? "#consulta" : "#ia"} className={publicSectionCls}>
-                  {pathname === "/" ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
+                <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicSectionCls}>
+                  {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
                 </a>
-                <a href="#como-funciona" className={publicSectionCls}>
+                <a href={`${homeAnchor}#como-funciona`} className={publicSectionCls}>
                   {t.nav.comoFunciona}
                 </a>
-                <a href="#cobertura" className={publicSectionCls}>
+                <a href={`${homeAnchor}#cobertura`} className={publicSectionCls}>
                   {t.nav.cobertura}
                 </a>
-                <a href="#precios" className={publicSectionCls}>
+                <a href={`${homeAnchor}#precios`} className={publicSectionCls}>
                   {t.nav.precios}
                 </a>
+
+                <Link href="/vision" className={`${publicSectionCls} whitespace-nowrap`} aria-current={isVision ? "page" : undefined}>
+                  {visionLabel}
+                </Link>
 
                 <Link href="/profesionales" className={publicSectionCls}>
                   {t.nav.profesionales}
                 </Link>
 
-                <a href="#descargar" className="btn-primary h-9 px-4">
+                <a href={`${homeAnchor}#descargar`} className="btn-primary h-9 px-4">
                   {t.nav.descargarApp}
                 </a>
 
@@ -251,6 +258,7 @@ export default function Navbar() {
               className="text-white hover:bg-white/10"
               aria-label="Menu"
               aria-expanded={open}
+              aria-controls="site-mobile-menu"
               onClick={() => setOpen((v) => !v)}
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -260,7 +268,7 @@ export default function Navbar() {
 
         {/* Mobile menu (solo Pro) */}
         {!isPublicAudience && (
-          <div
+          <div id="site-mobile-menu"
             className={[
               `${useCompactNav ? "lg:hidden" : "md:hidden"} overflow-hidden transition-[max-height] duration-300`,
               open ? "max-h-96" : "max-h-0",
@@ -304,31 +312,36 @@ export default function Navbar() {
         {/* Mobile menu (público) */}
         {isPublicAudience && (
           <div
+            id="site-mobile-menu"
+            inert={!open}
             className={[
-              `${useCompactNav ? "lg:hidden" : "md:hidden"} overflow-hidden transition-[max-height] duration-300`,
-              open ? "max-h-[420px]" : "max-h-0",
+              "lg:hidden overflow-y-auto transition-[max-height] duration-300 motion-reduce:transition-none",
+              open ? "max-h-[calc(100dvh-4rem)]" : "max-h-0",
             ].join(" ")}
           >
             <div className="container py-4 flex flex-col items-center text-center gap-3 text-sm font-medium">
-              <a href="#inicio" className={publicMobileSectionCls}>
+              <a href={`${homeAnchor}#inicio`} className={publicMobileSectionCls}>
                 {t.nav.inicio}
               </a>
-              <a href={pathname === "/" ? "#consulta" : "#ia"} className={publicMobileSectionCls}>
-                {pathname === "/" ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
+              <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicMobileSectionCls}>
+                {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
               </a>
-              <a href="#como-funciona" className={publicMobileSectionCls}>
+              <a href={`${homeAnchor}#como-funciona`} className={publicMobileSectionCls}>
                 {t.nav.comoFunciona}
               </a>
-              <a href="#cobertura" className={publicMobileSectionCls}>
+              <a href={`${homeAnchor}#cobertura`} className={publicMobileSectionCls}>
                 {t.nav.cobertura}
               </a>
-              <a href="#precios" className={publicMobileSectionCls}>
+              <a href={`${homeAnchor}#precios`} className={publicMobileSectionCls}>
                 {t.nav.precios}
               </a>
+              <Link href="/vision" className={publicMobileSectionCls} aria-current={isVision ? "page" : undefined} onClick={() => setOpen(false)}>
+                {visionLabel}
+              </Link>
               <Link href="/profesionales" className={publicMobileSectionCls}>
                 {t.nav.profesionales}
               </Link>
-              <a href="#descargar" className="btn-primary h-10 w-full max-w-xs justify-center">
+              <a href={`${homeAnchor}#descargar`} className="btn-primary h-10 w-full max-w-xs justify-center">
                 {t.nav.descargarApp}
               </a>
             </div>

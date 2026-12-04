@@ -17,6 +17,7 @@ export default function Footer({ audience, locale = "es" }: { audience?: "public
   const isPublicAudience = audience ? audience === "public" :
     pathname === "/" ||
     pathname === "/certificados" ||
+    pathname === "/vision" ||
     pathname.startsWith("/legal/pacientes") ||
     pathname.startsWith("/registro/paciente") ||
     pathname.startsWith("/gracias") ||
@@ -147,6 +148,11 @@ export default function Footer({ audience, locale = "es" }: { audience?: "public
                         <li>
                           <Link href="/centro-de-ayuda" className={chipLinkCls}>
                             {t("Centro de Ayuda")}
+                          </Link>
+                        </li>
+                        <li>
+                          <Link href="/vision" className={chipLinkCls} aria-current={pathname === "/vision" ? "page" : undefined}>
+                            {locale === "en" ? "Our vision" : "Nuestra visión"}
                           </Link>
                         </li>
                       </ul>
