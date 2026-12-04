@@ -24,7 +24,7 @@ export default function AdvertisingMeasurement() {
   const linked=useRef<string | null>(null);
   const adsLandingEntry=useRef(false);
   const canMeasure=publicMarketingPath(path) || path.startsWith("/pedir");
-  const visible=open && (manual || (path !== "/teleconsulta-ads" && publicMarketingPath(path)));
+  const visible=open && (manual || (!["/teleconsulta-ads", "/certificados"].includes(path) && publicMarketingPath(path)));
 
   useEffect(()=>{
 

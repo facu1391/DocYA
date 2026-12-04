@@ -29,6 +29,9 @@ export default function RegistroPacienteEmailForm() {
   const [error, setError] = useState("");
   const [emailRegistrado, setEmailRegistrado] = useState("");
   const codigoReferido = searchParams.get("ref")?.trim() || "";
+  const intent = searchParams.get("intencion");
+  const fromAds = searchParams.get("origen") === "ads" && (intent === "certificado" || intent === "teleconsulta");
+  const signInHref = fromAds ? `/pedir?intencion=${intent}&origen=ads` : "/pedir";
 
   const paises = useMemo(() => {
     const names = new Intl.DisplayNames(["es"], { type: "region" });
@@ -74,6 +77,7 @@ export default function RegistroPacienteEmailForm() {
           acepto_condiciones: true,
           acepta_terminos: true,
           codigo_referido: codigoReferido || undefined,
+          origen: fromAds ? "ads" : undefined,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -95,7 +99,7 @@ export default function RegistroPacienteEmailForm() {
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Enviamos un enlace de activación a <strong className="text-foreground">{emailRegistrado}</strong>. Activá la cuenta y después iniciá sesión con tu email y contraseña.
         </p>
-        <Link href="/pedir" className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-600 px-5 font-semibold text-white transition hover:bg-teal-700">
+        <Link href={signInHref} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-600 px-5 font-semibold text-white transition hover:bg-teal-700">
           Ir a iniciar sesión
         </Link>
       </div>
@@ -132,8 +136,8 @@ export default function RegistroPacienteEmailForm() {
       <button type="submit" disabled={submitting} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-teal-600 px-5 font-semibold text-white transition hover:bg-teal-700 disabled:cursor-wait disabled:opacity-60">
         {submitting ? "Creando cuenta…" : "Crear cuenta"}
       </button>
-      <p className="text-center text-sm text-muted-foreground">¿Ya tenés cuenta? <Link href="/pedir" className="font-semibold text-teal-600 hover:underline">Iniciá sesión</Link></p>
-      <p className="text-center text-sm text-muted-foreground">¿Preferís Google o Apple? <Link href="/registro/paciente" className="font-semibold text-teal-600 hover:underline">Volver al registro social</Link></p>
+      <p className="text-center text-sm text-muted-foreground">¿Ya tenés cuenta? <Link href={signInHref} className="font-semibold text-teal-600 hover:underline">Iniciá sesión</Link></p>
+      <p className="text-center text-sm text-muted-foreground">¿Preferís Google o Apple? <Link href={fromAds ? signInHref : "/registro/paciente"} className="font-semibold text-teal-600 hover:underline">Volver al registro social</Link></p>
     </form>
   );
 }

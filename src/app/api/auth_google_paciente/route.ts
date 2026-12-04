@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const upstream = await fetch(`${API_BASE}/auth/google`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id_token: idToken, codigo_referido: codigoReferido }),
+      body: JSON.stringify({ id_token: idToken, codigo_referido: codigoReferido, origen: "organic" }),
     });
 
     const text = await upstream.text();

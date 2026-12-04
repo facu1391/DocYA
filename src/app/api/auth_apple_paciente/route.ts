@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const upstream = await fetch(`${API_BASE}/auth/apple`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identity_token: identityToken, full_name: fullName, email, codigo_referido: codigoReferido }),
+      body: JSON.stringify({ identity_token: identityToken, full_name: fullName, email, codigo_referido: codigoReferido, origen: "organic" }),
     });
 
     const text = await upstream.text();

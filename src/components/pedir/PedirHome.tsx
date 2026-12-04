@@ -59,10 +59,14 @@ const notify = (msg: string, ok = true) => {
 
 export default function PedirHome() {
   const router = useRouter();
-  const intent = useSearchParams().get("intencion");
+  const params = useSearchParams();
+  const intent = params.get("intencion");
   const wantsCertificate = intent === "certificado";
   const wantsTeleconsulta = intent === "teleconsulta" || wantsCertificate;
-  const profileRoute = wantsTeleconsulta ? `/pedir/perfil?intencion=${intent}` : "/pedir/perfil";
+  const fromAds = wantsTeleconsulta && params.get("origen") === "ads";
+  const intentQuery = wantsTeleconsulta ? `?intencion=${intent}${fromAds ? "&origen=ads" : ""}` : "";
+  const profileRoute = `/pedir/perfil${intentQuery}`;
+  const registerRoute = fromAds ? `/registro/paciente/email${intentQuery}` : "/registro/paciente/email";
   const [deviceModalOpen, setDeviceModalOpen] = useState(false);
   const [telePediatricaPendiente, setTelePediatricaPendiente] = useState(false);
   const devicesTested = useRef(false);
@@ -198,7 +202,7 @@ export default function PedirHome() {
     try {
       const res = await fetch(`${API}/auth/google`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id_token: credential }),
+        body: JSON.stringify({ id_token: credential, origen: fromAds ? "ads" : "organic" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.detail || "Error con Google");
@@ -213,7 +217,7 @@ export default function PedirHome() {
     } catch (e) {
       notify(e instanceof Error ? e.message : t.pedir.errorLogin, false);
     } finally { setGoogleBusy(false); }
-  }, [router, t]);
+  }, [fromAds, profileRoute, router, t]);
 
   const handleEmailLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -273,7 +277,12 @@ export default function PedirHome() {
       const fullName  = [firstName, lastName].filter(Boolean).join(" ") || undefined;
       const res = await fetch(`${API}/auth/apple`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identity_token: token, full_name: fullName, email: resp.user?.email }),
+        body: JSON.stringify({
+          identity_token: token,
+          full_name: fullName,
+          email: resp.user?.email,
+          origen: fromAds ? "ads" : "organic",
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.detail || "Error con Apple");
@@ -289,7 +298,7 @@ export default function PedirHome() {
       if (e && typeof e === "object" && "error" in e && (e as { error: string }).error === "popup_closed_by_user") return;
       notify(e instanceof Error ? e.message : t.pedir.errorApple, false);
     } finally { setAppleBusy(false); }
-  }, [router, t]);
+  }, [fromAds, profileRoute, router, t]);
 
   const whatsappSupport = (
     <a
@@ -536,7 +545,7 @@ export default function PedirHome() {
 
                 <p style={{ margin: "14px 0 0", textAlign: "center", color: muted, fontSize: 13 }}>
                   {locale === "es" ? "¿No tenés cuenta?" : "Don't have an account?"} {" "}
-                  <Link href="/registro/paciente/email" style={{ color: "#0e9f93", fontWeight: 700, textDecoration: "none" }}>
+                  <Link href={registerRoute} style={{ color: "#0e9f93", fontWeight: 700, textDecoration: "none" }}>
                     {locale === "es" ? "Registrate con email" : "Sign up with email"}
                   </Link>
                 </p>

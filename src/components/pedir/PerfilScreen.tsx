@@ -102,8 +102,10 @@ export default function PerfilScreen() {
       const updated: PedirUser = { ...user, full_name: data.user?.full_name ?? nombreCompleto.trim(), perfil_completo: true };
       localStorage.setItem("pedir_user", JSON.stringify(updated));
       notify(t.perfil.exito);
-      const intent = new URLSearchParams(window.location.search).get("intencion");
-      router.push(intent === "teleconsulta" || intent === "certificado" ? `/pedir?intencion=${intent}` : "/pedir");
+      const params = new URLSearchParams(window.location.search);
+      const intent = params.get("intencion");
+      const ads = params.get("origen") === "ads" ? "&origen=ads" : "";
+      router.push(intent === "teleconsulta" || intent === "certificado" ? `/pedir?intencion=${intent}${ads}` : "/pedir");
     } catch (e) {
       notify(e instanceof Error ? e.message : t.perfil.errorGeneral, false);
     } finally {

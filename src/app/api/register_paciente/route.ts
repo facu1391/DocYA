@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
     body.email = String(body.email ?? "").toLowerCase().trim();
     body.full_name = String(body.full_name ?? "").trim();
     body.acepto_condiciones = Boolean(body.acepto_condiciones);
+    body.origen = body.origen === "ads" ? "ads" : "organic";
 
     const upstream = await fetch(`${API_BASE}/auth/register`, {
       method: "POST",

@@ -92,7 +92,7 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
     currencyDisplay: "code",
     minimumFractionDigits: 0,
   }).format(price);
-  const requestHref = certificados ? "/pedir?intencion=certificado" : "/pedir?intencion=teleconsulta";
+  const requestHref = certificados ? "/pedir?intencion=certificado&origen=ads" : "/pedir?intencion=teleconsulta&origen=ads";
   const requestLabel = certificados ? "Iniciar consulta por certificado" : "Solicitar teleconsulta";
   const requestButton = (
     <Link href={requestHref} onClick={recordClick} className={certificados ? homeStyles.homeButton + " w-full sm:w-auto" : "btn-primary inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl px-6 font-semibold sm:w-auto"}>
