@@ -1,4 +1,22 @@
 export const en = {
+  paypalCheckout: {
+    option: "Pay in US dollars through PayPal.",
+    before: "You'll see the total in US dollars before confirming in PayPal.",
+    continue: "Continue with PayPal",
+    title: "Pay with PayPal",
+    description: "Once payment is confirmed, DocYa will start looking for a professional.",
+    open: "Go to PayPal",
+    verify: "Verify payment",
+    signIn: "Sign in to DocYa to continue.",
+    invalid: "This request link is invalid.",
+    checkError: "We couldn't verify the PayPal request. Please try again.",
+    confirming: "We're checking the payment with PayPal.",
+    canceled: "You canceled checkout. You can return to PayPal from this page.",
+    failed: "The PayPal order closed without a confirmed charge.",
+    refunding: "The PayPal refund is being processed.",
+    refunded: "PayPal confirmed the refund.",
+    back: "Back to DocYa",
+  },
   // Navbar
   nav: {
     inicio: "Home",

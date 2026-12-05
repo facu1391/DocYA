@@ -13,7 +13,7 @@ export default function ConversionObserver(){
         if(kind==='enfermero')return;
         startFlow(kind==='teleconsulta'?'teleconsulta':'domicilio');
       }
-      if(['/pedir/pago','/pedir/qr','/pedir/transferencia'].includes(path) && id){requestCreated(id);checkoutStarted(id);}
+      if(['/pedir/pago','/pedir/qr','/pedir/paypal','/pedir/transferencia'].includes(path) && id){requestCreated(id);checkoutStarted(id);}
     }catch{/* Measurement never blocks care. */}
   },[path,kind,id]);
   return null;

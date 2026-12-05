@@ -4,7 +4,7 @@ const rejectedTokens = new Set<string>();
 export const PATIENT_LOGIN_RETURN_KEY = "docya:patient-login-return";
 
 export function paymentLoginReturnPath(path: string): boolean {
-  return /^\/pedir\/(transferencia|pago|qr)(\?|$)/.test(path);
+  return /^\/pedir\/(transferencia|pago|qr|paypal)(\?|$)/.test(path);
 }
 
 export class PatientSessionError extends Error {

@@ -5,6 +5,7 @@ const noIndexHeaders = [
   "/gracias",
   "/pedir/filtro",
   "/pedir/pago",
+  "/pedir/paypal",
   "/pedir/consultas",
   "/pedir/buscando",
   "/pedir/pago_resultado",

@@ -145,6 +145,10 @@ export default function PedirHome() {
   useEffect(() => {
     if (!user) return;
     const qr = leerPagoPendienteLocal();
+    if (qr?.metodo_pago === "paypal" && String(qr.paciente_uuid) === String(user.id)) {
+      router.replace(`/pedir/paypal?consulta_id=${encodeURIComponent(qr.consulta_id)}`);
+      return;
+    }
     if (qr?.metodo_pago === "qr_mp" && qr.qr_url && qr.qr_order_id && qr.qr_amount && String(qr.paciente_uuid) === String(user.id)) {
       const query = new URLSearchParams({ consulta_id: String(qr.consulta_id), url: qr.qr_url, order_id: qr.qr_order_id, monto: qr.qr_amount });
       router.replace(`/pedir/qr?${query.toString()}`);

@@ -221,7 +221,7 @@ export async function recuperarConsultaPendienteGlobal(
     const data = await res.json();
     if (!data?.activa) {
       const pendiente = leerPagoPendienteLocal();
-      if (pendiente?.metodo_pago === "transferencia" || pendiente?.metodo_pago === "qr_mp") return null;
+      if (pendiente?.metodo_pago === "transferencia" || pendiente?.metodo_pago === "qr_mp" || pendiente?.metodo_pago === "paypal") return null;
       limpiarPagoPendiente();
       return null;
     }

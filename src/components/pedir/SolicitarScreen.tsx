@@ -74,7 +74,7 @@ function sexoFamiliar(value: string) {
 }
 
 type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean; access_token?: string };
-type MetodoPago = "tarjeta" | "saldo_mp" | "transferencia" | "efectivo" | "referral_voucher" | "qr_mp";
+type MetodoPago = "tarjeta" | "saldo_mp" | "transferencia" | "efectivo" | "referral_voucher" | "qr_mp" | "paypal";
 type Tarifa = { tipo?: string; monto: number; descripcion?: string };
 type TranslationLanguage = "" | "en" | "pt-br";
 type TranslationQuote = {
@@ -130,6 +130,16 @@ export default function SolicitarScreen() {
   const [recipientAuthorized, setRecipientAuthorized] = useState(false);
   const paraOtraPersona = esPediatria || otraPersona;
   const [qrEnabled, setQrEnabled] = useState(false);
+  const [paypalEnabled, setPaypalEnabled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    patientFetch(`${API}/pagos/paypal/disponible`, { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (active) setPaypalEnabled(data?.enabled === true); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const TIPO_CONFIG = {
     medico:       { label: t.solicitar.tipos.medico,     ...TIPO_ICONS.medico },
@@ -142,11 +152,12 @@ export default function SolicitarScreen() {
     { id: "saldo_mp", icon: Wallet, label: t.solicitar.metodos.saldoTitle, sub: t.solicitar.metodos.saldoSub },
     { id: "tarjeta", icon: CreditCard, label: "Tarjeta de crédito/débito", sub: t.solicitar.metodos.tarjetaSub },
     ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "Mercado Pago", sub: "Pagá directamente desde tu cuenta" }] : []),
+    ...(paypalEnabled ? [{ id: "paypal" as const, icon: Wallet, label: "PayPal", sub: t.paypalCheckout.option }] : []),
     { id: "efectivo", icon: Banknote,   label: t.solicitar.metodos.efectivoTitle, sub: t.solicitar.metodos.efectivoSub },
   ];
 
   const METODOS_ONLINE = METODOS.filter(m => m.id !== "efectivo");
-  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta");
+  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta" || m.id === "paypal");
   const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "saldo_mp" || m.id === "transferencia");
 
   const cfg = TIPO_CONFIG[tipo] ?? TIPO_CONFIG.medico;
@@ -532,6 +543,28 @@ export default function SolicitarScreen() {
         if (retrySourceId) sessionStorage.removeItem(RETRY_REQUEST_HANDOFF_KEY);
       };
 
+      if (metodoPago === "paypal") {
+        if (!paypalEnabled || !user.access_token) throw new Error(t.paypalCheckout.checkError);
+        const result = await patientFetch(`${API}/consultas/crear_previa`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
+          body: JSON.stringify({
+            paciente_uuid: user.id, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, tipo,
+            canal_atencion: tipo === "teleconsulta" ? "teleconsulta" : "domicilio",
+            consentimiento_teleconsulta: tipo === "teleconsulta",
+            metodo_pago: "paypal", categoria_consulta: categoriaConsulta, provincia, localidad, canal_origen: "web",
+            ...datosAcceso, ...translationPayload, ...datosPediatricos,
+          }),
+        });
+        if (!result.ok) throw new Error(t.paypalCheckout.checkError);
+        const { consulta_id } = await result.json();
+        if (!consulta_id) throw new Error(t.paypalCheckout.checkError);
+        rememberRequest(consulta_id, "paypal");
+        guardarPagoPendiente({ consulta_id, tipo, paciente_uuid: user.id, metodo_pago: "paypal" });
+        router.push(`/pedir/paypal?consulta_id=${encodeURIComponent(consulta_id)}`);
+        return;
+      }
+
       if (metodoPago === "qr_mp") {
         if (!qrEnabled || !user.access_token) throw new Error("Mercado Pago no está disponible en este momento.");
         // Reserve the tab while the confirmation click still has browser activation.
@@ -733,7 +766,7 @@ export default function SolicitarScreen() {
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [validarSolicitud, user, tarifa, metodoPago, tipo, motivo, direccion, indicacionesDomicilio, lat, lng, categoriaConsulta, provincia, localidad, datosPediatricos, translationPayload, router, t, referralAttemptKey, qrEnabled, paraOtraPersona, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, pacienteMenorSexo, responsableVinculo, recipientAuthorized, retrySourceId, repetirConsultaId]);
+  }, [validarSolicitud, user, tarifa, metodoPago, tipo, motivo, direccion, indicacionesDomicilio, lat, lng, categoriaConsulta, provincia, localidad, datosPediatricos, translationPayload, router, t, referralAttemptKey, qrEnabled, paypalEnabled, paraOtraPersona, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, pacienteMenorSexo, responsableVinculo, recipientAuthorized, retrySourceId, repetirConsultaId]);
 
   if (!user || (retrySourceId && !retryReady)) return null;
   if (retryError) return <main style={{ maxWidth: 560, margin: "12vh auto", padding: 24, color: text, background: inputBg, border: `1px solid ${border}`, borderRadius: 22 }}><h1 style={{ fontSize: 22 }}>No pudimos recuperar tu solicitud</h1><p>{retryError}</p><Link href="/pedir" style={{ color: "#2dd4bf", fontWeight: 800 }}>Volver al inicio</Link></main>;
@@ -1093,7 +1126,8 @@ export default function SolicitarScreen() {
                 <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg }}><div style={{ display: "flex", justifyContent: "space-between" }}><span>Precio de la teleconsulta</span><strong>{formatPesos(tarifa?.monto)}</strong></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, color: "#a5b4fc" }}><span>Beneficio</span><strong>Teleconsulta gratis</strong></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, paddingTop: 14, borderTop: `1px solid ${border}`, fontSize: 18 }}><span>Total a pagar</span><strong>$0</strong></div></div>
               )}
               {metodoPago === "qr_mp" && <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg, lineHeight: 1.5 }}>Se prepara un cobro por {formatPesos(checkoutAmount)}. El pago se confirma antes de buscar un profesional. Si nadie acepta, te devolvemos el importe.</div>}
-              {metodoPago !== "efectivo" && metodoPago !== "transferencia" && metodoPago !== "referral_voucher" && metodoPago !== "qr_mp" && (
+              {metodoPago === "paypal" && <p style={{ color: muted, lineHeight: 1.6 }}>{t.paypalCheckout.before}</p>}
+              {metodoPago !== "efectivo" && metodoPago !== "transferencia" && metodoPago !== "referral_voucher" && metodoPago !== "qr_mp" && metodoPago !== "paypal" && (
                 <div style={{ borderRadius: 18, border: `1px solid ${border}`, background: inputBg, padding: "18px 16px", display: "flex", flexDirection: "column", gap: 14 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <ShieldCheck size={22} color={cfg.color} />
@@ -1158,7 +1192,7 @@ export default function SolicitarScreen() {
               ) : tarifaLoading ? (
                 <><Loader2 size={20} className="animate-spin" /> {t.solicitar.cargandoPrecio}</>
               ) : (
-                <>{metodoPago === "referral_voucher" ? "Solicitar teleconsulta gratis" : metodoPago === "efectivo" ? t.solicitar.solicitarBtn : metodoPago === "qr_mp" ? `Continuar con Mercado Pago - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "transferencia" ? `Pagar por transferencia - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "saldo_mp" ? `Autorizar y pedir teleconsulta - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : `${t.solicitar.autorizarPedir} ${cfg.label.toLowerCase()} - ${formatPesos(checkoutAmount, t.solicitar.cargando)}`} <ChevronRight size={20} /></>
+                <>{metodoPago === "referral_voucher" ? "Solicitar teleconsulta gratis" : metodoPago === "efectivo" ? t.solicitar.solicitarBtn : metodoPago === "paypal" ? t.paypalCheckout.continue : metodoPago === "qr_mp" ? `Continuar con Mercado Pago - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "transferencia" ? `Pagar por transferencia - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "saldo_mp" ? `Autorizar y pedir teleconsulta - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : `${t.solicitar.autorizarPedir} ${cfg.label.toLowerCase()} - ${formatPesos(checkoutAmount, t.solicitar.cargando)}`} <ChevronRight size={20} /></>
               )}
             </button>
             {tipo === "teleconsulta" && <a href={whatsappSupportUrl} target="_blank" rel="noreferrer" style={{ alignSelf: "center", color: muted, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>¿Tenés alguna duda? Hablá con nosotros por WhatsApp</a>}
