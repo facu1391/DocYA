@@ -43,26 +43,58 @@
 .page h2 { font-size: clamp(29px,3vw,42px); line-height: 1.17; letter-spacing: -.035em; font-weight: 600; margin: 0; }
 .page h3 { font-weight: 600; letter-spacing: -.02em; }
 .sectionIntro { max-width: 740px; }
-.access { padding: clamp(42px, 6vw, 72px) 0; background: #09232f; border-block: 1px solid #ffffff12; }
-.accessLead { margin: 16px 0 0; color: #bdcfd8; font-size: clamp(14px, 2vw, 17px); line-height: 1.75; }
-.accessGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
-.accessCard { padding: clamp(21px, 3vw, 32px); background: #0a1f2b; border: 1px solid #ffffff16; border-radius: 20px; }
-.accessCard h3 { margin: 0; font-size: clamp(19px, 2vw, 24px); line-height: 1.3; }
-.accessCard p { margin: 13px 0 0; color: #c1d2dc; font-size: 14px; line-height: 1.75; }
+.access { padding: clamp(38px, 5vw, 60px) 0; background: #09232f; border-block: 1px solid #ffffff12; }
+.accessLead { margin: 12px 0 0; color: #bdcfd8; font-size: 15px; line-height: 1.65; }
+.accessGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.accessCard, .accessData { padding: clamp(16px, 2vw, 24px); background: #0a1f2b; border: 1px solid #ffffff16; border-radius: 18px; }
+.accessCard h3 { margin: 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.3; }
+.accessCard p, .accessData p { margin: 8px 0 0; color: #c1d2dc; font-size: 13px; line-height: 1.6; }
+.accessEvidence { margin: 22px 0 18px; }
+.accessEvidence figcaption { margin-top: 8px; color: #a5bac6; font-size: 11px; line-height: 1.65; }
+.accessEvidence a { color: #82e2d5; }
+.accessData { background: #102e3b; }
+.accessData h3 { color: #c7dce4; font-size: 13px; line-height: 1.4; margin: 0 0 9px; }
+.waitStat { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; }
+.waitStat strong { color: var(--invest-teal); font-size: clamp(27px, 4vw, 44px); line-height: 1.05; letter-spacing: -.045em; }
+.waitIcons { display: flex; gap: 5px; color: #94acb9; }
+.waitIcons svg { width: clamp(17px, 2.7vw, 25px); height: auto; }
+.waitIcons svg:first-child { color: var(--invest-teal); fill: #36d6c238; }
+.riskBar { display: flex; height: 11px; overflow: hidden; border-radius: 999px; margin: 13px 0 10px; }
+.riskBar span { flex-basis: 0; }
+.riskLow { background: var(--invest-teal); }
+.riskMedium { background: #edb44d; }
+.riskHigh { background: #f18591; }
+.riskLegend, .triageRows, .waitCosts, .accessModes { margin: 0; padding: 0; list-style: none; }
+.riskLegend { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 6px; }
+.riskLegend strong { color: #f2f8fa; font-size: clamp(15px, 2.6vw, 24px); white-space: nowrap; }
+.riskLegend li:first-child strong { color: var(--invest-teal); }
+.riskLegend li > span { display: flex; align-items: center; gap: 5px; color: #c1d2dc; font-size: 11px; }
+.riskLegend i { flex: 0 0 6px; height: 6px; border-radius: 50%; }
+.triageRows { display: grid; gap: 6px; margin-top: 10px; }
+.triageRows li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #ffffff08; }
+.triageRows svg { flex-shrink: 0; color: #edb44d; }
+.triageRows li:first-child svg { color: #f18591; }
+.triageRows strong, .triageRows small { display: block; font-size: 13px; line-height: 1.45; }
+.triageRows small { color: #b6c9d4; font-size: 11px; }
+.waitCosts { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 10px; }
+.waitCosts li { display: flex; align-items: center; gap: 6px; color: #c1d2dc; font-size: 11px; }
+.waitCosts svg { color: #b1c8d2; flex-shrink: 0; }
 .accessSolution { background: #0c3038; border-color: #36d6c23d; }
 .accessSolution h3 { color: var(--invest-teal); }
-.visionLink { display: inline-flex; align-items: center; gap: 8px; margin-top: 19px; color: var(--invest-teal); font-size: 14px; font-weight: 600; }
+.accessModes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.accessModes li { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #36d6c240; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.accessModes svg { color: var(--invest-teal); flex-shrink: 0; }
+.accessImpact { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 14px clamp(16px, 2vw, 24px); border-inline-start: 3px solid var(--invest-teal); border-radius: 0 12px 12px 0; background: #36d6c210; }
+.accessImpact > svg { color: var(--invest-teal); flex-shrink: 0; }
+.accessImpact h3 { font-size: 14px; margin: 0; }
+.accessImpact p { margin: 3px 0 0; color: #c1d2dc; font-size: 13px; line-height: 1.55; }
+.visionLink { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; color: var(--invest-teal); font-size: 13px; font-weight: 600; flex-shrink: 0; }
 .visionLink:hover, .accessEvidence a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.visionLink svg { flex-shrink: 0; }
-.accessEvidence { margin: 26px 0 0; padding-top: 22px; border-top: 1px solid #ffffff21; }
-.accessEvidence ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; list-style: none; margin: 0; padding: 0; }
-.accessEvidence li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
-.accessEvidence li strong { color: var(--invest-teal); font-size: 23px; line-height: 1.25; white-space: nowrap; }
-.accessEvidence li span { flex: 1 1 11rem; color: #c1d2dc; font-size: 13px; line-height: 1.55; }
-.accessEvidence figcaption { margin-top: 14px; color: #a5bac6; font-size: 11px; line-height: 1.7; }
-.accessEvidence a { color: #82e2d5; white-space: nowrap; }
 @media (max-width: 760px) {
-  .accessGrid, .accessEvidence ul { grid-template-columns: minmax(0, 1fr); }
+  .accessGrid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .accessImpact { flex-wrap: wrap; align-items: flex-start; }
+  .accessImpact > div { flex: 1 1 calc(100% - 36px); }
+  .visionLink { margin-inline-start: 36px; }
 }
 .product { background: #eff5f4; color: #112c36; padding: 76px 0 60px; }
 .product .eyebrow, .business .eyebrow { color: #087c72; }
