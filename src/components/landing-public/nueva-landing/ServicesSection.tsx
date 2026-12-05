@@ -27,6 +27,11 @@ export default function ServicesSection({ en }: { en: boolean }) {
           <div className={styles.copy}>
             <h3 id="video-care-title">{en ? "Get care wherever you are." : "Atendete desde donde estés."}</h3>
             <p>{en ? "Connect by video call with an available doctor, without appointments and from anywhere in Argentina." : "Conectate por videollamada con un médico disponible, sin turnos y desde cualquier lugar de Argentina."}</p>
+            <p>
+              <Link href="/telemedicina" className="font-medium text-[var(--home-accent)] underline underline-offset-4" hrefLang="es-AR">
+                {en ? "Learn how telemedicine works in Argentina (Spanish)" : "Conocé cómo funciona la telemedicina en Argentina"}
+              </Link>
+            </p>
           </div>
           <div className={styles.phone}>
             <Image src="/how/teleconsulta.webp" alt={en ? "A medical video call in DocYa" : "Videollamada médica de DocYa desde el celular"} width={900} height={1472} sizes="(max-width: 760px) 300px, 380px" />
