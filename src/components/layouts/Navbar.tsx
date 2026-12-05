@@ -133,7 +133,13 @@ export default function Navbar() {
                 <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicSectionCls}>
                   {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
                 </a>
-                <a href={`${homeAnchor}#como-funciona`} className={publicSectionCls}>
+                <Link href="/vision" className={`${publicSectionCls} whitespace-nowrap`} aria-current={isVision ? "page" : undefined}>
+                  {visionLabel}
+                </Link>
+                <Link href="/vision" className={publicMobileSectionCls} aria-current={isVision ? "page" : undefined} onClick={() => setOpen(false)}>
+                {visionLabel}
+              </Link>
+              <a href={`${homeAnchor}#como-funciona`} className={publicSectionCls}>
                   {t.nav.comoFunciona}
                 </a>
                 <a href={`${homeAnchor}#cobertura`} className={publicSectionCls}>
@@ -142,10 +148,6 @@ export default function Navbar() {
                 <a href={`${homeAnchor}#precios`} className={publicSectionCls}>
                   {t.nav.precios}
                 </a>
-
-                <Link href="/vision" className={`${publicSectionCls} whitespace-nowrap`} aria-current={isVision ? "page" : undefined}>
-                  {visionLabel}
-                </Link>
 
                 <Link href="/profesionales" className={publicSectionCls}>
                   {t.nav.profesionales}
@@ -335,9 +337,6 @@ export default function Navbar() {
               <a href={`${homeAnchor}#precios`} className={publicMobileSectionCls}>
                 {t.nav.precios}
               </a>
-              <Link href="/vision" className={publicMobileSectionCls} aria-current={isVision ? "page" : undefined} onClick={() => setOpen(false)}>
-                {visionLabel}
-              </Link>
               <Link href="/profesionales" className={publicMobileSectionCls}>
                 {t.nav.profesionales}
               </Link>
