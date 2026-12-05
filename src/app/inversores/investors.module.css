@@ -44,57 +44,98 @@
 .page h3 { font-weight: 600; letter-spacing: -.02em; }
 .sectionIntro { max-width: 740px; }
 .access { padding: clamp(38px, 5vw, 60px) 0; background: #09232f; border-block: 1px solid #ffffff12; }
-.accessLead { margin: 12px 0 0; color: #bdcfd8; font-size: 15px; line-height: 1.65; }
-.accessGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.accessCard, .accessData { padding: clamp(16px, 2vw, 24px); background: #0a1f2b; border: 1px solid #ffffff16; border-radius: 18px; }
-.accessCard h3 { margin: 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.3; }
-.accessCard p, .accessData p { margin: 8px 0 0; color: #c1d2dc; font-size: 13px; line-height: 1.6; }
-.accessEvidence { margin: 22px 0 18px; }
-.accessEvidence figcaption { margin-top: 8px; color: #a5bac6; font-size: 11px; line-height: 1.65; }
-.accessEvidence a { color: #82e2d5; }
-.accessData { background: #102e3b; }
-.accessData h3 { color: #c7dce4; font-size: 13px; line-height: 1.4; margin: 0 0 9px; }
-.waitStat { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; }
-.waitStat strong { color: var(--invest-teal); font-size: clamp(27px, 4vw, 44px); line-height: 1.05; letter-spacing: -.045em; }
-.waitIcons { display: flex; gap: 5px; color: #94acb9; }
-.waitIcons svg { width: clamp(17px, 2.7vw, 25px); height: auto; }
+.accessLead { max-width: 800px; margin: 12px 0 0; color: #bdcfd8; font-size: 15px; line-height: 1.65; }
+.accessGrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
+.accessEvidence { margin: 24px 0 0; }
+.accessEvidence figcaption { margin-top: 9px; color: #a5bac6; font-size: 11px; line-height: 1.65; }
+.accessEvidence a { color: #82e2d5; text-decoration: underline; text-underline-offset: 3px; }
+.accessData, .accessOptions > li, .accessTriage, .accessOpportunities > li, .accessVision {
+  background: #0a1f2b; border: 1px solid #ffffff16; border-radius: 18px;
+}
+.accessData { padding: clamp(16px, 2vw, 24px); background: #102e3b; }
+.accessDataPrimary { border-color: #36d6c24d; background: linear-gradient(135deg, #14404a, #102e3b 70%); }
+.accessData h3 { color: #c7dce4; font-size: 13px; line-height: 1.4; margin: 0 0 8px; }
+.accessData p { margin: 6px 0 0; color: #d0e2e9; font-size: 13px; line-height: 1.55; }
+.riskStat, .waitStat { display: block; line-height: 1.1; letter-spacing: -.04em; }
+.riskStat { color: var(--invest-teal); font-size: clamp(42px, 5.2vw, 68px); }
+.waitStat { color: #f2f8fa; font-size: clamp(24px, 3.2vw, 38px); }
+.waitIcons { display: flex; gap: 6px; color: #94acb9; margin: 12px 0 10px; }
+.waitIcons svg { width: clamp(22px, 2.8vw, 34px); height: auto; }
 .waitIcons svg:first-child { color: var(--invest-teal); fill: #36d6c238; }
-.riskBar { display: flex; height: 11px; overflow: hidden; border-radius: 999px; margin: 13px 0 10px; }
+.riskBar { display: flex; height: 12px; overflow: hidden; border-radius: 999px; margin: 12px 0 8px; transform-origin: left center; }
 .riskBar span { flex-basis: 0; }
 .riskLow { background: var(--invest-teal); }
 .riskMedium { background: #edb44d; }
 .riskHigh { background: #f18591; }
-.riskLegend, .triageRows, .waitCosts, .accessModes { margin: 0; padding: 0; list-style: none; }
-.riskLegend { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 6px; }
-.riskLegend strong { color: #f2f8fa; font-size: clamp(15px, 2.6vw, 24px); white-space: nowrap; }
-.riskLegend li:first-child strong { color: var(--invest-teal); }
-.riskLegend li > span { display: flex; align-items: center; gap: 5px; color: #c1d2dc; font-size: 11px; }
+.riskLegend, .accessOptions, .triageRows, .waitCosts, .accessOpportunities { margin: 0; padding: 0; list-style: none; }
+.riskLegend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.riskLegend li { display: flex; align-items: center; gap: 5px; color: #c1d2dc; font-size: 11px; }
+.riskLegend strong { color: #f2f8fa; white-space: nowrap; }
 .riskLegend i { flex: 0 0 6px; height: 6px; border-radius: 50%; }
+.accessGroup { margin-top: clamp(22px, 3vw, 36px); }
+.accessHeading { margin: 0 0 12px; font-size: clamp(19px, 2.35vw, 29px); line-height: 1.25; }
+.accessOptions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+.accessOptions > li { padding: 16px clamp(14px, 2vw, 22px); }
+.accessOptions .accessOptionFocus {
+  background: linear-gradient(135deg, #12434a, #0c3038 75%);
+  border-color: #36d6c277; box-shadow: inset 0 2px var(--invest-teal);
+}
+.accessOptionHeading { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+.accessOptionHeading svg { color: #9fb8c5; flex-shrink: 0; }
+.accessOptionFocus .accessOptionHeading, .accessOptionFocus svg { color: var(--invest-teal); }
+.accessOptions h4, .accessTriage h4, .accessOpportunities h4 {
+  margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35;
+}
+.accessOptions ul { margin: 0; padding-inline-start: 16px; color: #c1d2dc; font-size: 13px; line-height: 1.55; list-style: disc; }
+.accessOptions ul li + li { margin-top: 3px; }
+.accessOptionFocus ul li::marker { color: var(--invest-teal); }
+.accessTriage { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; padding: clamp(16px, 2vw, 24px); }
+.accessTriage .accessHeading { margin-bottom: 6px; }
+.accessTriage p, .accessOpportunities p, .accessMarket, .accessVision p { margin: 0; color: #c1d2dc; font-size: 13px; line-height: 1.65; }
 .triageRows { display: grid; gap: 6px; margin-top: 10px; }
 .triageRows li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #ffffff08; }
 .triageRows svg { flex-shrink: 0; color: #edb44d; }
 .triageRows li:first-child svg { color: #f18591; }
 .triageRows strong, .triageRows small { display: block; font-size: 13px; line-height: 1.45; }
-.triageRows small { color: #b6c9d4; font-size: 11px; }
-.waitCosts { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 10px; }
-.waitCosts li { display: flex; align-items: center; gap: 6px; color: #c1d2dc; font-size: 11px; }
-.waitCosts svg { color: #b1c8d2; flex-shrink: 0; }
-.accessSolution { background: #0c3038; border-color: #36d6c23d; }
-.accessSolution h3 { color: var(--invest-teal); }
-.accessModes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
-.accessModes li { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #36d6c240; border-radius: 10px; font-size: 12px; font-weight: 600; }
-.accessModes svg { color: var(--invest-teal); flex-shrink: 0; }
-.accessImpact { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 14px clamp(16px, 2vw, 24px); border-inline-start: 3px solid var(--invest-teal); border-radius: 0 12px 12px 0; background: #36d6c210; }
-.accessImpact > svg { color: var(--invest-teal); flex-shrink: 0; }
-.accessImpact h3 { font-size: 14px; margin: 0; }
-.accessImpact p { margin: 3px 0 0; color: #c1d2dc; font-size: 13px; line-height: 1.55; }
-.visionLink { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; color: var(--invest-teal); font-size: 13px; font-weight: 600; flex-shrink: 0; }
-.visionLink:hover, .accessEvidence a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.triageRows small { color: #b6c9d4; font-size: 12px; }
+.waitCosts { display: grid; gap: 6px; margin-top: 10px; }
+.waitCosts li { display: flex; align-items: flex-start; gap: 8px; color: #c1d2dc; font-size: 13px; line-height: 1.45; }
+.waitCosts svg { color: #95bac5; flex-shrink: 0; }
+.accessOpportunities { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.accessOpportunities > li { padding: 16px; }
+.accessOpportunities svg { display: block; color: var(--invest-teal); margin-bottom: 8px; }
+.accessOpportunities p { margin-top: 6px; }
+.accessMarket { margin-top: 12px; }
+.accessMarket strong { color: var(--invest-teal); }
+.accessVision {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 26px;
+  padding: clamp(20px, 3vw, 32px); border-color: #36d6c255;
+  background: linear-gradient(115deg, #0f3a43, #0b2c39 70%);
+}
+.accessVision .accessHeading { color: #edfffc; }
+.accessVision p { max-width: 765px; }
+.accessVision p + p { margin-top: 8px; }
+.accessVision a { justify-self: start; }
+.accessVision a svg { flex-shrink: 0; }
+@keyframes accessGroupEntry { from { opacity: .65; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes accessRiskEntry { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .accessGroup { animation: accessGroupEntry ease-out both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+    .riskBar { animation: accessRiskEntry linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
+  }
+}
+@media (max-width: 960px) {
+  .accessOpportunities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
-  .accessGrid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .accessImpact { flex-wrap: wrap; align-items: flex-start; }
-  .accessImpact > div { flex: 1 1 calc(100% - 36px); }
-  .visionLink { margin-inline-start: 36px; }
+  .accessGrid, .accessOptions, .accessTriage, .accessVision { grid-template-columns: minmax(0, 1fr); }
+  .accessGrid, .accessOptions, .accessOpportunities { gap: 8px; }
+  .accessTriage { gap: 15px; }
+  .accessVision .primary { min-height: 44px; }
+}
+@media (max-width: 370px) {
+  .accessOpportunities { grid-template-columns: minmax(0, 1fr); }
 }
 .product { background: #eff5f4; color: #112c36; padding: 76px 0 60px; }
 .product .eyebrow, .business .eyebrow { color: #087c72; }
