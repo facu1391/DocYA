@@ -79,9 +79,44 @@ export default async function InvestorsPage({ searchParams }: PageProps) {
             </figure>
             <div className={styles.heroActions}>
               <p className={styles.heroPromise}>{t("Sin turnos. Sin salas de espera. Atención bajo demanda.")}</p>
-              <div className={styles.actions}><a href="#metricas" className={styles.primary}>{t("Conocer la oportunidad")} <ArrowDown size={17} aria-hidden="true" /></a><a href={founderContact} className={styles.secondary}>{t("Contactar al fundador")} <ArrowRight size={17} aria-hidden="true" /></a></div>
+              <div className={styles.actions}><a href="#problema" className={styles.primary}>{t("Conocer la oportunidad")} <ArrowDown size={17} aria-hidden="true" /></a><a href={founderContact} className={styles.secondary}>{t("Contactar al fundador")} <ArrowRight size={17} aria-hidden="true" /></a></div>
               <p className={styles.smallNote}>{t("Disponibilidad según zona y profesionales conectados.")}</p>
             </div>
+          </div>
+        </section>
+
+        <section id="problema" className={styles.access} aria-labelledby="investor-access-title">
+          <div className={styles.container}>
+            <div className={styles.sectionIntro}>
+              <h2 id="investor-access-title">{t("La atención que falta entre el turno y la guardia")}</h2>
+              <p className={styles.accessLead}>{t("Cuando conseguir un turno lleva días y hace falta una evaluación médica, muchas personas recurren a la guardia.")}</p>
+            </div>
+
+            <div className={styles.accessGrid}>
+              <article className={styles.accessCard}>
+                <h3>{t("La guardia prioriza por gravedad")}</h3>
+                <p>{t("Las guardias atienden urgencias y emergencias. En la evaluación inicial, llamada triaje, el equipo de salud determina quién necesita atención primero. Los casos más urgentes pasan antes, aunque hayan llegado después.")}</p>
+                <p>{t("Si el equipo clasifica un dolor de garganta leve, sin signos de alarma, como de baja prioridad, la persona puede esperar horas. A eso se pueden sumar el costo del traslado y la exposición a virus respiratorios al compartir la sala de espera con otros pacientes.")}</p>
+              </article>
+
+              <article className={`${styles.accessCard} ${styles.accessSolution}`}>
+                <h3>{t("DocYa lleva la consulta a casa")}</h3>
+                <p>{t("Para consultas de baja complejidad que pueden atenderse fuera del hospital, DocYa conecta al paciente con un médico matriculado disponible por videollamada o a domicilio, sin turno previo. Así puede recibir atención desde su casa, sin trasladarse a una sala de espera.")}</p>
+                <p>{t("El médico evalúa el cuadro e indica una derivación si hace falta atención hospitalaria.")}</p>
+                <Link href="/vision" className={styles.visionLink}>{t("Conocé nuestra visión")} <ArrowRight size={16} aria-hidden="true" /></Link>
+              </article>
+            </div>
+
+            <figure className={styles.accessEvidence}>
+              <ul>
+                <li><strong>{t("1 de cada 4")}</strong><span>{t("pacientes esperó más de dos horas en horarios de alta demanda.")}</span></li>
+                <li><strong>{t("84,5 %")}</strong><span>{t("de consultas de bajo riesgo, en promedio, entre los centros que midieron la gravedad.")}</span></li>
+              </ul>
+              <figcaption>
+                {t("Relevamiento de 28 centros privados, marzo a mayo de 2024.")}{" "}
+                <a href="https://comunicacion.adecra.org.ar/wp-content/uploads/2024/10/Cuadernillo-DM-IV-confecha.pdf#page=3">{t("Estudio de Adecra+Cedim")}</a>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
