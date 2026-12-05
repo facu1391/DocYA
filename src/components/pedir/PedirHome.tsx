@@ -29,6 +29,9 @@ const GOOGLE_CLIENT_ID =
   "327572770521-tom99oocat1tcp9pahlejsar4iu62lhg.apps.googleusercontent.com";
 const APPLE_SERVICE_ID = process.env.NEXT_PUBLIC_APPLE_SERVICE_ID || "com.docya.web";
 
+const CHRISTMAS_LOGO_START = Date.parse("2026-12-01T00:00:00-03:00");
+const CHRISTMAS_LOGO_END = Date.parse("2027-01-01T00:00:00-03:00");
+
 type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean; access_token?: string };
 type AppleWin = Window & { AppleID?: { auth?: { init: (c: object) => void; signIn: () => Promise<{ authorization: { id_token: string }; user?: { name?: { firstName?: string; lastName?: string }; email?: string } }> } } };
 type GoogleWin = Window & { google?: { accounts?: { id?: { initialize: (c: object) => void; renderButton: (el: HTMLElement, opts: object) => void } } } };
@@ -94,6 +97,24 @@ export default function PedirHome() {
   const [referralSummary, setReferralSummary] = useState<PatientReferralSummary | null>(null);
   const { dark, setTheme, homeBg: bg, cardBg, border, text, muted, headerBg, logo } = usePedirTheme();
   const { t, locale, setLocale } = useI18n();
+  const [showChristmasLogo, setShowChristmasLogo] = useState(false);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    function updateChristmasLogo() {
+      const now = Date.now();
+      setShowChristmasLogo(now >= CHRISTMAS_LOGO_START && now < CHRISTMAS_LOGO_END);
+
+      const nextChange = now < CHRISTMAS_LOGO_START ? CHRISTMAS_LOGO_START : CHRISTMAS_LOGO_END;
+      if (now < nextChange) {
+        // Browser timers cannot wait longer than about 24 days.
+        timer = window.setTimeout(updateChristmasLogo, Math.min(nextChange - now, 2_147_483_647));
+      }
+    }
+
+    updateChristmasLogo();
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const TRUST_STRIP = TRUST_ICONS.map((icon, i) => ({
     icon,
@@ -328,7 +349,14 @@ export default function PedirHome() {
         <header className="pedir-header pedir-app-shell" style={{ borderBottom: `1px solid ${border}`, background: headerBg, backdropFilter: "blur(14px)", position: "sticky", top: 0, zIndex: 50 }}>
           <div className="pedir-header-inner" style={{ maxWidth: 1200, margin: "0 auto" }}>
             <Link href={user ? "/pedir" : "/"} className="pedir-header-logo">
-              <Image src={logo} alt="DocYa" width={190} height={60} style={{ width: "clamp(150px, 22vw, 190px)", height: "auto", maxHeight: 60, objectFit: "contain", display: "block", flexShrink: 0 }} />
+              <Image
+                src={showChristmasLogo ? "/docya-logo-navidad.webp" : logo}
+                alt="DocYa"
+                width={showChristmasLogo ? 480 : 190}
+                height={showChristmasLogo ? 177 : 60}
+                unoptimized={showChristmasLogo}
+                style={{ width: "clamp(150px, 22vw, 190px)", height: "auto", maxHeight: 60, objectFit: "contain", display: "block", flexShrink: 0 }}
+              />
             </Link>
             <div className="pedir-header-controls">
             {user && (
