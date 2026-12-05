@@ -11,6 +11,7 @@ import {
 import { CareNetwork, WaitingRoom } from "./vision-illustrations";
 import TriageSimulation from "./triage-simulation";
 import ConnectedFuture from "./connected-future";
+import GuardEvidence from "./guard-evidence";
 import styles from "./vision.module.css";
 
 const title = "Nuestra visión | DocYa – La primera puerta de entrada a la salud";
@@ -159,6 +160,8 @@ export default function VisionPage() {
           </ul>
         </div>
       </section>
+
+      <GuardEvidence />
 
       <section className={`${styles.section} ${styles.paradigm}`} aria-labelledby="model-title">
         <div className={styles.container}>
