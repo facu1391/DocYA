@@ -1,4 +1,6 @@
 import { Cpu, DoorOpen, Hospital, House, Stethoscope, UserRound } from "lucide-react";
+import { createVisionTranslator } from "./copy";
+import type { Locale } from "@/lib/i18n/context";
 import styles from "./vision.module.css";
 
 const careNodes = [
@@ -6,11 +8,12 @@ const careNodes = [
   { label: "Profesionales", icon: Stethoscope },
   { label: "Hogares", icon: House },
   { label: "Hospitales", icon: Hospital },
-];
+] as const;
 
-export function CareNetwork() {
+export function CareNetwork({ locale }: { locale: Locale }) {
+  const t = createVisionTranslator(locale);
   return (
-    <figure className={styles.networkFigure} aria-label="DocYa conecta a través de la tecnología a pacientes y profesionales, en sus hogares y con el sistema hospitalario.">
+    <figure className={styles.networkFigure} aria-label={t("DocYa conecta a través de la tecnología a pacientes y profesionales, en sus hogares y con el sistema hospitalario.")}>
       <div className={styles.network} aria-hidden="true">
         <svg viewBox="0 0 500 410" preserveAspectRatio="none" className={styles.networkLines}>
           <ellipse cx="250" cy="205" rx="182" ry="147" />
@@ -21,20 +24,21 @@ export function CareNetwork() {
         <div className={styles.networkCenter}>
           <DoorOpen size={48} strokeWidth={1.5} />
           <strong>DocYa</strong>
-          <small><Cpu size={13} /> Tecnología</small>
+          <small><Cpu size={13} />{" "}{t("Tecnología")}</small>
         </div>
         {careNodes.map(({ label, icon: Icon }) => (
-          <div key={label} className={styles.networkNode}><Icon size={24} /><span>{label}</span></div>
+          <div key={label} className={styles.networkNode}><Icon size={24} /><span>{t(label)}</span></div>
         ))}
       </div>
     </figure>
   );
 }
 
-export function WaitingRoom() {
+export function WaitingRoom({ locale }: { locale: Locale }) {
+  const t = createVisionTranslator(locale);
   return (
     <figure className={styles.waitFigure}>
-      <svg viewBox="0 0 520 340" role="img" aria-label="Sala de espera de una guardia con tres pacientes sentados y un reloj en la pared.">
+      <svg viewBox="0 0 520 340" role="img" aria-label={t("Sala de espera de una guardia con tres pacientes sentados y un reloj en la pared.")}>
         <defs>
           <linearGradient id="vision-wait-wall" x2="0" y2="1">
             <stop stopColor="#eaf8f5" />

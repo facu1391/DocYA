@@ -151,7 +151,7 @@ export default function InvestorAccess({ locale }: { locale: InvestorLocale }) {
             <p>{t("DocYa complementa a las guardias hospitalarias con una alternativa para las consultas que pueden atenderse fuera del hospital.")}</p>
             <p>{t("Nuestra visión es integrar pacientes, médicos independientes, obras sociales y prepagas en una misma plataforma. Con futuros convenios, los afiliados podrían pedir atención bajo demanda sin un pago adicional para las prestaciones incluidas en su cobertura.")}</p>
           </div>
-          <Link href="/vision" className={styles.primary}>{t("Conocé nuestra visión")} <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link href={locale === "en" ? "/vision?lang=en" : "/vision"} className={styles.primary}>{t("Conocé nuestra visión")} <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
     </section>

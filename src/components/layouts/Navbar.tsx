@@ -9,6 +9,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sun, Moon, Menu, X, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/context";
+import { en } from "@/lib/i18n/translations/en";
+import { es } from "@/lib/i18n/translations/es";
 
 import ConfirmModal from "@/components/common/ConfirmModal";
 import LoadingSplash from "@/components/common/LoadingSplash";
@@ -29,7 +31,21 @@ export default function Navbar() {
 
   const [openExitModal, setOpenExitModal] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { locale, setLocale, t } = useI18n();
+  const { locale: preferredLocale, setLocale, t: preferredTranslations } = useI18n();
+  const locale = isVision ? (searchParams?.get("lang") === "en" ? "en" : "es") : preferredLocale;
+  const t = isVision ? (locale === "en" ? en : es) : preferredTranslations;
+
+  function toggleLanguage() {
+    const nextLocale = locale === "es" ? "en" : "es";
+    setLocale(nextLocale);
+    if (isVision) {
+      const query = new URLSearchParams(searchParams?.toString());
+      if (nextLocale === "en") query.set("lang", "en");
+      else query.delete("lang");
+      const search = query.toString();
+      router.push(pathname + (search ? `?${search}` : "") + window.location.hash, { scroll: false });
+    }
+  }
 
   const PUBLIC_PREFIXES = [
     "/",
@@ -55,6 +71,7 @@ export default function Navbar() {
   const inProArea = !isPublicAudience;
   const useCompactNav = isPublicAudience;
   const visionLabel = locale === "es" ? "Nuestra visión" : "Our vision";
+  const visionHref = locale === "en" ? "/vision?lang=en" : "/vision";
 
   const LOGOS = isPublicAudience
     ? { light: DOCYA_LOGO_URL, dark: DOCYA_LOGO_URL, alt: "DocYa" }
@@ -63,7 +80,9 @@ export default function Navbar() {
       : { light: "/logo-pro-dark.png", dark: "/logo-pro-light.png", alt: "DocYa Pro" };
 
   const logoHref = isPublicAudience ? "/" : "/profesionales";
-  const logoAria = isPublicAudience ? "Ir a la Home pública" : "Ir a la Home de Profesionales";
+  const logoAria = isPublicAudience
+    ? (locale === "en" ? "Go to the DocYa homepage" : "Ir a la Home pública")
+    : "Ir a la Home de Profesionales";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -104,6 +123,7 @@ export default function Navbar() {
   return (
     <>
       <header
+        lang={isVision ? locale : undefined}
         style={pathname === "/" || isVision ? { background: "#071b25ed", borderColor: "#ffffff12", backdropFilter: "blur(18px)" } : undefined}
         className={[
           "sticky top-0 z-50 w-full border-b",
@@ -133,13 +153,10 @@ export default function Navbar() {
                 <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicSectionCls}>
                   {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
                 </a>
-                <Link href="/vision" className={`${publicSectionCls} whitespace-nowrap`} aria-current={isVision ? "page" : undefined}>
+                <Link href={visionHref} className={`${publicSectionCls} whitespace-nowrap`} aria-current={isVision ? "page" : undefined}>
                   {visionLabel}
                 </Link>
-                <Link href="/vision" className={publicMobileSectionCls} aria-current={isVision ? "page" : undefined} onClick={() => setOpen(false)}>
-                {visionLabel}
-              </Link>
-              <a href={`${homeAnchor}#como-funciona`} className={publicSectionCls}>
+                <a href={`${homeAnchor}#como-funciona`} className={publicSectionCls}>
                   {t.nav.comoFunciona}
                 </a>
                 <a href={`${homeAnchor}#cobertura`} className={publicSectionCls}>
@@ -160,7 +177,7 @@ export default function Navbar() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => setLocale(locale === "es" ? "en" : "es")}
+                  onClick={toggleLanguage}
                   className={`text-white hover:bg-white/10 cursor-pointer ${useCompactNav ? "relative" : ""}`}
                   aria-label={locale === "es" ? "Switch to English" : "Cambiar a Español"}
                   title={locale === "es" ? "English" : "Español"}
@@ -233,7 +250,7 @@ export default function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setLocale(locale === "es" ? "en" : "es")}
+              onClick={toggleLanguage}
               className="text-white hover:bg-white/10 relative"
               aria-label={locale === "es" ? "Switch to English" : "Cambiar a Español"}
             >
@@ -328,6 +345,9 @@ export default function Navbar() {
               <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicMobileSectionCls}>
                 {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
               </a>
+              <Link href={visionHref} className={publicMobileSectionCls} aria-current={isVision ? "page" : undefined} onClick={() => setOpen(false)}>
+                {visionLabel}
+              </Link>
               <a href={`${homeAnchor}#como-funciona`} className={publicMobileSectionCls}>
                 {t.nav.comoFunciona}
               </a>

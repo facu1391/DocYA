@@ -9,8 +9,8 @@ import AdvertisingPreferencesButton from "@/components/marketing/AdvertisingPref
 
 const DOCYA_LOGO_URL = "https://res.cloudinary.com/dqsacd9ez/image/upload/v1788908618/docyanuevo_f1ukcy.png";
 
-export default function Footer({ audience, locale = "es" }: { audience?: "public" | "pro"; locale?: InvestorLocale } = {}) {
-  const t = (text: string) => translateInvestor(locale, text);
+export default function Footer({ audience, locale }: { audience?: "public" | "pro"; locale?: InvestorLocale } = {}) {
+  const t = (text: string) => translateInvestor(locale ?? "es", text);
   const year = new Date().getFullYear();
   const pathname = usePathname();
 
@@ -57,7 +57,7 @@ export default function Footer({ audience, locale = "es" }: { audience?: "public
     "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#0AE6C7] transition hover:border-[#0AE6C7]/40 hover:bg-white/10 hover:brightness-110";
 
   return (
-    <footer role="contentinfo" className="border-t border-white/10 bg-[#07141d] text-gray-300">
+    <footer role="contentinfo" lang={locale} className="border-t border-white/10 bg-[#07141d] text-gray-300">
       <div className="container py-12 md:py-14">
         <div className="mx-auto w-full max-w-6xl px-4">
           {isPublicAudience ? (
@@ -151,7 +151,7 @@ export default function Footer({ audience, locale = "es" }: { audience?: "public
                           </Link>
                         </li>
                         <li>
-                          <Link href="/vision" className={chipLinkCls} aria-current={pathname === "/vision" ? "page" : undefined}>
+                          <Link href={locale === "en" ? "/vision?lang=en" : "/vision"} className={chipLinkCls} aria-current={pathname === "/vision" ? "page" : undefined}>
                             {locale === "en" ? "Our vision" : "Nuestra visión"}
                           </Link>
                         </li>
@@ -345,7 +345,7 @@ export default function Footer({ audience, locale = "es" }: { audience?: "public
               <Link href={`${legalBase}/terminos`} className="transition hover:text-[#0AE6C7]">
                 {t("Terminos")}
               </Link>
-              <AdvertisingPreferencesButton className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"/>
+              <AdvertisingPreferencesButton locale={locale} className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"/>
             </div>
           </div>
         </div>
