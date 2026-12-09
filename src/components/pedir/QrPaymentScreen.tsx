@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { usePedirTheme } from "./theme";
 import { guardarPagoPendiente, leerPagoPendienteLocal, leerPedirUser, limpiarPagoPendiente, reconstruirPagoDesdeConsulta, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 
@@ -23,6 +23,7 @@ export default function QrPaymentScreen() {
   const [message, setMessage] = useState("");
   const [activating, setActivating] = useState(false);
   const [renewing, setRenewing] = useState(false);
+  const [canceling, setCanceling] = useState(false);
   const activatingRef = useRef(false);
 
   const check = useCallback(async () => {
@@ -60,6 +61,40 @@ export default function QrPaymentScreen() {
       setMessage(error instanceof Error ? error.message : "No pudimos verificar el pago.");
     }
   }, [amount, consultaId, orderId, router, valid]);
+
+  const cancel = async () => {
+    if (!valid || activatingRef.current || renewing) return;
+    const user = leerPedirUser();
+    if (!user?.access_token) {
+      setMessage("Ingresá nuevamente a tu cuenta para cancelar el pago.");
+      return;
+    }
+    activatingRef.current = true;
+    setCanceling(true);
+    setMessage("");
+    try {
+      const response = await fetch(`${API}/pagos/qr/consulta/${consultaId}/cancelar`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${user.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.order_id !== orderId || !["canceled", "expired"].includes(result.status)) {
+        throw new Error(typeof result.detail === "string" ? result.detail : "No pudimos cancelar el pago. Verificá su estado.");
+      }
+      const pending = leerPagoPendienteLocal();
+      if (pending && String(pending.consulta_id) === consultaId) {
+        limpiarPagoPendiente();
+        router.replace(`/pedir/solicitar?tipo=${encodeURIComponent(pending.tipo)}`);
+      } else {
+        router.replace("/pedir");
+      }
+    } catch (error) {
+      activatingRef.current = false;
+      setCanceling(false);
+      setMessage(error instanceof Error ? error.message : "No pudimos cancelar el pago.");
+    }
+  };
 
   const renew = useCallback(async () => {
     if (!valid || renewing || !["expired", "canceled"].includes(status)) return;
@@ -112,20 +147,24 @@ export default function QrPaymentScreen() {
   }, [check, valid]);
 
   const terminal = ["expired", "canceled", "refunded"].includes(status);
+  const canPay = !terminal && status !== "processed" && !activating && !canceling;
   return <main style={{ minHeight: "100vh", background: bg, color: text, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
     <div style={{ maxWidth: 460, width: "100%", background: cardBg, border: `1px solid ${brandBorder}`, borderRadius: 22, padding: 24, textAlign: "center" }}>
       {!valid ? <><h1>Enlace QR inválido</h1><Link href="/pedir">Volver a DocYa</Link></> : <>
-        <h1 style={{ fontSize: 23, margin: "0 0 8px" }}>Confirmación de pago</h1>
+        <h1 style={{ fontSize: 23, margin: "0 0 8px" }}>Pagá con Mercado Pago</h1>
         <p style={{ color: muted, margin: "0 0 18px" }}>Importe confirmado por DocYa</p>
         <p style={{ fontSize: 34, fontWeight: 800, margin: "0 0 18px" }}>{amount.toLocaleString("es-AR", { style: "currency", currency: "ARS" })}</p>
-        {!terminal && status !== "processed" && (
-          <>
+        {canPay && <>
+          <p style={{ fontSize: 14, color: muted, marginBottom: 12 }}>Para completar el pago, tocá el botón celeste.</p>
+          <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, padding: 15, borderRadius: 12, background: "#00b3a6", color: "#042a2a", fontWeight: 800, textDecoration: "none" }}>Pagar con Mercado Pago <ExternalLink size={18} /></a>
+          <details style={{ marginTop: 14 }}>
+            <summary style={{ cursor: "pointer", color: muted, fontSize: 13 }}>Pagar desde otro celular</summary>
             <div style={{ background: "white", borderRadius: 14, padding: 12, width: "fit-content", margin: "14px auto" }}>
               <QRCodeSVG value={url} size={204} title="Código QR de Mercado Pago" />
             </div>
-            <p style={{ fontSize: 14, color: muted }}>Escaneá el código con la app de Mercado Pago desde otro dispositivo.</p>
-          </>
-        )}
+            <p style={{ fontSize: 13, color: muted }}>Escaneá el código con la app de Mercado Pago. Si el botón no abre el pago, también podés cancelar y elegir otro medio.</p>
+          </details>
+        </>}
         <p style={{ fontSize: 14, color: muted, lineHeight: 1.6 }}><strong style={{ color: text }}>Cuando termines de pagar, volvé a DocYa.</strong><br />Confirmaremos el pago y empezaremos a buscar un profesional disponible.</p>
         <p style={{ fontSize: 12, color: muted, overflowWrap: "anywhere" }}>Orden: {orderId}</p>
         {activating ? <p><Loader2 size={18} className="animate-spin" style={{ verticalAlign: "middle" }} /> Pago acreditado. Iniciando consulta...</p>
@@ -135,7 +174,13 @@ export default function QrPaymentScreen() {
         {message && <p role="alert" style={{ color: "#ef4444", lineHeight: 1.5 }}>{message}</p>}
         {["expired", "canceled"].includes(status)
           ? <button onClick={() => { void renew(); }} disabled={renewing} style={{ border: 0, background: "#00b3a6", color: "white", borderRadius: 10, padding: "11px 16px", cursor: renewing ? "wait" : "pointer", fontWeight: 800 }}>{renewing ? <Loader2 size={16} className="animate-spin" style={{ verticalAlign: "middle" }} /> : <RefreshCw size={16} style={{ verticalAlign: "middle" }} />} {renewing ? "Generando nuevo QR..." : "Generar nuevo QR"}</button>
-          : <button onClick={() => { void check(); }} disabled={activating} style={{ border: `1px solid ${brandBorder}`, background: "transparent", color: text, borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}><RefreshCw size={16} style={{ verticalAlign: "middle" }} /> Verificar pago</button>}
+          : <button onClick={() => { void check(); }} disabled={activating || canceling} style={{ border: `1px solid ${brandBorder}`, background: "transparent", color: text, borderRadius: 10, padding: "10px 14px", cursor: "pointer" }}><RefreshCw size={16} style={{ verticalAlign: "middle" }} /> Verificar pago</button>}
+        {(canPay || canceling || ["expired", "canceled"].includes(status)) && (
+          <button type="button" onClick={() => { void cancel(); }} disabled={canceling || renewing}
+            style={{ display: "block", margin: "14px auto 0", padding: "8px 10px", color: muted, fontSize: 14, textDecoration: "underline" }}>
+            {canceling ? "Cancelando el pago…" : "Cancelar pago y volver"}
+          </button>
+        )}
       </>}
     </div>
   </main>;

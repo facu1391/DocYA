@@ -149,16 +149,16 @@ export default function SolicitarScreen() {
 
   const METODOS: { id: MetodoPago; icon: typeof CreditCard; label: string; sub: string }[] = [
     { id: "transferencia", icon: Landmark, label: "Transferencia bancaria", sub: "Pago rápido y seguro" },
-    { id: "saldo_mp", icon: Wallet, label: "Mercado Pago", sub: locale === "es" ? "Pagá en el sitio de Mercado Pago" : "Pay on Mercado Pago" },
+    { id: "saldo_mp", icon: Wallet, label: "Mercado Pago web", sub: locale === "es" ? "Pagá en el sitio de Mercado Pago" : "Pay on Mercado Pago" },
     { id: "tarjeta", icon: CreditCard, label: "Tarjeta de crédito/débito", sub: t.solicitar.metodos.tarjetaSub },
-    ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "QR de Mercado Pago", sub: locale === "es" ? "Escanealo desde otro dispositivo" : "Scan from another device" }] : []),
+    ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "Mercado Pago", sub: locale === "es" ? "Continuá al botón de pago" : "Continue to the payment button" }] : []),
     ...(paypalEnabled && tipo === "teleconsulta" ? [{ id: "paypal" as const, icon: Wallet, label: t.paypalCheckout.label, sub: t.paypalCheckout.option }] : []),
     { id: "efectivo", icon: Banknote,   label: t.solicitar.metodos.efectivoTitle, sub: t.solicitar.metodos.efectivoSub },
   ];
 
   const METODOS_ONLINE = METODOS.filter(m => m.id !== "efectivo");
-  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "saldo_mp" || m.id === "tarjeta" || m.id === "paypal");
-  const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "transferencia");
+  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta" || m.id === "paypal");
+  const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "saldo_mp" || m.id === "transferencia");
 
   const cfg = TIPO_CONFIG[tipo] ?? TIPO_CONFIG.medico;
 
@@ -403,6 +403,7 @@ export default function SolicitarScreen() {
         if (!alive) return;
         const enabled = data.enabled === true;
         setQrEnabled(enabled);
+        if (enabled) setMetodoPago(actual => actual === "tarjeta" ? "qr_mp" : actual);
 
       })
       .catch(() => { if (alive) setQrEnabled(false); });
@@ -765,12 +766,12 @@ export default function SolicitarScreen() {
 
   const seleccionarMetodoPago = (metodo: MetodoPago) => {
     setMetodoPago(metodo);
-    if (metodo === "qr_mp" || metodo === "transferencia") setOtrosMediosAbiertos(true);
+    if (metodo === "saldo_mp" || metodo === "transferencia") setOtrosMediosAbiertos(true);
   };
 
   const renderMetodoOnline = (m: typeof METODOS_ONLINE[number]) => {
     const selected = metodoPago === m.id;
-    const recommended = m.id === "saldo_mp" && !permiteEfectivo;
+    const recommended = m.id === "qr_mp" && !permiteEfectivo;
     const IconPago = m.icon;
 
     return (
@@ -1090,13 +1091,13 @@ export default function SolicitarScreen() {
                     type="button"
                     aria-expanded={otrosMediosAbiertos}
                     onClick={() => {
-                      if (metodoPago === "qr_mp" || metodoPago === "transferencia") setOtrosMediosAbiertos(true);
+                      if (metodoPago === "saldo_mp" || metodoPago === "transferencia") setOtrosMediosAbiertos(true);
                       else setOtrosMediosAbiertos(abierto => !abierto);
                     }}
-                    style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "11px 13px", borderRadius: 14, border: `1px solid ${metodoPago === "qr_mp" || metodoPago === "transferencia" ? cfg.color : border}`, background: metodoPago === "qr_mp" || metodoPago === "transferencia" ? `${cfg.color}10` : "transparent", color: text, cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 800, textAlign: "left" }}
+                    style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "11px 13px", borderRadius: 14, border: `1px solid ${metodoPago === "saldo_mp" || metodoPago === "transferencia" ? cfg.color : border}`, background: metodoPago === "saldo_mp" || metodoPago === "transferencia" ? `${cfg.color}10` : "transparent", color: text, cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 800, textAlign: "left" }}
                   >
-                    <span>Otros medios de pago{metodoPago === "qr_mp" ? " · QR de Mercado Pago seleccionado" : metodoPago === "transferencia" ? " · Transferencia seleccionada" : ""}</span>
-                    <ChevronDown size={18} color={metodoPago === "qr_mp" || metodoPago === "transferencia" ? cfg.color : muted} style={{ flexShrink: 0, transform: otrosMediosAbiertos ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .15s" }} />
+                    <span>Otros medios de pago{metodoPago === "saldo_mp" ? " · Mercado Pago web seleccionado" : metodoPago === "transferencia" ? " · Transferencia seleccionada" : ""}</span>
+                    <ChevronDown size={18} color={metodoPago === "saldo_mp" || metodoPago === "transferencia" ? cfg.color : muted} style={{ flexShrink: 0, transform: otrosMediosAbiertos ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .15s" }} />
                   </button>
                   {otrosMediosAbiertos && (
                     <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
@@ -1175,7 +1176,7 @@ export default function SolicitarScreen() {
               ) : tarifaLoading ? (
                 <><Loader2 size={20} className="animate-spin" /> {t.solicitar.cargandoPrecio}</>
               ) : (
-                <>{metodoPago === "referral_voucher" ? "Solicitar teleconsulta gratis" : metodoPago === "efectivo" ? t.solicitar.solicitarBtn : metodoPago === "paypal" ? t.paypalCheckout.continue : metodoPago === "qr_mp" ? `Mostrar QR - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "transferencia" ? `Pagar por transferencia - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "saldo_mp" ? `Continuar con Mercado Pago - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : `${t.solicitar.autorizarPedir} ${cfg.label.toLowerCase()} - ${formatPesos(checkoutAmount, t.solicitar.cargando)}`} <ChevronRight size={20} /></>
+                <>{metodoPago === "referral_voucher" ? "Solicitar teleconsulta gratis" : metodoPago === "efectivo" ? t.solicitar.solicitarBtn : metodoPago === "paypal" ? t.paypalCheckout.continue : metodoPago === "qr_mp" ? `Continuar con Mercado Pago - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "transferencia" ? `Pagar por transferencia - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : metodoPago === "saldo_mp" ? `Continuar con Mercado Pago - ${formatPesos(checkoutAmount, t.solicitar.cargando)}` : `${t.solicitar.autorizarPedir} ${cfg.label.toLowerCase()} - ${formatPesos(checkoutAmount, t.solicitar.cargando)}`} <ChevronRight size={20} /></>
               )}
             </button>
             {tipo === "teleconsulta" && <a href={whatsappSupportUrl} target="_blank" rel="noreferrer" style={{ alignSelf: "center", color: muted, fontSize: 13, textDecoration: "underline", textUnderlineOffset: 3 }}>¿Tenés alguna duda? Hablá con nosotros por WhatsApp</a>}
