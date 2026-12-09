@@ -149,7 +149,6 @@ export default function SolicitarScreen() {
 
   const METODOS: { id: MetodoPago; icon: typeof CreditCard; label: string; sub: string }[] = [
     { id: "transferencia", icon: Landmark, label: "Transferencia bancaria", sub: "Pago rápido y seguro" },
-    { id: "saldo_mp", icon: Wallet, label: "Mercado Pago web", sub: locale === "es" ? "Pagá en el sitio de Mercado Pago" : "Pay on Mercado Pago" },
     { id: "tarjeta", icon: CreditCard, label: "Tarjeta de crédito/débito", sub: t.solicitar.metodos.tarjetaSub },
     ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "Mercado Pago", sub: locale === "es" ? "Continuá al botón de pago" : "Continue to the payment button" }] : []),
     ...(paypalEnabled && tipo === "teleconsulta" ? [{ id: "paypal" as const, icon: Wallet, label: t.paypalCheckout.label, sub: t.paypalCheckout.option }] : []),
@@ -158,7 +157,7 @@ export default function SolicitarScreen() {
 
   const METODOS_ONLINE = METODOS.filter(m => m.id !== "efectivo");
   const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta" || m.id === "paypal");
-  const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "saldo_mp" || m.id === "transferencia");
+  const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "transferencia");
 
   const cfg = TIPO_CONFIG[tipo] ?? TIPO_CONFIG.medico;
 
@@ -1096,7 +1095,7 @@ export default function SolicitarScreen() {
                     }}
                     style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "11px 13px", borderRadius: 14, border: `1px solid ${metodoPago === "saldo_mp" || metodoPago === "transferencia" ? cfg.color : border}`, background: metodoPago === "saldo_mp" || metodoPago === "transferencia" ? `${cfg.color}10` : "transparent", color: text, cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 800, textAlign: "left" }}
                   >
-                    <span>Otros medios de pago{metodoPago === "saldo_mp" ? " · Mercado Pago web seleccionado" : metodoPago === "transferencia" ? " · Transferencia seleccionada" : ""}</span>
+                    <span>Otros medios de pago{metodoPago === "transferencia" ? " · Transferencia seleccionada" : ""}</span>
                     <ChevronDown size={18} color={metodoPago === "saldo_mp" || metodoPago === "transferencia" ? cfg.color : muted} style={{ flexShrink: 0, transform: otrosMediosAbiertos ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .15s" }} />
                   </button>
                   {otrosMediosAbiertos && (
