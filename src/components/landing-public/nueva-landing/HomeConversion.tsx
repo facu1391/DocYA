@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import DomicilioVideo from "./DomicilioVideo";
 import PreciosSection from "./PreciosSection";
 import PublicAIChat from "./PublicAIChat";
 import ServicesSection from "./ServicesSection";
@@ -37,7 +36,16 @@ export default function HomeConversion() {
           <p className={styles.videoAlternative}>{en ? "Prefer care online? You can also request a teleconsultation by video call." : "¿Preferís atenderte online? También podés pedir una teleconsulta por videollamada."}</p>
           <Link className={styles.inlineLink} href="/pedir">{en ? "Request care" : "Solicitar atención"}<span aria-hidden> →</span></Link>
         </div>
-        <div className={styles.processVideo}><DomicilioVideo vertical /><div className={styles.motionPoster}><Image src="/inversores/seguimiento.png" alt={en ? "Doctor arrival tracking" : "Seguimiento de la llegada del médico"} width={1042} height={2048} sizes="240px" /><p>{en ? "Animation paused to respect your reduced motion preference." : "Animación pausada según tu preferencia de movimiento reducido."}</p></div></div>
+        <div className={styles.processVideo}>
+          <video
+            src="/videos/docya-domicilio-home.mp4"
+            poster="/videos/docya-domicilio-home.webp"
+            controls
+            playsInline
+            preload="none"
+            aria-label={en ? "How to request a doctor at home with DocYa" : "Cómo pedir un médico a domicilio con DocYa"}
+          />
+        </div>
       </div>
     </section>
     <PublicAIChat />

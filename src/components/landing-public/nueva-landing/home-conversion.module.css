@@ -57,11 +57,7 @@
 .videoCopy .videoAlternative { font-size: 13px; padding-top: 20px; border-top: 1px solid #ffffff18; }
 .inlineLink { display: inline-block; margin-top: 24px; color: #36d6c2; font-size: 14px; font-weight: 500; }
 .processVideo { width: 100%; max-width: 280px; margin-inline: auto; }
-.processVideo > div:first-child { aspect-ratio: 9/16; width: 100%; max-width: none; border: 0; box-shadow: none; background: #102e38; border-radius: 24px; }
-.processVideo video { object-fit: contain; }
-.motionPoster { display: none; text-align: center; }
-.motionPoster img { height: 390px; width: auto; max-width: 100%; object-fit: contain; margin: auto; }
-.motionPoster p { font-size: 11px; line-height: 1.7; color: #9fb6c3; }
+.processVideo video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: contain; background: #102e38; border-radius: 24px; }
 .servicesSection, .section:has(.priceGrid) { background: #eff5f4; --foreground: #112c36; --muted-foreground: #4b666d; --border: #18494c26; --home-accent: #087c72; color: #112c36; }
 .serviceGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; }
 .serviceGrid article { padding-top: 20px; border-top: 1px solid #18494c26; }
@@ -137,4 +133,4 @@
   .intro { margin-bottom: 28px; }
   .contextLinks { gap: 12px 20px; }
 }
-@media(prefers-reduced-motion:reduce) { .hero *, .content * { scroll-behavior: auto; transition: none; animation: none; } .processVideo > div:first-child { display: none; } .motionPoster { display: block; } }
+@media(prefers-reduced-motion:reduce) { .hero *, .content * { scroll-behavior: auto; transition: none; animation: none; } }
