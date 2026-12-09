@@ -22,7 +22,7 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname() ?? "";
   const isVision = pathname === "/vision";
-  const homeAnchor = isVision ? "/" : "";
+  const homeAnchor = isVision || pathname === "/precios" || pathname === "/teleconsulta/video" ? "/" : "";
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -54,6 +54,7 @@ export default function Navbar() {
     "/medico-a-domicilio",
     "/medico-online",
     "/teleconsulta",
+    "/precios",
     "/receta-medica-online",
     "/certificado-medico-online",
     "/certificados",
@@ -150,8 +151,8 @@ export default function Navbar() {
                 <a href={`${homeAnchor}#inicio`} className={publicSectionCls}>
                   {t.nav.inicio}
                 </a>
-                <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicSectionCls}>
-                  {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
+                <a href={pathname === "/" || homeAnchor ? `${homeAnchor}#consulta` : "#ia"} className={publicSectionCls}>
+                  {pathname === "/" || homeAnchor ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
                 </a>
                 <Link href={visionHref} className={`${publicSectionCls} whitespace-nowrap`} aria-current={isVision ? "page" : undefined}>
                   {visionLabel}
@@ -342,8 +343,8 @@ export default function Navbar() {
               <a href={`${homeAnchor}#inicio`} className={publicMobileSectionCls}>
                 {t.nav.inicio}
               </a>
-              <a href={pathname === "/" || isVision ? `${homeAnchor}#consulta` : "#ia"} className={publicMobileSectionCls}>
-                {pathname === "/" || isVision ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
+              <a href={pathname === "/" || homeAnchor ? `${homeAnchor}#consulta` : "#ia"} className={publicMobileSectionCls}>
+                {pathname === "/" || homeAnchor ? (locale === "es" ? "Servicios" : "Services") : t.nav.iaMedica}
               </a>
               <Link href={visionHref} className={publicMobileSectionCls} aria-current={isVision ? "page" : undefined} onClick={() => setOpen(false)}>
                 {visionLabel}

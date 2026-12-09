@@ -56,9 +56,14 @@ const FAQS = [
       "Eso lo determina el médico según tu cuadro en el momento de la consulta; no es un dato que se define de antemano ni un trámite automático.",
   },
   {
-    question: "¿Tengo un plazo para presentarlo en mi trabajo?",
+    question: "¿Dónde encuentro el certificado para justificar una inasistencia?",
     answer:
-      "Si el médico lo emite, queda disponible en Mis consultas > Documentos > Certificados para abrirlo desde la app.",
+      "Si el médico lo emite, podés abrirlo o descargarlo desde Mi historial de atención. Consultá con tu empleador cómo y cuándo presentarlo.",
+  },
+  {
+    question: "¿Cómo solicito una evaluación por reposo laboral?",
+    answer:
+      "Al pedir atención, explicá por qué necesitás la evaluación. Durante la consulta, contale al médico cuándo comenzaron los síntomas y qué tareas realizás. El profesional evalúa si corresponde indicar reposo y emitir un certificado.",
   },
   {
     question: "¿Puedo pedirlo por teleconsulta o necesito una visita a domicilio?",

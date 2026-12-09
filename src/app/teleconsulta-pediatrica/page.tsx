@@ -175,6 +175,14 @@ export default function TeleconsultaPediatricaPage() {
         ]}
       />
 
+      <SeoContentSection
+        heading="Cómo acompañar a tu hijo en la videollamada"
+        paragraphs={[
+          "Entrá a DocYa, elegí Pediatría y seleccioná Pediatra online. En el formulario indicá los datos del niño o adolescente que recibirá la atención.",
+          "Cuando el profesional acepte, abrí la videollamada desde Mis consultas y acompañá al paciente durante la evaluación. Tené a mano la información sobre síntomas, antecedentes y medicación que toma para poder compartirla con el profesional.",
+        ]}
+      />
+
       <SeoFaqSection
         jsonLdId="ld-faq-teleconsulta-pediatrica"
         title="Preguntas frecuentes sobre la consulta pediátrica online"

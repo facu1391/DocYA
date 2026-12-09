@@ -6,6 +6,8 @@ const noIndexHeaders = [
   "/pedir/filtro",
   "/pedir/pago",
   "/pedir/paypal",
+  "/pedir/qr",
+  "/teleconsulta/acceso",
   "/pedir/consultas",
   "/pedir/buscando",
   "/pedir/pago_resultado",

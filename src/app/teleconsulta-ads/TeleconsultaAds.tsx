@@ -139,6 +139,16 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
         <figcaption className="text-center text-sm font-medium">Cómo funciona una teleconsulta</figcaption>
       </figure>
     )}
+    {certificados && !paid && (
+      <section className="order-2 rounded-2xl border border-current/15 bg-current/5 p-5 md:col-span-2" aria-labelledby="tipos-certificado">
+        <h2 id="tipos-certificado" className="mb-4 text-2xl font-semibold">Elegí la guía según el motivo de la consulta</h2>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          <li><Link className="font-semibold underline underline-offset-4" href="/certificado-medico-laboral">Certificado laboral</Link><p className="mt-1 text-sm text-text-muted">Para una evaluación por inasistencia al trabajo o reposo.</p></li>
+          <li><Link className="font-semibold underline underline-offset-4" href="/certificado-medico-escolar">Certificado escolar</Link><p className="mt-1 text-sm text-text-muted">Para consultar por un documento para la escuela.</p></li>
+          <li><Link className="font-semibold underline underline-offset-4" href="/certificado-medico-online">Certificado digital online</Link><p className="mt-1 text-sm text-text-muted">Qué se evalúa y cómo acceder al documento si se emite.</p></li>
+        </ul>
+      </section>
+    )}
     <section className="order-2 rounded-2xl border border-current/15 bg-current/5 p-5 md:col-span-2" aria-labelledby="cert-confianza">
       <h2 id="cert-confianza" className="mb-4 text-2xl font-semibold">Atención con médicos verificados</h2>
       <div className="grid gap-4 sm:grid-cols-2">

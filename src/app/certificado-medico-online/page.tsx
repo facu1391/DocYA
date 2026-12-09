@@ -22,7 +22,7 @@ const PATH = "/certificado-medico-online";
 export const metadata: Metadata = {
   title: "Certificado médico online con evaluación médica",
   description:
-    "Solicitá una consulta médica online o a domicilio. Un médico matriculado evalúa tu caso y, solo si corresponde, emite un certificado médico digital.",
+    "Solicitá una evaluación médica online o a domicilio. Si corresponde, el médico emite un certificado digital con QR que podés consultar en tu historial de DocYa.",
   alternates: { canonical: PATH },
   openGraph: {
     title: "Certificado médico online | DocYa",

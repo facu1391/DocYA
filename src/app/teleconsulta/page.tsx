@@ -17,6 +17,8 @@ import DifferentiatorBanner from "@/components/seo/DifferentiatorBanner";
 import SeoContentSection from "@/components/seo/SeoContentSection";
 import BenefitsGrid from "@/components/seo/BenefitsGrid";
 import SeoFaqSection from "@/components/seo/SeoFaqSection";
+import Link from "next/link";
+import TeleconsultaGuideVideo from "@/components/pedir/TeleconsultaGuideVideo";
 import RelatedLinks from "@/components/seo/RelatedLinks";
 import SeoFinalCta from "@/components/seo/SeoFinalCta";
 
@@ -109,6 +111,22 @@ export default function TeleconsultaPage() {
           "Es la opción más rápida para cuadros que no requieren un examen físico presencial: consultas generales, seguimiento de tratamientos, dudas sobre medicación o la necesidad de una receta o un certificado. Si el médico considera que tu caso necesita una evaluación presencial, te lo indica en la misma consulta.",
         ]}
       />
+
+      <section aria-labelledby="teleconsulta-video-title" className="mx-auto grid max-w-4xl items-center gap-6 px-6 py-10 sm:grid-cols-[1fr_220px]">
+        <div>
+          <h2 id="teleconsulta-video-title" className="text-2xl font-semibold">Mirá cómo pedir y entrar a la teleconsulta</h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-text-muted">
+            <li>Solicitá una teleconsulta y revisá el precio antes de pagar.</li>
+            <li>Cuando el médico acepte, abrí la videollamada desde Mis consultas.</li>
+            <li>Permití el acceso a la cámara y al micrófono y usá una conexión estable.</li>
+          </ol>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <Link className="underline underline-offset-4" href="/precios">Ver tarifas de teleconsulta</Link>
+            <Link className="underline underline-offset-4" href="/teleconsulta/video">Abrir la guía en video</Link>
+          </div>
+        </div>
+        <TeleconsultaGuideVideo className="mx-auto aspect-[9/16] w-full max-w-[220px] rounded-2xl bg-black object-contain" />
+      </section>
 
       <BenefitsGrid
         heading="Por qué elegir la teleconsulta con DocYa"

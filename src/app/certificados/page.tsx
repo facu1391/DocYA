@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import TeleconsultaAds from "../teleconsulta-ads/TeleconsultaAds";
 
 export const metadata: Metadata = {
-  title: "Certificado médico digital con evaluación | DocYa",
-  description: "Solicitá una teleconsulta sin turno con un médico matriculado. Si corresponde, el profesional puede emitir un certificado médico digital con QR.",
+  title: "Guía de certificados médicos laborales y escolares",
+  description: "Conocé cómo solicitar una evaluación por certificado laboral o escolar y dónde consultar el documento digital si el médico lo emite.",
   alternates: { canonical: "/certificados" },
   referrer: "no-referrer",
 };

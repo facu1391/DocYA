@@ -174,6 +174,14 @@ export default function PediatraADomicilioPage() {
         ]}
       />
 
+      <SeoContentSection
+        heading="Cómo pedir un pediatra en casa en CABA"
+        paragraphs={[
+          "Desde Pedí atención, elegí Pediatría y seleccioná Pediatra en casa. Ingresá los datos del paciente y la dirección dentro de la Ciudad Autónoma de Buenos Aires.",
+          "Antes de confirmar podés revisar la tarifa y los datos de la visita. La asignación depende de la disponibilidad de profesionales en la zona.",
+        ]}
+      />
+
       <SeoFaqSection
         jsonLdId="ld-faq-pediatra-domicilio"
         title="Preguntas frecuentes sobre pediatra a domicilio"

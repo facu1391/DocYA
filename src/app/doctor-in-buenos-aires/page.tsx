@@ -5,8 +5,8 @@ import TouristCareLanding from "@/components/seo/TouristCareLanding";
 const PATH = "/doctor-in-buenos-aires";
 
 export const metadata: Metadata = {
-  title: "Doctor in Buenos Aires for Tourists | Medical Care",
-  description: "Need a doctor in Buenos Aires? Request a private doctor at your hotel or an online medical consultation. For tourists and visitors without Argentine health insurance.",
+  title: "Doctor for Tourists in Buenos Aires | Hotel Visits",
+  description: "Request a licensed doctor at your hotel or apartment in Buenos Aires City. Private house calls are subject to availability. Video consultations are also available.",
   keywords: ["doctor in Buenos Aires", "medical assistance Buenos Aires", "doctor for tourists Buenos Aires", "tourist doctor Argentina"],
   alternates: { canonical: PATH, languages: { en: PATH, "es-AR": "/teleconsulta-turistas" } },
   openGraph: { title: "Doctor in Buenos Aires for Tourists | DocYa", description: "House calls and online medical consultations for visitors in Buenos Aires.", url: PATH, type: "website", locale: "en_US" },
@@ -28,7 +28,7 @@ export default function DoctorInBuenosAiresPage() {
     badge="Medical care for tourists in Buenos Aires"
     title="Need a doctor in"
     titleHighlight="Buenos Aires?"
-    description="Request a licensed physician from your hotel, apartment or phone. Choose an in-person house call in Buenos Aires City or a video consultation from anywhere in Argentina."
+    description="Request a private doctor visit at your hotel or apartment in Buenos Aires City, subject to availability. You can also speak with a doctor by video."
     secondaryCta={{ label: "Compare care options", href: "/doctor-at-hotel-buenos-aires", description: "Hotel and house calls" }}
     contentHeading="Medical assistance without navigating an unfamiliar healthcare system"
     paragraphs={["Getting sick abroad can turn a simple medical question into hours of searching. DocYa gives visitors one clear starting point: request a private doctor at your accommodation in Buenos Aires City or speak with a doctor online by video.", "House calls are useful when an in-person examination may be needed. Telemedicine is available throughout Argentina for suitable non-emergency concerns. In both cases, the physician decides whether a prescription, certificate or referral to in-person care is appropriate."]}

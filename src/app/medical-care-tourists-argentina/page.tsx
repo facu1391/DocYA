@@ -25,9 +25,9 @@ const PATH = "/medical-care-tourists-argentina";
 const ES_PATH = "/teleconsulta-turistas";
 
 export const metadata: Metadata = {
-  title: "Medical Care for Tourists in Argentina | Online Doctor",
+  title: "Online Doctor for Tourists in Argentina | Video Visits",
   description:
-    "Got sick while traveling in Argentina? Talk to a licensed doctor by video call from any province, no local health insurance needed. Prescriptions and medical certificates when applicable.",
+    "See a licensed doctor by video while traveling anywhere in Argentina. Request a private consultation without local health insurance and review the fee before paying.",
   alternates: {
     canonical: PATH,
     languages: {
