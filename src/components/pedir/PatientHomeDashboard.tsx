@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Baby, ChevronRight, ClipboardPlus, Gift, HeartPulse, Home, Stethoscope, UserRound, Video } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { PatientReferralSummary } from "@/lib/pedir/patientReferrals";
+import PatientServiceGuide from "./PatientServiceGuide";
 import styles from "./PatientHomeDashboard.module.css";
 import shimmer from "./TextShimmer.module.css";
 
@@ -63,6 +64,9 @@ export default function PatientHomeDashboard({ name, dark, locale, prices, price
             <p className={styles.serviceDescription}>{service.description}</p>
             <div className={styles.servicePrice}><small>{pediatric && amount ? (es ? "Desde" : "From") : es ? "Tarifa vigente" : "Current price"}</small><strong>{pediatric && !amount && !pricesLoading ? (es ? "Ver modalidades" : "View options") : money(amount)}</strong></div>
             <button type="button" data-service={service.id} className={styles.serviceAction} onClick={() => pediatric ? setPediatricsOpen(true) : onService(service.id as Service)}>{pediatric ? (es ? "Elegir modalidad" : "Choose care") : (es ? "Solicitar" : "Request")}<ChevronRight size={17} aria-hidden="true" /></button>
+            {(service.id === "medico" || service.id === "teleconsulta") && (
+              <PatientServiceGuide service={service.id} english={!es} dark={dark} />
+            )}
           </article>;
         })}
       </div>
