@@ -3,10 +3,11 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import HomeVisitVideo from "@/components/landing-public/nueva-landing/HomeVisitVideo";
 import styles from "./PatientHomeDashboard.module.css";
 
-export default function PatientServiceGuide({ service, english, dark }: {
+export default function PatientServiceGuide({ service, english, dark, triggerClassName = styles.guideTrigger }: {
   service: "medico" | "teleconsulta";
   english: boolean;
   dark: boolean;
+  triggerClassName?: string;
 }) {
   const online = service === "teleconsulta";
   const title = online
@@ -15,7 +16,7 @@ export default function PatientServiceGuide({ service, english, dark }: {
 
   return (
     <Dialog>
-      <DialogTrigger className={styles.guideTrigger} aria-label={title}>
+      <DialogTrigger className={triggerClassName} aria-label={title}>
         <CirclePlay size={16} aria-hidden="true" />
         {english ? "See how it works" : "Ver cómo funciona"}
       </DialogTrigger>

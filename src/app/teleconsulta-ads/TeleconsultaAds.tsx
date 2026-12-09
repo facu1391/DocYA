@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Pill, Video, Wallet } from "lucide-react";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
+import PatientServiceGuide from "@/components/pedir/PatientServiceGuide";
 import { saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
 
 const benefits = [
@@ -111,6 +112,10 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
       </p>
       <p className="mb-4 min-h-7 text-lg font-semibold" aria-live="polite">{formattedPrice ? `${formattedPrice} por teleconsulta` : "Consultá la tarifa vigente al solicitar"}</p>
       <div ref={heroAction}>{requestButton}</div>
+      {!certificados && (
+        <PatientServiceGuide service="teleconsulta" english={false} dark
+          triggerClassName="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#50d8ca] underline-offset-4 hover:underline" />
+      )}
       <p className="mt-3 text-sm text-text-muted">Ingresá o creá tu cuenta para continuar. Vas a poder revisar el importe antes de pagar.</p>
       <p className="mt-3 text-sm text-text-muted">
         ¿Tenés dudas antes de pagar?{" "}
