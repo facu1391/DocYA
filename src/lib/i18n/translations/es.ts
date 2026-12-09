@@ -1,8 +1,9 @@
 export const es = {
   paypalCheckout: {
-    option: "Pagá en dólares desde PayPal.",
+    label: "Pago internacional · PayPal",
+    option: "Teleconsulta por USD 16.",
     before: "Vas a ver el total en dólares antes de confirmar en PayPal.",
-    continue: "Continuar con PayPal",
+    continue: "Continuar con PayPal · USD 16",
     title: "Pagar con PayPal",
     description: "Cuando se confirme el pago, DocYa empezará a buscar un profesional.",
     open: "Ir a PayPal",

@@ -152,7 +152,7 @@ export default function SolicitarScreen() {
     { id: "saldo_mp", icon: Wallet, label: t.solicitar.metodos.saldoTitle, sub: t.solicitar.metodos.saldoSub },
     { id: "tarjeta", icon: CreditCard, label: "Tarjeta de crédito/débito", sub: t.solicitar.metodos.tarjetaSub },
     ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "Mercado Pago", sub: "Pagá directamente desde tu cuenta" }] : []),
-    ...(paypalEnabled ? [{ id: "paypal" as const, icon: Wallet, label: "PayPal", sub: t.paypalCheckout.option }] : []),
+    ...(paypalEnabled && tipo === "teleconsulta" ? [{ id: "paypal" as const, icon: Wallet, label: t.paypalCheckout.label, sub: t.paypalCheckout.option }] : []),
     { id: "efectivo", icon: Banknote,   label: t.solicitar.metodos.efectivoTitle, sub: t.solicitar.metodos.efectivoSub },
   ];
 
@@ -544,7 +544,7 @@ export default function SolicitarScreen() {
       };
 
       if (metodoPago === "paypal") {
-        if (!paypalEnabled || !user.access_token) throw new Error(t.paypalCheckout.checkError);
+        if (!paypalEnabled || !user.access_token || tipo !== "teleconsulta") throw new Error(t.paypalCheckout.checkError);
         const result = await patientFetch(`${API}/consultas/crear_previa`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
@@ -1069,7 +1069,7 @@ export default function SolicitarScreen() {
                       ...(translationQuote.languages.includes("pt-br") ? [{ value: "pt-br" as TranslationLanguage, label: `${t.solicitar.idiomaPortugues} + ${formatPesos(translationQuote.translation_fee)}` }] : []),
                     ].map(option => (
                       <label key={option.value || "none"} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 46, padding: "7px 0", cursor: "pointer", fontWeight: 750 }}>
-                        <input type="radio" name="translation-language" checked={translationLanguage === option.value} onChange={() => { setTranslationLanguage(option.value); setTranslationOpen(false); }} />
+                        <input type="radio" name="translation-language" checked={translationLanguage === option.value} onChange={() => { setTranslationLanguage(option.value); setTranslationOpen(false); if (option.value && metodoPago === "paypal") setMetodoPago("tarjeta"); }} />
                         {option.label}
                       </label>
                     ))}
@@ -1079,7 +1079,7 @@ export default function SolicitarScreen() {
                   <p style={{ fontSize: 13, fontWeight: 850, margin: "0 0 12px", color: muted, textTransform: "uppercase", letterSpacing: "0.5px" }}>Resumen</p>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 16 }}><span>{t.solicitar.teleconsultaLinea}</span><strong>{formatPesos(translationQuote.consultation_base_amount)}</strong></div>
                   <div style={{ display: "flex", justifyContent: "space-between", gap: 16, marginTop: 8 }}><span>{t.solicitar.traduccionIaLinea}</span><strong>{translationLanguage ? formatPesos(translationQuote.translation_fee) : "$0"}</strong></div>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 16, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${border}`, fontSize: 18 }}><span>{t.solicitar.totalLinea}</span><strong>{formatPesos(checkoutAmount)}</strong></div>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 16, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${border}`, fontSize: 18 }}><span>{t.solicitar.totalLinea}</span><strong>{metodoPago === "paypal" ? "USD 16" : formatPesos(checkoutAmount)}</strong></div>
                   {translationLanguage && !translationQuote.translation_charged && <p style={{ margin: "10px 0 0", color: muted, fontSize: 11.5 }}>{t.solicitar.traduccionNoIncluida}</p>}
                 </div>
               </>
@@ -1100,7 +1100,7 @@ export default function SolicitarScreen() {
               {metodoPago !== "referral_voucher" && <>
                 {renderMetodoEfectivo()}
                 <div className="payment-methods-primary">
-                  {METODOS_PRINCIPALES.map(renderMetodoOnline)}
+                  {METODOS_PRINCIPALES.filter(method => method.id !== "paypal" || !translationLanguage).map(renderMetodoOnline)}
                 </div>
                 <div style={{ marginBottom: 18 }}>
                   <button

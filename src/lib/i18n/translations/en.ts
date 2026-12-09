@@ -1,8 +1,9 @@
 export const en = {
   paypalCheckout: {
-    option: "Pay in US dollars through PayPal.",
+    label: "International payment · PayPal",
+    option: "Video consultation for USD 16.",
     before: "You'll see the total in US dollars before confirming in PayPal.",
-    continue: "Continue with PayPal",
+    continue: "Continue with PayPal · USD 16",
     title: "Pay with PayPal",
     description: "Once payment is confirmed, DocYa will start looking for a professional.",
     open: "Go to PayPal",
