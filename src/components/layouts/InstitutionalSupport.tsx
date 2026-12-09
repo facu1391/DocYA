@@ -21,7 +21,7 @@ export default function InstitutionalSupport({ locale, className, heading: Headi
             className="h-20 w-full object-contain object-center md:object-left"
           />
           <p className="mt-3 text-sm leading-6 text-white/70">
-            {t("DocYa se encuentra registrada en el Ministerio de Salud de la Nacion (ID 0259).")}
+            {t("DocYa está inscripta en el ReNaPDiS del Ministerio de Salud de la Nación (ID 0259).")}
           </p>
         </div>
 

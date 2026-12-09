@@ -204,7 +204,7 @@ const english: Record<string, string> = {
   "Contacto": "Contact",
   "Respaldo institucional": "Institutional registration",
   "Logo del Ministerio de Salud de la Nacion": "Argentina Ministry of Health logo",
-  "DocYa se encuentra registrada en el Ministerio de Salud de la Nacion (ID 0259).": "DocYa is registered with Argentina's Ministry of Health (ID 0259).",
+  "DocYa está inscripta en el ReNaPDiS del Ministerio de Salud de la Nación (ID 0259).": "DocYa is listed in ReNaPDiS, the digital health platform registry of Argentina's Ministry of Health (ID 0259).",
   "Logo SISA": "SISA logo",
   "Todos nuestros profesionales estan validados en SISA.": "All our professionals are verified through SISA.",
   "Ingresos": "Earnings",
