@@ -69,7 +69,7 @@ export default function PedirHome() {
   const fromAds = wantsTeleconsulta && params.get("origen") === "ads";
   const intentQuery = wantsTeleconsulta ? `?intencion=${intent}${fromAds ? "&origen=ads" : ""}` : "";
   const profileRoute = `/pedir/perfil${intentQuery}`;
-  const registerRoute = fromAds ? `/registro/paciente/email${intentQuery}` : "/registro/paciente/email";
+  const registerRoute = `/registro/paciente/email${intentQuery}`;
   const [deviceModalOpen, setDeviceModalOpen] = useState(false);
   const [telePediatricaPendiente, setTelePediatricaPendiente] = useState(false);
   const devicesTested = useRef(false);

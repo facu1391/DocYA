@@ -24,11 +24,11 @@ export default function AdvertisingMeasurement() {
   const linked=useRef<string | null>(null);
   const adsLandingEntry=useRef(false);
   const canMeasure=publicMarketingPath(path) || path.startsWith("/pedir");
-  const visible=open && (manual || (!["/teleconsulta-ads", "/certificados"].includes(path) && publicMarketingPath(path)));
+  const visible=open && (manual || (!["/teleconsulta-ads", "/certificados/ads"].includes(path) && publicMarketingPath(path)));
 
   useEffect(()=>{
 
-    adsLandingEntry.current=["/teleconsulta-ads", "/certificados"].includes(location.pathname);
+    adsLandingEntry.current=["/teleconsulta-ads", "/certificados/ads"].includes(location.pathname);
     evidence.current=landingEvidence(location.href,document.referrer);
     try {dismissed.current=sessionStorage.getItem(NOTICE_SESSION_KEY)==="1";} catch { /* Memory-only dismissal still works. */ }
     const update=()=>{

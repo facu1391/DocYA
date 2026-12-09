@@ -30,8 +30,9 @@ export default function RegistroPacienteEmailForm() {
   const [emailRegistrado, setEmailRegistrado] = useState("");
   const codigoReferido = searchParams.get("ref")?.trim() || "";
   const intent = searchParams.get("intencion");
-  const fromAds = searchParams.get("origen") === "ads" && (intent === "certificado" || intent === "teleconsulta");
-  const signInHref = fromAds ? `/pedir?intencion=${intent}&origen=ads` : "/pedir";
+  const hasCareIntent = intent === "certificado" || intent === "teleconsulta";
+  const fromAds = hasCareIntent && searchParams.get("origen") === "ads";
+  const signInHref = hasCareIntent ? `/pedir?intencion=${intent}${fromAds ? "&origen=ads" : ""}` : "/pedir";
 
   const paises = useMemo(() => {
     const names = new Intl.DisplayNames(["es"], { type: "region" });
@@ -137,7 +138,7 @@ export default function RegistroPacienteEmailForm() {
         {submitting ? "Creando cuenta…" : "Crear cuenta"}
       </button>
       <p className="text-center text-sm text-muted-foreground">¿Ya tenés cuenta? <Link href={signInHref} className="font-semibold text-teal-600 hover:underline">Iniciá sesión</Link></p>
-      <p className="text-center text-sm text-muted-foreground">¿Preferís Google o Apple? <Link href={fromAds ? signInHref : "/registro/paciente"} className="font-semibold text-teal-600 hover:underline">Volver al registro social</Link></p>
+      <p className="text-center text-sm text-muted-foreground">¿Preferís Google o Apple? <Link href={hasCareIntent ? signInHref : "/registro/paciente"} className="font-semibold text-teal-600 hover:underline">Volver al registro social</Link></p>
     </form>
   );
 }

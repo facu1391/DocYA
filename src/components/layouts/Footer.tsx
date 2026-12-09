@@ -18,6 +18,7 @@ export default function Footer({ audience, locale }: { audience?: "public" | "pr
   const isPublicAudience = audience ? audience === "public" :
     pathname === "/" ||
     pathname === "/certificados" ||
+    pathname === "/certificados/ads" ||
     pathname === "/vision" ||
     pathname.startsWith("/legal/pacientes") ||
     pathname.startsWith("/registro/paciente") ||

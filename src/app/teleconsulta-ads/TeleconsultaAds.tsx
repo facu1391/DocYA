@@ -40,7 +40,7 @@ const questions = [
   { question: "¿Dónde quedan mis documentos?", answer: "Ingresá en Mis consultas. Ahí podés consultar el historial y abrir o descargar los documentos que te hayan emitido." },
 ];
 
-export default function TeleconsultaAds({ certificados = false }: { certificados?: boolean }) {
+export default function TeleconsultaAds({ certificados = false, paid = true }: { certificados?: boolean; paid?: boolean }) {
   const visit = useRef<{ id: string; sent: Promise<boolean> } | null>(null);
   const clickRecorded = useRef(false);
   const heroAction = useRef<HTMLDivElement>(null);
@@ -56,7 +56,7 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
   }
 
   useEffect(() => {
-    getVisit();
+    if (paid) getVisit();
     const api = process.env.NEXT_PUBLIC_API_BASE;
     if (!api) return;
     const controller = new AbortController();
@@ -65,7 +65,7 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
       .then(data => { const amount = Number(data?.monto); if (Number.isFinite(amount) && amount > 0) setPrice(amount); })
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [paid]);
 
   useEffect(() => {
     if (!heroAction.current || typeof IntersectionObserver === "undefined") return;
@@ -77,6 +77,7 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
   }, []);
 
   function recordClick() {
+    if (!paid) return;
     const journey = getVisit();
     if (!journey) return;
     saveLandingJourney(journey.id);
@@ -93,7 +94,7 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
     currencyDisplay: "code",
     minimumFractionDigits: 0,
   }).format(price);
-  const requestHref = certificados ? "/pedir?intencion=certificado&origen=ads" : "/pedir?intencion=teleconsulta&origen=ads";
+  const requestHref = `/pedir?intencion=${certificados ? "certificado" : "teleconsulta"}${paid ? "&origen=ads" : ""}`;
   const requestLabel = certificados ? "Iniciar consulta por certificado" : "Solicitar teleconsulta";
   const requestButton = (
     <Link href={requestHref} onClick={recordClick} className={certificados ? homeStyles.homeButton + " w-full sm:w-auto" : "btn-primary inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl px-6 font-semibold sm:w-auto"}>
@@ -216,7 +217,7 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
       </Link>
     </div>}
     <div className={showDock ? "max-md:[&>a]:bottom-[calc(4.5rem+env(safe-area-inset-bottom))]!" : undefined}>
-      <WhatsAppSupportButton adsLanding />
+      <WhatsAppSupportButton adsLanding={paid} />
     </div>
   </div>;
 }

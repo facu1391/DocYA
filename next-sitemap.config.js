@@ -6,6 +6,7 @@ module.exports = {
   autoLastmod: false,
   changefreq: "weekly",
   priority: 0.8,
+  additionalPaths: async (config) => [await config.transform(config, "/certificados")],
   transform: async (config, path) => {
     // Las paginas por barrio se sirven publicamente con una URL plana
     // (/medico-a-domicilio-palermo). La ruta con slash es solo la ubicacion
@@ -28,7 +29,7 @@ module.exports = {
     "/login",
     "/gracias",
     "/teleconsulta-ads",
-    "/certificados",
+    "/certificados/ads",
     "/pedir/filtro",
     "/pedir/pago",
     "/pedir/consultas",
