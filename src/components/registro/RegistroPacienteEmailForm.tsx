@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { getCountries, type CountryCode } from "libphonenumber-js";
 import InternationalPhoneInput, { normalizePhoneNumber } from "@/components/common/InternationalPhoneInput";
 import AddressInput from "@/components/pedir/AddressInput";
+import { hasAdsSignup } from "@/lib/marketing/adsLanding";
 import TermsPaciente from "@/components/registro/TermsPaciente";
 
 const API = process.env.NEXT_PUBLIC_API_BASE!;
@@ -78,7 +79,7 @@ export default function RegistroPacienteEmailForm() {
           acepto_condiciones: true,
           acepta_terminos: true,
           codigo_referido: codigoReferido || undefined,
-          origen: fromAds ? "ads" : undefined,
+          origen: fromAds || hasAdsSignup() ? "ads" : undefined,
         }),
       });
       const data = await response.json().catch(() => ({}));

@@ -5,6 +5,7 @@ import { ShieldCheck, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { CONSENT_EVENT, OPEN_CONSENT_EVENT, NOTICE_SESSION_KEY, MARKETING_ENABLED, attachConsultation, consent, ensureVisit, landingEvidence,
   marketingFetch, patientSession, permitted, readProof, retryWithdrawals, saveConsent, publicMarketingPath } from "@/lib/marketing/measurement";
+import { hasAdsSignup } from "@/lib/marketing/adsLanding";
 import GoogleAnalytics from "./GoogleAnalytics";
 import { analyticsConsent, saveAnalyticsConsent } from "@/lib/marketing/analyticsConsent";
 import styles from "./advertising-measurement.module.css";

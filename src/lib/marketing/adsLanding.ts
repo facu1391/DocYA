@@ -1,5 +1,30 @@
 const KEY = "docya_ads_landing_journey";
+const SIGNUP_KEY = "docya_ads_signup";
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function rememberAdsSignup() {
+  try {
+    sessionStorage.setItem(SIGNUP_KEY, JSON.stringify({
+      expires: Date.now() + DAY_MS,
+      documentStartedAt: performance.timeOrigin,
+    }));
+  } catch { /* Registration stays available. */ }
+}
+
+export function hasAdsSignup() {
+  try {
+    const entry = JSON.parse(sessionStorage.getItem(SIGNUP_KEY) || "null");
+    if (!entry || entry.expires <= Date.now()) return false;
+
+    // An external referral in a new document starts a separate visit.
+    if (entry.documentStartedAt !== performance.timeOrigin && document.referrer &&
+        new URL(document.referrer).origin !== location.origin) {
+      sessionStorage.removeItem(SIGNUP_KEY);
+      return false;
+    }
+    return true;
+  } catch { return false; }
+}
 
 export async function sendLandingEvent(path: string, journeyId: string, request?: { consultationId: number; token: string }) {
   try {

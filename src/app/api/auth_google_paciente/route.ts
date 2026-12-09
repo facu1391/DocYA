@@ -7,6 +7,7 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
     const idToken = String(body?.id_token ?? "").trim();
+    const origen = body?.origen === "ads" ? "ads" : "organic";
     const codigoReferido = String(body?.codigo_referido ?? "").trim() || undefined;
     if (!idToken) {
       return NextResponse.json({ detail: "Token Google faltante" }, { status: 400 });
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
     const upstream = await fetch(`${API_BASE}/auth/google`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id_token: idToken, codigo_referido: codigoReferido, origen: "organic" }),
+      body: JSON.stringify({ id_token: idToken, codigo_referido: codigoReferido, origen }),
     });
 
     const text = await upstream.text();

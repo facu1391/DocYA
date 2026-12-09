@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Pill, Video, Wallet } from "lucide-react";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
 import TeleconsultaGuideVideo from "@/components/pedir/TeleconsultaGuideVideo";
-import { saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
+import { rememberAdsSignup, saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
 
 const benefits = [
   { icon: FileCheck, title: "Certificados médicos", description: "El profesional puede emitir un certificado digital, incluso con indicación de reposo, si corresponde.", href: "/certificado-medico-online" },
@@ -56,7 +56,10 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
   }
 
   useEffect(() => {
-    if (paid) getVisit();
+    if (paid) {
+      rememberAdsSignup();
+      getVisit();
+    }
     const api = process.env.NEXT_PUBLIC_API_BASE;
     if (!api) return;
     const controller = new AbortController();

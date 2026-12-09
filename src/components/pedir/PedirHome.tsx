@@ -1,6 +1,7 @@
 "use client";
 
 import { PATIENT_LOGIN_RETURN_KEY, paymentLoginReturnPath } from "@/lib/pedir/session";
+import { hasAdsSignup } from "@/lib/marketing/adsLanding";
 import TeleconsultaDeviceModal from "./TeleconsultaDeviceModal";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -221,7 +222,7 @@ export default function PedirHome() {
     try {
       const res = await fetch(`${API}/auth/google`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id_token: credential, origen: fromAds ? "ads" : "organic" }),
+        body: JSON.stringify({ id_token: credential, origen: fromAds || hasAdsSignup() ? "ads" : "organic" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.detail || "Error con Google");
@@ -300,7 +301,7 @@ export default function PedirHome() {
           identity_token: token,
           full_name: fullName,
           email: resp.user?.email,
-          origen: fromAds ? "ads" : "organic",
+          origen: fromAds || hasAdsSignup() ? "ads" : "organic",
         }),
       });
       const data = await res.json();

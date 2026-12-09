@@ -9,6 +9,7 @@ export async function POST(req: NextRequest) {
     const identityToken = String(body?.identity_token ?? "").trim();
     const fullName = String(body?.full_name ?? "").trim() || undefined;
     const email = String(body?.email ?? "").trim() || undefined;
+    const origen = body?.origen === "ads" ? "ads" : "organic";
     const codigoReferido = String(body?.codigo_referido ?? "").trim() || undefined;
 
     if (!identityToken) {
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
     const upstream = await fetch(`${API_BASE}/auth/apple`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identity_token: identityToken, full_name: fullName, email, codigo_referido: codigoReferido, origen: "organic" }),
+      body: JSON.stringify({ identity_token: identityToken, full_name: fullName, email, codigo_referido: codigoReferido, origen }),
     });
 
     const text = await upstream.text();

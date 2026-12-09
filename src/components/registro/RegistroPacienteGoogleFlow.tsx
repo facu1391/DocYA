@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import LoadingSplash from "@/components/common/LoadingSplash";
 import InternationalPhoneInput, { normalizePhoneNumber } from "@/components/common/InternationalPhoneInput";
 import { getCountries, type CountryCode } from "libphonenumber-js";
+import { hasAdsSignup } from "@/lib/marketing/adsLanding";
 import TermsPaciente from "./TermsPaciente";
 
 type GoogleWindow = Window & {
@@ -192,6 +193,7 @@ export default function RegistroPacienteGoogleFlow() {
           full_name: fullName,
           email,
           codigo_referido: codigoReferidoRef.current || codigoReferido || undefined,
+          origen: hasAdsSignup() ? "ads" : "organic",
         }),
       });
       const data: GoogleAuthResponse = await res.json().catch(() => ({}));
@@ -231,6 +233,7 @@ export default function RegistroPacienteGoogleFlow() {
         body: JSON.stringify({
           id_token: credential,
           codigo_referido: codigoReferidoRef.current || codigoReferido || undefined,
+          origen: hasAdsSignup() ? "ads" : "organic",
         }),
       });
       const data: GoogleAuthResponse = await res.json().catch(() => ({}));
