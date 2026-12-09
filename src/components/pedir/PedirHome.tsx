@@ -20,6 +20,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { leerPagoPendienteLocal, recuperarConsultaPendienteGlobal } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, type PatientReferralSummary } from "@/lib/pedir/patientReferrals";
 import PatientHomeDashboard from "./PatientHomeDashboard";
+import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import PedirAsistente from "./PedirAsistente";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
@@ -610,6 +611,7 @@ export default function PedirHome() {
               </div>
             </div>
           )}
+          <InstitutionalSupport locale={locale} className="mt-8 rounded-2xl border border-white/10 bg-[#0c232b] p-6 text-center sm:p-8 md:text-left" />
         </main>
 
         {/* FOOTER */}

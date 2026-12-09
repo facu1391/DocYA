@@ -119,7 +119,7 @@ const notify = (msg: string, ok = true) => {
 };
 
 export default function SolicitarScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
   const tipo = (params.get("tipo") ?? "medico") as keyof typeof TIPO_ICONS;
@@ -806,6 +806,14 @@ export default function SolicitarScreen() {
           <p style={{ color: muted, fontSize: 15, marginBottom: 32 }}>
             {retryHandoff ? "Revisá el precio actualizado y confirmá el nuevo pago para iniciar otra búsqueda." : <>{t.solicitar.hola} <strong style={{ color: text }}>{user.full_name.split(" ")[0]}</strong>{t.solicitar.completaDatos}</>}
           </p>
+
+          {(tipo === "medico" || tipo === "teleconsulta") && (
+            <p className="mb-5 rounded-xl border px-4 py-3 text-sm leading-relaxed" style={{ color: muted, borderColor: border, background: inputBg }}>
+              {locale === "es" ? "Si el médico emite documentos después de la consulta, como recetas, certificados u órdenes de estudios, podés consultarlos en " : "If your doctor issues documents after your consultation, such as prescriptions, medical certificates or test orders, you can find them under "}
+              <strong style={{ color: text }}>{locale === "es" ? "Mi historial de atención" : "My care history"}</strong>
+              {locale === "es" ? " en el menú principal de DocYa." : " on the DocYa home screen."}
+            </p>
+          )}
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
 
