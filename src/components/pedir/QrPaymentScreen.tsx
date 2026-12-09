@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { CheckCircle2, ExternalLink, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { usePedirTheme } from "./theme";
 import { guardarPagoPendiente, leerPagoPendienteLocal, leerPedirUser, limpiarPagoPendiente, reconstruirPagoDesdeConsulta, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 
@@ -118,8 +118,14 @@ export default function QrPaymentScreen() {
         <h1 style={{ fontSize: 23, margin: "0 0 8px" }}>Confirmación de pago</h1>
         <p style={{ color: muted, margin: "0 0 18px" }}>Importe confirmado por DocYa</p>
         <p style={{ fontSize: 34, fontWeight: 800, margin: "0 0 18px" }}>{amount.toLocaleString("es-AR", { style: "currency", currency: "ARS" })}</p>
-        {!terminal && status !== "processed" && <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, padding: 15, borderRadius: 12, background: "#00b3a6", color: "white", fontWeight: 800, textDecoration: "none" }}>Abrir Mercado Pago <ExternalLink size={18} /></a>}
-        {!terminal && <details style={{ marginTop: 18 }}><summary style={{ cursor: "pointer", color: muted, fontSize: 13 }}>Pagar desde otro celular</summary><div style={{ background: "white", borderRadius: 14, padding: 12, width: "fit-content", margin: "14px auto" }}><QRCodeSVG value={url} size={204} /></div><p style={{ fontSize: 13, color: muted }}>Escaneá este código desde el otro celular.</p></details>}
+        {!terminal && status !== "processed" && (
+          <>
+            <div style={{ background: "white", borderRadius: 14, padding: 12, width: "fit-content", margin: "14px auto" }}>
+              <QRCodeSVG value={url} size={204} title="Código QR de Mercado Pago" />
+            </div>
+            <p style={{ fontSize: 14, color: muted }}>Escaneá el código con la app de Mercado Pago desde otro dispositivo.</p>
+          </>
+        )}
         <p style={{ fontSize: 14, color: muted, lineHeight: 1.6 }}><strong style={{ color: text }}>Cuando termines de pagar, volvé a DocYa.</strong><br />Confirmaremos el pago y empezaremos a buscar un profesional disponible.</p>
         <p style={{ fontSize: 12, color: muted, overflowWrap: "anywhere" }}>Orden: {orderId}</p>
         {activating ? <p><Loader2 size={18} className="animate-spin" style={{ verticalAlign: "middle" }} /> Pago acreditado. Iniciando consulta...</p>
