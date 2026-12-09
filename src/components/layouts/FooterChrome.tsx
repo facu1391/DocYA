@@ -30,7 +30,7 @@ export default function FooterChrome() {
   return (
     <>
       <Footer />
-      {pathname !== "/" && <FloatingCTA />}
+      {pathname !== "/" && pathname !== "/certificados/ads" && <FloatingCTA />}
       <ScrollToTopButton />
     </>
   );
