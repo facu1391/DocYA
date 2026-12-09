@@ -364,12 +364,7 @@ export const es = {
         cta: "Solicitar pediatra",
       },
     ],
-    trustStrip: [
-      { title: "Profesionales verificados", description: "Todos nuestros profesionales están matriculados." },
-      { title: "Atención en minutos", description: "Te asignamos al profesional más cercano disponible." },
-      { title: "Pagos seguros", description: "Tarjetas, MercadoPago o efectivo." },
-      { title: "Calificá tu experiencia", description: "Tu opinión nos ayuda a seguir mejorando." },
-    ],
+    trustSummary: "Profesionales con matrícula verificada · Pagos seguros",
   },
 
   // Filtro Screen

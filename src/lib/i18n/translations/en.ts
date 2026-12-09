@@ -364,12 +364,7 @@ export const en = {
         cta: "Request a pediatrician",
       },
     ],
-    trustStrip: [
-      { title: "Verified professionals", description: "All our professionals are licensed." },
-      { title: "Care in minutes", description: "We assign the nearest available professional." },
-      { title: "Secure payments", description: "Cards, MercadoPago, or cash." },
-      { title: "Rate your experience", description: "Your opinion helps us keep improving." },
-    ],
+    trustSummary: "Verified professional licenses · Secure payments",
   },
 
   // Filtro Screen

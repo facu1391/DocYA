@@ -11,7 +11,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ShieldCheck, Clock, Star, CreditCard, ChevronRight,
+  ShieldCheck, ChevronRight,
   Phone, LogOut, User, ChevronDown, Sun, Moon,
   AlertTriangle, Globe, Gift,
 } from "lucide-react";
@@ -39,7 +39,6 @@ type GoogleWin = Window & { google?: { accounts?: { id?: { initialize: (c: objec
 type ServicioId = "medico" | "teleconsulta" | "enfermero";
 type PrecioServicio = { monto: number; descripcion?: string };
 
-const TRUST_ICONS = [ShieldCheck, Clock, CreditCard, Star];
 
 const TARIFA_ENDPOINTS: Record<ServicioId, string> = {
   medico: "consulta-medico",
@@ -116,12 +115,6 @@ export default function PedirHome() {
     updateChristmasLogo();
     return () => window.clearTimeout(timer);
   }, []);
-
-  const TRUST_STRIP = TRUST_ICONS.map((icon, i) => ({
-    icon,
-    label: t.pedir.trustStrip[i].title,
-    sub: t.pedir.trustStrip[i].description,
-  }));
 
   useEffect(() => {
     try {
@@ -428,20 +421,7 @@ export default function PedirHome() {
                 </>}
               />
 
-              {/* TRUST STRIP */}
-              <div className="pedir-trust">
-                {TRUST_STRIP.map(({ icon: TIcon, label, sub }) => (
-                  <div key={label} style={{ background: cardBg, border: `1px solid ${border}`, borderRadius: 18, padding: "20px 18px", display: "flex", gap: 14, alignItems: "flex-start" }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 14, background: "rgba(0,179,166,0.10)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <TIcon size={20} color="#00b3a6" />
-                    </div>
-                    <div>
-                      <p style={{ fontWeight: 700, fontSize: 14, marginBottom: 4, color: text }}>{label}</p>
-                      <p style={{ fontSize: 12, color: muted, lineHeight: 1.4 }}>{sub}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <p className="mb-6 text-center text-xs leading-relaxed" style={{ color: muted }}>{t.pedir.trustSummary}</p>
 
               {/* EMERGENCY STRIP */}
               <div style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.18)", borderRadius: 18, padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
@@ -644,7 +624,6 @@ export default function PedirHome() {
         .pedir-documents-icon { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(0,179,166,.11); }
         .pedir-documents-copy { min-width: 0; flex: 1; }
         .pedir-documents-arrow { flex: 0 0 auto; }
-        .pedir-trust { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
         .pedir-login { display: grid; grid-template-columns: minmax(0, 460px); justify-content: center; padding: 32px 0 16px; }
         .wa-card { min-width: 220px; }
         .pedir-help-options { display: grid; gap: 12px; width: 340px; max-width: 100%; min-width: 0; }
@@ -657,7 +636,6 @@ export default function PedirHome() {
         @media (max-width: 900px) {
           .pedir-cards { grid-template-columns: 1fr; }
           .pedir-documents-banner { margin-top: -22px; }
-          .pedir-trust { grid-template-columns: repeat(2, 1fr); }
 
         }
         @media (max-width: 640px) {
@@ -678,7 +656,6 @@ export default function PedirHome() {
           .wa-card { min-width: auto; width: 100%; }
           .pedir-help-options { width: 100%; }
           .pedir-help-options :global(.pedir-ai-launcher) { width: 100%; }
-          .pedir-trust { grid-template-columns: 1fr; }
           .pedir-documents-banner { min-height: 0; gap: 12px; padding: 16px; margin: -20px 0 28px; align-items: flex-start; }
           .pedir-documents-icon { width: 42px; height: 42px; border-radius: 13px; }
           .pedir-documents-banner p:first-child { font-size: 15px !important; }
@@ -702,8 +679,6 @@ export default function PedirHome() {
         .pedir-app-shell .pedir-header-language { position: absolute !important; left: 0; min-width: 54px; min-height: 40px; padding: 8px !important; }
         .pedir-app-shell .pedir-header-user, .pedir-app-shell .pedir-header-theme { display: flex; justify-content: center; width: 38px; height: 40px; min-height: 40px; padding: 8px !important; }
         .pedir-app-shell .pedir-header-user-name, .pedir-app-shell .pedir-header-user > svg:last-child { display: none; }
-        .pedir-app-main .pedir-trust { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        @media (max-width: 760px) { .pedir-app-main .pedir-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 640px) {
           .pedir-app-shell { padding: 0 16px; }
           .pedir-app-shell .pedir-header-inner { height: 66px; min-height: 66px; }
