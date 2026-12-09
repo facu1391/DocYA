@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, Check, FileHeart, MapPin, Network, Video } from "lucide-react";
 import Footer from "@/components/layouts/Footer";
 import ScrollReveal from "@/components/clinic-landing/shared/ScrollReveal";
-import DomicilioVideo from "@/components/landing-public/nueva-landing/DomicilioVideo";
+import HomeVisitVideo from "@/components/landing-public/nueva-landing/HomeVisitVideo";
 import InvestorAccess from "./investor-access";
 import InvestorAnalyticsLoader from "./investor-analytics-loader";
 import styles from "./investors.module.css";
@@ -106,7 +106,7 @@ export default async function InvestorsPage({ searchParams }: PageProps) {
             <div className={styles.technologyGrid}>
               <article className={styles.geoFeature}>
                 <div className={styles.featureCopy}><span className={styles.featureLabel}>{t("COORDINACIÓN EN TIEMPO REAL")}</span><h3>{t("Del mapa a la puerta.")}</h3><p>{t("Geolocalización y seguimiento del profesional durante la visita.")}</p><div className={styles.capabilityLine}><Network size={18} aria-hidden="true" /><span>{t("Matching y asignación según ubicación y disponibilidad.")}</span></div></div>
-                <DomicilioVideo vertical label={t("Animación del proceso de asignación del médico disponible más cercano y su recorrido hacia el domicilio del paciente")} />
+                <HomeVisitVideo english={locale === "en"} />
               </article>
               <article className={styles.aiFeature}>
                 <div className={styles.featureCopy}><Image src="/docya-ai-icon.png" alt={t("DocYa IA")} width={48} height={48} /><h3>{t("Orientación con IA.")}</h3><p>{t("Ayuda al paciente a entender el servicio y elegir cómo solicitar atención.")}</p><span className={styles.caution}>{t("La decisión clínica corresponde al profesional.")}</span></div>

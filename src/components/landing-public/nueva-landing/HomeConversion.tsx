@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import HomeVisitVideo from "./HomeVisitVideo";
 
 import PreciosSection from "./PreciosSection";
 import PublicAIChat from "./PublicAIChat";
@@ -37,14 +38,7 @@ export default function HomeConversion() {
           <Link className={styles.inlineLink} href="/pedir">{en ? "Request care" : "Solicitar atención"}<span aria-hidden> →</span></Link>
         </div>
         <div className={styles.processVideo}>
-          <video
-            src="/videos/docya-domicilio-home.mp4"
-            poster="/videos/docya-domicilio-home.webp"
-            controls
-            playsInline
-            preload="none"
-            aria-label={en ? "How to request a doctor at home with DocYa" : "Cómo pedir un médico a domicilio con DocYa"}
-          />
+          <HomeVisitVideo english={en} />
         </div>
       </div>
     </section>
