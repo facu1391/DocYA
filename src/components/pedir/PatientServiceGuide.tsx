@@ -1,13 +1,13 @@
 import { CirclePlay } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import HomeVisitVideo from "@/components/landing-public/nueva-landing/HomeVisitVideo";
+import TeleconsultaGuideVideo from "./TeleconsultaGuideVideo";
 import styles from "./PatientHomeDashboard.module.css";
 
-export default function PatientServiceGuide({ service, english, dark, triggerClassName = styles.guideTrigger }: {
+export default function PatientServiceGuide({ service, english, dark }: {
   service: "medico" | "teleconsulta";
   english: boolean;
   dark: boolean;
-  triggerClassName?: string;
 }) {
   const online = service === "teleconsulta";
   const title = online
@@ -16,7 +16,7 @@ export default function PatientServiceGuide({ service, english, dark, triggerCla
 
   return (
     <Dialog>
-      <DialogTrigger className={triggerClassName} aria-label={title}>
+      <DialogTrigger className={styles.guideTrigger} aria-label={title}>
         <CirclePlay size={16} aria-hidden="true" />
         {english ? "See how it works" : "Ver cómo funciona"}
       </DialogTrigger>
@@ -30,14 +30,7 @@ export default function PatientServiceGuide({ service, english, dark, triggerCla
           {english ? "Video guide for requesting care with DocYa." : "Video guía para solicitar atención en DocYa."}
         </DialogDescription>
         {online ? (
-          <video
-            src="/videos/docya-teleconsulta-guia.mp4"
-            poster="/videos/docya-teleconsulta-guia.webp"
-            controls
-            playsInline
-            preload="none"
-            aria-label={title}
-          />
+          <TeleconsultaGuideVideo english={english} />
         ) : <HomeVisitVideo english={english} />}
         {online && <ol className={styles.guideSteps}>
           <li>{english ? "Request a video consultation and review the price before paying." : "Solicitá una teleconsulta y revisá el importe antes de pagar."}</li>

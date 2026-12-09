@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Pill, Video, Wallet } from "lucide-react";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
-import PatientServiceGuide from "@/components/pedir/PatientServiceGuide";
+import TeleconsultaGuideVideo from "@/components/pedir/TeleconsultaGuideVideo";
 import { saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
 
 const benefits = [
@@ -112,10 +112,6 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
       </p>
       <p className="mb-4 min-h-7 text-lg font-semibold" aria-live="polite">{formattedPrice ? `${formattedPrice} por teleconsulta` : "Consultá la tarifa vigente al solicitar"}</p>
       <div ref={heroAction}>{requestButton}</div>
-      {!certificados && (
-        <PatientServiceGuide service="teleconsulta" english={false} dark
-          triggerClassName="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#50d8ca] underline-offset-4 hover:underline" />
-      )}
       <p className="mt-3 text-sm text-text-muted">Ingresá o creá tu cuenta para continuar. Vas a poder revisar el importe antes de pagar.</p>
       <p className="mt-3 text-sm text-text-muted">
         ¿Tenés dudas antes de pagar?{" "}
@@ -136,7 +132,12 @@ export default function TeleconsultaAds({ certificados = false }: { certificados
         <Image src="/how/documentos-medicos.webp" alt="Pantalla de documentos médicos en DocYa" width={520} height={1024} sizes="(min-width: 768px) 240px, 45vw" className="h-auto max-h-[420px] w-full object-contain" />
         <figcaption className="col-span-2 text-center text-xs text-text-muted">La app real. De la videollamada a tus documentos.</figcaption>
       </figure>
-    ) : <Image src="/how/teleconsulta.webp" alt="Videollamada médica en DocYa" width={580} height={580} sizes="(min-width: 1200px) 550px, (min-width: 768px) 50vw, 85vw" className="order-4 mx-auto h-auto max-h-[440px] w-full object-contain md:order-2 md:col-start-2 md:row-start-1" />}
+    ) : (
+      <figure className="order-2 mx-auto grid w-full max-w-[248px] gap-3 md:col-start-2 md:row-start-1">
+        <TeleconsultaGuideVideo className="aspect-[9/16] w-full rounded-2xl border border-current/15 bg-black object-contain" />
+        <figcaption className="text-center text-sm font-medium">Cómo funciona una teleconsulta</figcaption>
+      </figure>
+    )}
     <section className="order-2 rounded-2xl border border-current/15 bg-current/5 p-5 md:col-span-2" aria-labelledby="cert-confianza">
       <h2 id="cert-confianza" className="mb-4 text-2xl font-semibold">Atención con médicos verificados</h2>
       <div className="grid gap-4 sm:grid-cols-2">
