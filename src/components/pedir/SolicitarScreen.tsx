@@ -514,6 +514,7 @@ export default function SolicitarScreen() {
 
     submittingRef.current = true;
     setSubmitting(true);
+    let checkoutTab: Window | null = null;
     try {
       const monto = tarifa.monto;
       const datosAcceso = tipo === "teleconsulta" ? { repetir_consulta_id: repetirConsultaId ?? undefined } : { indicaciones_domicilio: indicacionesDomicilio.trim() || undefined };
@@ -533,6 +534,13 @@ export default function SolicitarScreen() {
 
       if (metodoPago === "qr_mp") {
         if (!qrEnabled || !user.access_token) throw new Error("Mercado Pago no está disponible en este momento.");
+        // Reserve the tab while the confirmation click still has browser activation.
+        checkoutTab = window.open("", "_blank");
+        if (checkoutTab) {
+          checkoutTab.opener = null;
+          checkoutTab.document.title = "Preparando Mercado Pago";
+          checkoutTab.document.body.textContent = "Preparando tu pago con Mercado Pago…";
+        }
         const previaRes = await patientFetch(`${API}/consultas/crear_previa`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
@@ -558,6 +566,14 @@ export default function SolicitarScreen() {
         const qrParams = new URLSearchParams({ consulta_id: String(consulta_id), url: order.url, monto: String(order.amount), order_id: order.order_id });
         if (order.expires_at) qrParams.set("expires_at", order.expires_at);
         router.push(`/pedir/qr?${qrParams.toString()}`);
+        if (checkoutTab && !checkoutTab.closed) {
+          try {
+            checkoutTab.location.replace(order.url);
+            checkoutTab = null;
+          } catch {
+            // The QR screen provides a direct link if the tab cannot navigate.
+          }
+        }
         return;
       }
 
@@ -713,6 +729,7 @@ export default function SolicitarScreen() {
     } catch (e) {
       notify(e instanceof Error ? e.message : t.solicitar.errorSolicitar, false);
     } finally {
+      checkoutTab?.close();
       submittingRef.current = false;
       setSubmitting(false);
     }

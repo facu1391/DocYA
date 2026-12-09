@@ -101,19 +101,24 @@ export default function QrPaymentScreen() {
     if (!valid) return;
     void check();
     const timer = window.setInterval(() => { void check(); }, 5000);
-    const onFocus = () => { void check(); };
+    const onFocus = () => { if (!document.hidden) void check(); };
     window.addEventListener("focus", onFocus);
-    return () => { window.clearInterval(timer); window.removeEventListener("focus", onFocus); };
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, [check, valid]);
 
   const terminal = ["expired", "canceled", "refunded"].includes(status);
   return <main style={{ minHeight: "100vh", background: bg, color: text, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
     <div style={{ maxWidth: 460, width: "100%", background: cardBg, border: `1px solid ${brandBorder}`, borderRadius: 22, padding: 24, textAlign: "center" }}>
       {!valid ? <><h1>Enlace QR inválido</h1><Link href="/pedir">Volver a DocYa</Link></> : <>
-        <h1 style={{ fontSize: 23, margin: "0 0 8px" }}>Pagá con Mercado Pago</h1>
+        <h1 style={{ fontSize: 23, margin: "0 0 8px" }}>Confirmación de pago</h1>
         <p style={{ color: muted, margin: "0 0 18px" }}>Importe confirmado por DocYa</p>
         <p style={{ fontSize: 34, fontWeight: 800, margin: "0 0 18px" }}>{amount.toLocaleString("es-AR", { style: "currency", currency: "ARS" })}</p>
-        {!terminal && <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, padding: 15, borderRadius: 12, background: "#00b3a6", color: "white", fontWeight: 800, textDecoration: "none" }}>Pagar con Mercado Pago <ExternalLink size={18} /></a>}
+        {!terminal && status !== "processed" && <a href={url} target="_blank" rel="noopener noreferrer" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, padding: 15, borderRadius: 12, background: "#00b3a6", color: "white", fontWeight: 800, textDecoration: "none" }}>Abrir Mercado Pago <ExternalLink size={18} /></a>}
         {!terminal && <details style={{ marginTop: 18 }}><summary style={{ cursor: "pointer", color: muted, fontSize: 13 }}>Pagar desde otro celular</summary><div style={{ background: "white", borderRadius: 14, padding: 12, width: "fit-content", margin: "14px auto" }}><QRCodeSVG value={url} size={204} /></div><p style={{ fontSize: 13, color: muted }}>Escaneá este código desde el otro celular.</p></details>}
         <p style={{ fontSize: 14, color: muted, lineHeight: 1.6 }}><strong style={{ color: text }}>Cuando termines de pagar, volvé a DocYa.</strong><br />Confirmaremos el pago y empezaremos a buscar un profesional disponible.</p>
         <p style={{ fontSize: 12, color: muted, overflowWrap: "anywhere" }}>Orden: {orderId}</p>
