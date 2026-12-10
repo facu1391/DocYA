@@ -58,6 +58,10 @@
 .inlineLink { display: inline-block; margin-top: 24px; color: #36d6c2; font-size: 14px; font-weight: 500; }
 .processVideo { width: 100%; max-width: 280px; margin-inline: auto; }
 .processVideo video { display: block; width: 100%; aspect-ratio: 9/16; object-fit: contain; background: #102e38; border-radius: 24px; }
+.guideVideo { display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: clamp(24px, 5vw, 80px); margin-top: clamp(32px, 5vw, 64px); padding-top: clamp(32px, 5vw, 64px); border-top: 1px solid #ffffff18; }
+.guideVideo h3 { font-size: clamp(22px, 3vw, 32px); font-weight: 650; line-height: 1.2; }
+.guideVideo video { display: block; width: min(100%, 280px); height: auto; aspect-ratio: 9/16; margin-inline: auto; border-radius: 20px; background: #102e38; }
+@media (max-width: 760px) { .guideVideo { grid-template-columns: minmax(0, 1fr); } }
 .servicesSection, .section:has(.priceGrid) { background: #eff5f4; --foreground: #112c36; --muted-foreground: #4b666d; --border: #18494c26; --home-accent: #087c72; color: #112c36; }
 .serviceGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; }
 .serviceGrid article { padding-top: 20px; border-top: 1px solid #18494c26; }

@@ -41,6 +41,24 @@ export default function HomeConversion() {
           <HomeVisitVideo english={en} />
         </div>
       </div>
+      <div className={`${styles.container} ${styles.guideVideo}`}>
+        <div className={styles.videoCopy}>
+          <h3>{en ? "How to request care with DocYa" : "Cómo pedir atención con DocYa"}</h3>
+          <p>{en ? "See how to request a doctor from your phone in 44 seconds. Video in Spanish." : "Mirá cómo pedir un médico desde tu celular en 44 segundos."}</p>
+        </div>
+        <video
+          aria-label={en ? "How to request care with DocYa" : "Cómo pedir atención con DocYa"}
+          controls
+          playsInline
+          preload="none"
+          poster="/how/como-funciona-docya.jpg"
+          width={720}
+          height={1280}
+        >
+          <source src="/videos/como-funciona-docya.mp4" type="video/mp4" />
+          <a href="/videos/como-funciona-docya.mp4">{en ? "Open the video" : "Abrir el video"}</a>
+        </video>
+      </div>
     </section>
     <PublicAIChat />
     <ServicesSection en={en} />
