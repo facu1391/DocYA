@@ -97,6 +97,13 @@ export default function InvestorAccess({ locale }: { locale: InvestorLocale }) {
           </ul>
         </div>
 
+        <div className={`${styles.accessGroup} ${styles.accessData} ${styles.accessDataPrimary}`}>
+          <h3>{t("Cobertura médica de nuestros pacientes")}</h3>
+          <strong className={styles.riskStat}>{formatPercent(0.69)}</strong>
+          <p>{t("de los pacientes de DocYa tienen cobertura médica. Aun con cobertura, eligen DocYa para acceder a atención sin turno previo.")}</p>
+          <p>{t("Fuente: datos internos de DocYa.")}</p>
+        </div>
+
         <div className={`${styles.accessGroup} ${styles.accessTriage}`}>
           <div>
             <h3 className={styles.accessHeading}>{t("La guardia prioriza por gravedad")}</h3>
