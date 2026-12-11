@@ -71,7 +71,6 @@ export default function GoogleMeasurement() {
           allow_ad_personalization_signals: false,
           allow_google_signals: false,
           restricted_data_processing: true,
-          send_page_view: false,
           linker: { accept_incoming: false, domains: [] },
         });
         w.gtag("js", new Date());
@@ -88,7 +87,8 @@ export default function GoogleMeasurement() {
         for (const id of active) {
           if (configured.current.has(id)) continue;
           w.gtag?.("config", id, {
-            send_page_view: false,
+            // Ads uses its automatic URL rule. GA4 sends its own page view below.
+            send_page_view: id === ADS_ID,
             allow_google_signals: false,
             allow_ad_personalization_signals: false,
             allow_enhanced_conversions: false,
