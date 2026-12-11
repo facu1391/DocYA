@@ -3,6 +3,7 @@
 import Image from "next/image";
 import homeStyles from "@/components/landing-public/nueva-landing/home-conversion.module.css";
 import Link from "next/link";
+import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Pill, Video, Wallet } from "lucide-react";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
@@ -133,18 +134,35 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
     {certificados ? (
       <figure className={`${paid ? "order-1" : "order-4"} mx-auto grid w-full max-w-[480px] grid-cols-2 items-center gap-3 md:col-start-2 md:row-start-1`}>
         {paid && (
-          <div className="col-span-2 rounded-2xl border border-teal-600/30 bg-white p-5 text-slate-900 shadow-lg sm:p-6">
-            <p className="font-semibold text-teal-700">DocYa</p>
-            <h2 className="mt-2 text-xl font-semibold sm:text-2xl">Modelo de certificado médico</h2>
-            <p className="mt-2 text-sm font-bold text-rose-800">MODELO · SIN VALIDEZ</p>
-            <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-slate-200 py-4 text-sm">
-              <div><dt className="text-slate-600">Paciente</dt><dd className="font-medium">Paciente de ejemplo</dd></div>
-              <div><dt className="text-slate-600">Fecha</dt><dd className="font-medium">01/01/2026</dd></div>
-              <div className="col-span-2"><dt className="text-slate-600">Tipo de documento</dt><dd className="font-medium">Constancia de atención médica</dd></div>
-              <div className="col-span-2"><dt className="text-slate-600">Profesional</dt><dd className="font-medium">Profesional de ejemplo · Firma omitida</dd></div>
+          <article id="modelo-certificado" aria-labelledby="modelo-certificado-titulo" className="col-span-2 scroll-mt-24 rounded-xl bg-white p-4 text-slate-950 shadow-lg ring-1 ring-teal-700/20 sm:p-6">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-teal-500 pb-3">
+              <Image src="/logo_puclic-light.png" alt="DocYa" width={100} height={36} className="h-auto w-[100px] object-contain" />
+              <div className="rounded-lg bg-teal-50 px-3 py-2 text-right text-xs text-teal-950">
+                <p>11/12/2026</p><p className="font-semibold">ID DEMO-000</p>
+              </div>
+            </header>
+            <h2 id="modelo-certificado-titulo" className="mt-3 text-lg font-bold">Certificado médico · Reposo laboral</h2>
+            <p className="mt-1 text-xs font-bold tracking-wide text-rose-800">MODELO · SIN VALIDEZ</p>
+            <dl className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-xs">
+              <div className="rounded-lg bg-teal-50 p-2"><dt className="text-slate-600">Paciente ficticio</dt><dd className="font-bold">Alex Ejemplo</dd></div>
+              <div className="rounded-lg bg-teal-50 p-2"><dt className="text-slate-600">Documento</dt><dd className="font-bold">DEMO</dd></div>
             </dl>
-            <p className="mt-4 text-sm text-slate-700">Ejemplo con datos ficticios. El profesional decide si corresponde emitir un certificado después de evaluarte.</p>
-          </div>
+            <div className="mt-3 grid gap-3 rounded-xl border border-teal-700/20 p-3 text-xs leading-relaxed sm:grid-cols-[minmax(0,1fr)_7rem]">
+              <div><h3 className="mb-1 text-sm font-bold">Constancia profesional</h3><p>Este ejemplo ilustra cómo se presentan los datos de una evaluación médica y las indicaciones del profesional.</p><p className="mt-2"><strong>Diagnóstico y tratamiento:</strong> campos ilustrativos.</p></div>
+              <div className="rounded-lg bg-sky-50 p-2"><p className="text-slate-600">Reposo indicado</p><p className="font-bold">2 días (ejemplo)</p><p>11 al 12/12/2026</p></div>
+            </div>
+            <div className="mt-4 flex justify-end border-t border-dashed border-slate-300 pt-2">
+              <div className="text-center">
+                <span aria-hidden="true" className="block -rotate-6 text-2xl italic leading-tight [font-family:'Brush_Script_MT','Segoe_Script',cursive]">A. Ejemplo</span>
+                <p className="mt-1 border-t border-slate-400 text-xs font-semibold">Profesional ficticio</p>
+                <p className="text-[11px] text-teal-800">Firma y sello de muestra</p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2">
+              <QRCodeSVG value="https://www.docya.com.ar/certificados/ads#modelo-certificado" size={64} marginSize={2} title="QR de muestra que abre este mismo modelo" className="shrink-0" />
+              <div className="text-xs"><p className="font-bold">QR de demostración</p><p className="text-slate-600">Abre este mismo modelo.</p></div>
+            </div>
+          </article>
         )}
         <Image src="/how/teleconsulta.webp" alt="Videollamada médica en DocYa" width={580} height={580} sizes="(min-width: 768px) 240px, 45vw" className="h-auto w-full object-contain" />
         <Image src="/how/documentos-medicos.webp" alt="Pantalla de documentos médicos en DocYa" width={520} height={1024} sizes="(min-width: 768px) 240px, 45vw" className="h-auto max-h-[420px] w-full object-contain" />
