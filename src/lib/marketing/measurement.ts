@@ -5,7 +5,6 @@ const VISIT_KEY = "docya_marketing_visit_v1";
 const REVOKE_KEY = "docya_marketing_withdrawals_v1";
 export const CONSENT_EVENT = "docya:ad-consent";
 export const OPEN_CONSENT_EVENT = "docya:open-ad-consent";
-export const NOTICE_SESSION_KEY = "docya_ad_notice_dismissed_v1";
 const API = process.env.NEXT_PUBLIC_API_BASE || "";
 export const MARKETING_ENABLED = process.env.NEXT_PUBLIC_MARKETING_ENABLED === "true";
 export type Proof = { visit_id: string; visit_token: string; expires_at: string; gclid?: string };
