@@ -216,16 +216,31 @@ export async function recuperarConsultaPendienteGlobal(
 ): Promise<ConsultaEnCursoInfo | null> {
   if (!user?.id) return null;
   try {
-    const res = await patientFetch(`${API}/pacientes/${user.id}/consulta_en_curso`);
+    const activeKey = "docya_consulta_activa";
+    const storedActive = readStoredJson(activeKey);
+    const storedPayment = leerPagoPendienteLocal();
+    const res = await patientFetch(`${API}/pacientes/${encodeURIComponent(user.id)}/consulta_en_curso`, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${user.access_token ?? ""}` },
+    });
     if (!res.ok) return null;
     const data = await res.json();
-    if (!data?.activa) {
-      const pendiente = leerPagoPendienteLocal();
-      if (pendiente?.metodo_pago === "transferencia" || pendiente?.metodo_pago === "qr_mp" || pendiente?.metodo_pago === "paypal") return null;
-      limpiarPagoPendiente();
+    if (data?.activa === false) {
+      if (storedActive && JSON.stringify(readStoredJson(activeKey)) === JSON.stringify(storedActive)) {
+        try {
+          localStorage.removeItem(activeKey);
+          sessionStorage.removeItem(activeKey);
+        } catch { /* El navegador puede restringir el almacenamiento. */ }
+      }
+      if (
+        storedPayment && String(storedPayment.paciente_uuid) === String(user.id) &&
+        storedPayment.metodo_pago !== "transferencia" && storedPayment.metodo_pago !== "qr_mp" && storedPayment.metodo_pago !== "paypal" &&
+        JSON.stringify(leerPagoPendienteLocal()) === JSON.stringify(storedPayment)
+      ) limpiarPagoPendiente();
       return null;
     }
 
+    if (data?.activa !== true || !data.consulta_id) return null;
     const consultaId = String(data.consulta_id);
     const tipo = data.canal_atencion === "teleconsulta" ? "teleconsulta" : (data.tipo || "medico");
 

@@ -25,6 +25,12 @@ export function patientTokenExpired(token: string): boolean {
   }
 }
 
+export function isPatientTokenUsable(token: unknown): token is string {
+  return typeof token === "string" && Boolean(token.trim()) &&
+    token !== "undefined" && token !== "null" &&
+    !rejectedTokens.has(token) && !patientTokenExpired(token);
+}
+
 export function requestPatientLogin(): PatientSessionError {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(PATIENT_SESSION_INVALID));
   return new PatientSessionError();
@@ -36,7 +42,7 @@ export async function patientFetch(input: RequestInfo | URL, init?: RequestInit)
   const authorization = headers.get("Authorization");
   const token = authorization?.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (authorization?.startsWith("Bearer ")) {
-    if (!token || token === "undefined" || token === "null" || rejectedTokens.has(token) || patientTokenExpired(token)) {
+    if (!isPatientTokenUsable(token)) {
       throw requestPatientLogin();
     }
   }

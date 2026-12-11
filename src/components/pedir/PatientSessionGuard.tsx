@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { PATIENT_LOGIN_RETURN_KEY, PATIENT_SESSION_INVALID, PATIENT_SESSION_MESSAGE, patientTokenExpired, paymentLoginReturnPath } from "@/lib/pedir/session";
+import { PATIENT_LOGIN_RETURN_KEY, PATIENT_SESSION_INVALID, PATIENT_SESSION_MESSAGE, isPatientTokenUsable, paymentLoginReturnPath } from "@/lib/pedir/session";
 
 export default function PatientSessionGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,8 +16,8 @@ export default function PatientSessionGuard({ children }: { children: React.Reac
         const raw = localStorage.getItem("pedir_user");
         if (!raw) return;
         const user = JSON.parse(raw);
-        if (!user.access_token || patientTokenExpired(user.access_token)) showLogin();
-      } catch { /* El flujo de ingreso maneja datos locales ilegibles. */ }
+        if (!isPatientTokenUsable(user?.access_token)) showLogin();
+      } catch { showLogin(); }
     };
     window.addEventListener(PATIENT_SESSION_INVALID, showLogin);
     window.addEventListener("focus", checkSession);

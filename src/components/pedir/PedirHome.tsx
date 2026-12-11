@@ -1,6 +1,6 @@
 "use client";
 
-import { PATIENT_LOGIN_RETURN_KEY, paymentLoginReturnPath } from "@/lib/pedir/session";
+import { isPatientTokenUsable, PATIENT_LOGIN_RETURN_KEY, paymentLoginReturnPath, requestPatientLogin } from "@/lib/pedir/session";
 import { hasAdsSignup } from "@/lib/marketing/adsLanding";
 import TeleconsultaDeviceModal from "./TeleconsultaDeviceModal";
 
@@ -75,7 +75,13 @@ export default function PedirHome() {
   const [telePediatricaPendiente, setTelePediatricaPendiente] = useState(false);
   const devicesTested = useRef(false);
   const markDevicesTested = () => { devicesTested.current = true; };
+  const checkAccess = () => {
+    if (isPatientTokenUsable(user?.access_token)) return true;
+    requestPatientLogin();
+    return false;
+  };
   const startTeleconsulta = (pediatrica = false) => {
+    if (!checkAccess()) return;
     setTelePediatricaPendiente(pediatrica);
     const destino = `/pedir/filtro?tipo=teleconsulta${pediatrica ? "&pediatria=1" : ""}`;
     if (devicesTested.current) router.push(destino);
@@ -124,27 +130,9 @@ export default function PedirHome() {
     } catch {}
   }, []);
 
-  // Recuperar consulta activa si el paciente navegó atrás accidentalmente
-  // (chequeo instantáneo, sin red — cubre el caso más común).
+  // Retomar solicitudes confirmadas por el servidor al volver al inicio.
   useEffect(() => {
-    try {
-      if (!localStorage.getItem("pedir_user")) return;
-      const raw = localStorage.getItem("docya_consulta_activa");
-      if (!raw) return;
-      const { consulta_id, tipo } = JSON.parse(raw) as { consulta_id: string; tipo: string };
-      if (!consulta_id) return;
-      router.replace(`/pedir/buscando?consulta_id=${consulta_id}&tipo=${tipo}`);
-    } catch {}
-  }, [router]);
-
-  // Recuperación GLOBAL contra el backend: cubre el caso que el chequeo de
-  // arriba no puede ver — un pago ya aprobado por Mercado Pago que nunca
-  // llegó a activar la consulta (por ejemplo, la pestaña se cerró antes de
-  // volver de MP, o antes de que el iframe de tarjeta avisara). No depende
-  // de en qué página haya quedado el paciente: alcanza con que vuelva a
-  // abrir DocYa logueado.
-  useEffect(() => {
-    if (!user) return;
+    if (!user || !isPatientTokenUsable(user.access_token)) return;
     const qr = leerPagoPendienteLocal();
     if (qr?.metodo_pago === "paypal" && String(qr.paciente_uuid) === String(user.id)) {
       router.replace(`/pedir/paypal?consulta_id=${encodeURIComponent(qr.consulta_id)}`);
@@ -160,7 +148,7 @@ export default function PedirHome() {
       if (cancelado) return;
       if (info) {
         router.replace(`/pedir/buscando?consulta_id=${info.consultaId}&tipo=${info.tipo}`);
-      } else if (wantsTeleconsulta && user.perfil_completo && !localStorage.getItem("docya_consulta_activa")) {
+      } else if (wantsTeleconsulta && user.perfil_completo && isPatientTokenUsable(user.access_token)) {
         setDeviceModalOpen(true);
       }
     });
@@ -415,13 +403,17 @@ export default function PedirHome() {
                 referralsEnabled={PATIENT_REFERRALS_ENABLED}
                 referralSummary={referralSummary}
                 onService={(service, pediatrics = false) => {
+                  if (!checkAccess()) return;
                   if (service === "teleconsulta") startTeleconsulta(pediatrics);
                   else router.push(service === "enfermero" ? "/pedir/solicitar?tipo=enfermero" : `/pedir/filtro?tipo=medico${pediatrics ? "&pediatria=1" : ""}`);
                 }}
                 onReferral={() => referralSummary && referralSummary.available_rewards_count > 0 ? startTeleconsulta() : router.push("/pedir/invitar")}
                 help={<>
                   <PedirAsistente apiUrl={API} locale={locale} dark={dark} muted={muted} text={text} border={border}
-                    onRequest={service => service === "teleconsulta" ? startTeleconsulta() : router.push("/pedir/filtro?tipo=medico")} />
+                    onRequest={service => {
+                      if (service === "teleconsulta") startTeleconsulta();
+                      else if (checkAccess()) router.push("/pedir/filtro?tipo=medico");
+                    }} />
                   {whatsappSupport}
                 </>}
               />
