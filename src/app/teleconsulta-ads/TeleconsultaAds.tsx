@@ -131,7 +131,21 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
       <p className="mt-4 text-sm text-text-muted">Si es una emergencia, llamá al 107 o al 911, o acudí a una guardia.</p>
     </div>
     {certificados ? (
-      <figure className="order-4 mx-auto grid w-full max-w-[480px] grid-cols-2 items-center gap-3 md:col-start-2 md:row-start-1">
+      <figure className={`${paid ? "order-1" : "order-4"} mx-auto grid w-full max-w-[480px] grid-cols-2 items-center gap-3 md:col-start-2 md:row-start-1`}>
+        {paid && (
+          <div className="col-span-2 rounded-2xl border border-teal-600/30 bg-white p-5 text-slate-900 shadow-lg sm:p-6">
+            <p className="font-semibold text-teal-700">DocYa</p>
+            <h2 className="mt-2 text-xl font-semibold sm:text-2xl">Modelo de certificado médico</h2>
+            <p className="mt-2 text-sm font-bold text-rose-800">MODELO · SIN VALIDEZ</p>
+            <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-slate-200 py-4 text-sm">
+              <div><dt className="text-slate-600">Paciente</dt><dd className="font-medium">Paciente de ejemplo</dd></div>
+              <div><dt className="text-slate-600">Fecha</dt><dd className="font-medium">01/01/2026</dd></div>
+              <div className="col-span-2"><dt className="text-slate-600">Tipo de documento</dt><dd className="font-medium">Constancia de atención médica</dd></div>
+              <div className="col-span-2"><dt className="text-slate-600">Profesional</dt><dd className="font-medium">Profesional de ejemplo · Firma omitida</dd></div>
+            </dl>
+            <p className="mt-4 text-sm text-slate-700">Ejemplo con datos ficticios. El profesional decide si corresponde emitir un certificado después de evaluarte.</p>
+          </div>
+        )}
         <Image src="/how/teleconsulta.webp" alt="Videollamada médica en DocYa" width={580} height={580} sizes="(min-width: 768px) 240px, 45vw" className="h-auto w-full object-contain" />
         <Image src="/how/documentos-medicos.webp" alt="Pantalla de documentos médicos en DocYa" width={520} height={1024} sizes="(min-width: 768px) 240px, 45vw" className="h-auto max-h-[420px] w-full object-contain" />
         <figcaption className="col-span-2 text-center text-xs text-text-muted">La app real. De la videollamada a tus documentos.</figcaption>
