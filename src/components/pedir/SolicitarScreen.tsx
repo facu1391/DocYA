@@ -123,13 +123,19 @@ export default function SolicitarScreen() {
   const router = useRouter();
   const params = useSearchParams();
   const tipo = (params.get("tipo") ?? "medico") as keyof typeof TIPO_ICONS;
-  const repetirConsultaId = process.env.NEXT_PUBLIC_REPEAT_TELECONSULTATION_ENABLED !== "false" ? params.get("repetir") : null;
+  const repeatSource = params.get("repetir");
+  const [ignoredRepeat, setIgnoredRepeat] = useState<string | null>(null);
+  const repetirConsultaId = process.env.NEXT_PUBLIC_REPEAT_TELECONSULTATION_ENABLED !== "false" && repeatSource !== ignoredRepeat
+    ? repeatSource : null;
   const retrySourceId = params.get("retry") ?? "";
   const esPediatria = params.get("pediatria") === "1" && tipo !== "enfermero";
   const [otraPersona, setOtraPersona] = useState(esPediatria || params.get("recipient") === "other");
   const [recipientAuthorized, setRecipientAuthorized] = useState(false);
   const paraOtraPersona = esPediatria || otraPersona;
   const [qrEnabled, setQrEnabled] = useState(false);
+  const [quoteVersion, setQuoteVersion] = useState(0);
+  const [paymentIssue, setPaymentIssue] = useState<{ message: string; action?: "repeat" | "price" | "card" } | null>(null);
+  const qrAttempt = useRef<{ payload: string; consultaId: number } | null>(null);
   const [paypalEnabled, setPaypalEnabled] = useState(false);
 
   useEffect(() => {
@@ -396,18 +402,18 @@ export default function SolicitarScreen() {
 
   useEffect(() => {
     let alive = true;
-    patientFetch(`${API}/pagos/qr/disponible`, { cache: "no-store" })
+    patientFetch(`${API}/pagos/qr/disponible/${encodeURIComponent(tipo)}`, { cache: "no-store" })
       .then(res => res.ok ? res.json() : { enabled: false })
       .then(data => {
         if (!alive) return;
         const enabled = data.enabled === true;
         setQrEnabled(enabled);
-        if (enabled) setMetodoPago(actual => actual === "tarjeta" ? "qr_mp" : actual);
+        if (!enabled && !qrAttempt.current) setMetodoPago(actual => actual === "qr_mp" ? "tarjeta" : actual);
 
       })
       .catch(() => { if (alive) setQrEnabled(false); });
     return () => { alive = false; };
-  }, [tipo]);
+  }, [tipo, quoteVersion]);
 
   useEffect(() => {
     let alive = true;
@@ -431,7 +437,7 @@ export default function SolicitarScreen() {
       });
 
     return () => { alive = false; };
-  }, [tipo, t]);
+  }, [tipo, t, quoteVersion]);
 
   useEffect(() => {
     if (tipo !== "teleconsulta" || !user?.access_token) {
@@ -452,7 +458,7 @@ export default function SolicitarScreen() {
       })
       .catch(() => { if (alive) { setTranslationQuote(null); setTranslationLanguage(""); } });
     return () => { alive = false; };
-  }, [tipo, user]);
+  }, [tipo, user, quoteVersion]);
 
   const translationPayload = useMemo(() => translationLanguage && translationQuote?.available
     ? {
@@ -519,9 +525,20 @@ export default function SolicitarScreen() {
     return true;
   }, [user, motivo, direccion, lat, lng, permiteEfectivo, metodoPago, tarifa, esPediatria, paraOtraPersona, recipientAuthorized, tipo, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, t]);
 
+  const checkoutAmount = translationLanguage && translationQuote?.available
+    ? translationQuote.total_amount
+    : (translationQuote?.consultation_base_amount ?? tarifa?.monto);
+
   const handleSubmit = useCallback(async () => {
-    if (submittingRef.current || !validarSolicitud() || !user || !tarifa?.monto) return;
+    if (submittingRef.current || !user) return;
+    if (qrAttempt.current && metodoPago !== "qr_mp") {
+      setMetodoPago("qr_mp");
+      setPaymentIssue({ message: "Primero confirmá el estado del QR anterior para evitar otro cobro." });
+      return;
+    }
+    if (!validarSolicitud() || !tarifa?.monto) return;
     setConfirmacionPaciente(false);
+    setPaymentIssue(null);
 
     submittingRef.current = true;
     setSubmitting(true);
@@ -542,6 +559,30 @@ export default function SolicitarScreen() {
         if (retrySourceId) sessionStorage.removeItem(RETRY_REQUEST_HANDOFF_KEY);
       };
 
+      const handlePreparationError = async (response: Response) => {
+        const { detail } = await response.json().catch(() => ({}));
+        if (repetirConsultaId && (
+          detail?.code === "repeat_doctor_unavailable" ||
+          detail === "El profesional no está habilitado para esta teleconsulta" ||
+          detail === "La solicitud dirigida no está disponible"
+        )) {
+          setPaymentIssue({
+            message: locale === "es"
+              ? "El profesional elegido ya no está disponible para esta solicitud. Aún no se inició el pago."
+              : "The selected clinician is unavailable for this request. Payment has not started.",
+            action: "repeat",
+          });
+          return true;
+        }
+        if (metodoPago !== "qr_mp") return false;
+        if (detail?.code === "qr_price_changed" || detail?.code === "tariff_unavailable" || detail === "No hay una tarifa activa para este medio de pago") {
+          setPaymentIssue({ message: "El importe del QR no se pudo confirmar. Actualizá la tarifa antes de continuar.", action: "price" });
+        } else {
+          setPaymentIssue({ message: "No pudimos preparar el QR y todavía no se creó el cobro. Revisá los datos o elegí otro medio de pago.", action: "card" });
+        }
+        return true;
+      };
+
       if (metodoPago === "paypal") {
         if (!paypalEnabled || !user.access_token || tipo !== "teleconsulta") throw new Error(t.paypalCheckout.checkError);
         const result = await patientFetch(`${API}/consultas/crear_previa`, {
@@ -555,7 +596,10 @@ export default function SolicitarScreen() {
             ...datosAcceso, ...translationPayload, ...datosPediatricos,
           }),
         });
-        if (!result.ok) throw new Error(t.paypalCheckout.checkError);
+        if (!result.ok) {
+          if (await handlePreparationError(result)) return;
+          throw new Error(t.paypalCheckout.checkError);
+        }
         const { consulta_id } = await result.json();
         if (!consulta_id) throw new Error(t.paypalCheckout.checkError);
         rememberRequest(consulta_id, "paypal");
@@ -565,26 +609,47 @@ export default function SolicitarScreen() {
       }
 
       if (metodoPago === "qr_mp") {
-        if (!qrEnabled || !user.access_token) throw new Error("Mercado Pago no está disponible en este momento.");
-        const previaRes = await patientFetch(`${API}/consultas/crear_previa`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
-          body: JSON.stringify({ paciente_uuid: user.id, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, tipo, canal_atencion: tipo === "teleconsulta" ? "teleconsulta" : "domicilio", metodo_pago: "qr_mp", categoria_consulta: categoriaConsulta, provincia, localidad, canal_origen: "web", ...datosAcceso, ...translationPayload, ...datosPediatricos }),
+        if ((!qrEnabled && !qrAttempt.current) || !user.access_token) throw new Error("Mercado Pago no está disponible en este momento.");
+        if (!checkoutAmount) throw new Error(t.solicitar.errorPrecioRetry);
+        const payload = JSON.stringify({
+          paciente_uuid: user.id, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, tipo,
+          canal_atencion: tipo === "teleconsulta" ? "teleconsulta" : "domicilio",
+          metodo_pago: "qr_mp", categoria_consulta: categoriaConsulta, provincia, localidad,
+          canal_origen: "web", qr_expected_amount: checkoutAmount, ...datosAcceso, ...translationPayload, ...datosPediatricos,
         });
-        if (!previaRes.ok) throw new Error("No pudimos preparar la teleconsulta para QR.");
-        const { consulta_id } = await previaRes.json();
-        rememberRequest(consulta_id, "qr_mp");
-        guardarPagoPendiente({ consulta_id, tipo, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, paciente_uuid: user.id, access_token: user.access_token, categoria_consulta: categoriaConsulta, provincia: provincia ?? undefined, localidad: localidad ?? undefined, metodo_pago: "qr_mp", ...datosPediatricos });
+        if (qrAttempt.current && qrAttempt.current.payload !== payload) {
+          setPaymentIssue({ message: "Volvé a los datos del QR anterior y verificá el pago antes de iniciar otro." });
+          return;
+        }
+
+        const headers = { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` };
+        let consulta_id = qrAttempt.current?.consultaId;
+        if (!consulta_id) {
+          const previaRes = await patientFetch(`${API}/consultas/crear_previa`, { method: "POST", headers, body: payload });
+          if (!previaRes.ok) {
+            await handlePreparationError(previaRes);
+            return;
+          }
+          const previa = await previaRes.json();
+          const id = Number(previa.consulta_id);
+          if (!Number.isSafeInteger(id) || id <= 0) throw new Error("No pudimos identificar la solicitud. No se generó un cobro.");
+          consulta_id = id;
+          qrAttempt.current = { payload, consultaId: id };
+          rememberRequest(id, "qr_mp");
+          guardarPagoPendiente({ consulta_id: id, tipo, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, paciente_uuid: user.id, access_token: user.access_token, categoria_consulta: categoriaConsulta, provincia: provincia ?? undefined, localidad: localidad ?? undefined, metodo_pago: "qr_mp", ...datosPediatricos });
+        }
         const orderRes = await patientFetch(`${API}/pagos/qr/orden`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
           body: JSON.stringify({ consulta_id, paciente_uuid: user.id }),
         });
-        if (!orderRes.ok) throw new Error("No pudimos crear el cobro QR. Revisá el estado antes de volver a intentar.");
+        if (!orderRes.ok) throw new Error("No pudimos verificar el QR. Tocá Continuar para consultar la misma solicitud.");
         const order = await orderRes.json();
         if (order.method === "checkout") {
+          qrAttempt.current = null;
           limpiarPagoPendiente();
-          throw new Error("Las cajas QR están ocupadas. Elegí tarjeta u otro medio de pago.");
+          setPaymentIssue({ message: "Las cajas QR están ocupadas. Podés elegir otro medio de pago.", action: "card" });
+          return;
         }
         if (order.method !== "qr" || !/^https:\/\/mpago\.la\/pos\/\d+$/.test(order.url) || !order.order_id) throw new Error("Mercado Pago no confirmó el enlace QR.");
         guardarPagoPendiente({ consulta_id, tipo, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, paciente_uuid: user.id, access_token: user.access_token, categoria_consulta: categoriaConsulta, provincia: provincia ?? undefined, localidad: localidad ?? undefined, metodo_pago: "qr_mp", qr_url: order.url, qr_order_id: order.order_id, qr_amount: String(order.amount), ...datosPediatricos });
@@ -624,7 +689,10 @@ export default function SolicitarScreen() {
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
           body: JSON.stringify({ paciente_uuid: user.id, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, tipo, canal_atencion: tipo === "teleconsulta" ? "teleconsulta" : "domicilio", metodo_pago: "transferencia", categoria_consulta: categoriaConsulta, provincia, localidad, canal_origen: "web", ...datosAcceso, ...translationPayload, ...datosPediatricos }),
         });
-        if (!previaRes.ok) throw new Error(t.solicitar.errorPreparar);
+        if (!previaRes.ok) {
+          if (await handlePreparationError(previaRes)) return;
+          throw new Error(t.solicitar.errorPreparar);
+        }
         const { consulta_id } = await previaRes.json();
         rememberRequest(consulta_id, "transferencia");
         guardarPagoPendiente({
@@ -644,7 +712,10 @@ export default function SolicitarScreen() {
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
           body: JSON.stringify({ paciente_uuid: user.id, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, tipo, categoria_consulta: categoriaConsulta, provincia, localidad, canal_origen: "web", ...datosAcceso, ...translationPayload, ...datosPediatricos }),
         });
-        if (!previaRes.ok) throw new Error(t.solicitar.errorPreparar);
+        if (!previaRes.ok) {
+          if (await handlePreparationError(previaRes)) return;
+          throw new Error(t.solicitar.errorPreparar);
+        }
         const { consulta_id } = await previaRes.json();
         rememberRequest(consulta_id, "tarjeta");
 
@@ -694,7 +765,10 @@ export default function SolicitarScreen() {
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.access_token}` },
           body: JSON.stringify({ paciente_uuid: user.id, motivo: motivo.trim(), direccion: direccion.trim(), lat, lng, tipo, categoria_consulta: categoriaConsulta, provincia, localidad, canal_origen: "web", ...datosAcceso, ...translationPayload, ...datosPediatricos }),
         });
-        if (!previaRes.ok) throw new Error(t.solicitar.errorPreparar);
+        if (!previaRes.ok) {
+          if (await handlePreparationError(previaRes)) return;
+          throw new Error(t.solicitar.errorPreparar);
+        }
         const { consulta_id } = await previaRes.json();
         rememberRequest(consulta_id, "saldo_mp");
 
@@ -744,26 +818,42 @@ export default function SolicitarScreen() {
       rememberRequest(data.consulta_id, "efectivo");
       router.push(`/pedir/buscando?consulta_id=${data.consulta_id}&tipo=${tipo}&metodo=efectivo`);
     } catch (e) {
-      notify(e instanceof Error ? e.message : t.solicitar.errorSolicitar, false);
+      if (metodoPago === "qr_mp" && qrAttempt.current) {
+        setPaymentIssue({ message: "No pudimos confirmar el estado del QR. Tocá Continuar para retomar la misma solicitud." });
+      } else {
+        notify(e instanceof Error ? e.message : t.solicitar.errorSolicitar, false);
+      }
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [validarSolicitud, user, tarifa, metodoPago, tipo, motivo, direccion, indicacionesDomicilio, lat, lng, categoriaConsulta, provincia, localidad, datosPediatricos, translationPayload, router, t, referralAttemptKey, qrEnabled, paypalEnabled, paraOtraPersona, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, pacienteMenorSexo, responsableVinculo, recipientAuthorized, retrySourceId, repetirConsultaId]);
+  }, [validarSolicitud, user, tarifa, metodoPago, tipo, motivo, direccion, indicacionesDomicilio, lat, lng, categoriaConsulta, provincia, localidad, datosPediatricos, translationPayload, router, t, referralAttemptKey, qrEnabled, checkoutAmount, paypalEnabled, paraOtraPersona, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, pacienteMenorSexo, responsableVinculo, recipientAuthorized, retrySourceId, repetirConsultaId, locale]);
 
   if (!user || (retrySourceId && !retryReady)) return null;
   if (retryError) return <main style={{ maxWidth: 560, margin: "12vh auto", padding: 24, color: text, background: inputBg, border: `1px solid ${border}`, borderRadius: 22 }}><h1 style={{ fontSize: 22 }}>No pudimos recuperar tu solicitud</h1><p>{retryError}</p><Link href="/pedir" style={{ color: "#2dd4bf", fontWeight: 800 }}>Volver al inicio</Link></main>;
 
   const Icon = cfg.icon;
-  const checkoutAmount = translationLanguage && translationQuote?.available
-    ? translationQuote.total_amount
-    : (translationQuote?.consultation_base_amount ?? tarifa?.monto);
   const whatsappSupportUrl = `https://wa.me/5491168700607?text=${encodeURIComponent(`Hola, estoy solicitando una teleconsulta en DocYa${checkoutAmount ? ` por ${formatPesos(checkoutAmount)}` : ""} y necesito ayuda.`)}`;
   const translationLabel = translationLanguage === "en"
     ? t.solicitar.idiomaIngles
     : translationLanguage === "pt-br" ? t.solicitar.idiomaPortugues : t.solicitar.sinTraduccion;
 
+  const continueWithoutRepeat = () => {
+    if (submittingRef.current || qrAttempt.current) return;
+    setIgnoredRepeat(repeatSource);
+    setPaymentIssue(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("repetir");
+    window.history.replaceState(null, "", url);
+  };
+
   const seleccionarMetodoPago = (metodo: MetodoPago) => {
+    if (submittingRef.current) return;
+    if (qrAttempt.current && metodo !== "qr_mp") {
+      setPaymentIssue({ message: "Primero confirmá el estado del QR anterior para evitar otro cobro." });
+      return;
+    }
+    setPaymentIssue(null);
     setMetodoPago(metodo);
     if (metodo === "saldo_mp" || metodo === "transferencia") setOtrosMediosAbiertos(true);
   };
@@ -1107,6 +1197,27 @@ export default function SolicitarScreen() {
               </>}
               {metodoPago === "referral_voucher" && (
                 <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg }}><div style={{ display: "flex", justifyContent: "space-between" }}><span>Precio de la teleconsulta</span><strong>{formatPesos(tarifa?.monto)}</strong></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, color: "#a5b4fc" }}><span>Beneficio</span><strong>Teleconsulta gratis</strong></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, paddingTop: 14, borderTop: `1px solid ${border}`, fontSize: 18 }}><span>Total a pagar</span><strong>$0</strong></div></div>
+              )}
+              {repetirConsultaId && !paymentIssue && (
+                <p className="my-3 text-sm" style={{ color: muted }}>
+                  {locale === "es" ? "Estás solicitando al profesional de tu consulta anterior. " : "You requested the clinician from your previous visit. "}
+                  <button type="button" className="underline underline-offset-4" onClick={continueWithoutRepeat}>
+                    {locale === "es" ? "Buscar otro profesional" : "Find another clinician"}
+                  </button>
+                </p>
+              )}
+              {paymentIssue && (
+                <div role="alert" className="my-3 space-y-2 rounded-xl border p-3 text-sm" style={{ borderColor: border, color: text }}>
+                  <p>{paymentIssue.message}</p>
+                  {paymentIssue.action === "repeat" && <button type="button" className="underline underline-offset-4" onClick={continueWithoutRepeat}>
+                    {locale === "es" ? "Buscar otro profesional" : "Find another clinician"}
+                  </button>}
+                  {paymentIssue.action === "price" && <button type="button" className="underline underline-offset-4" onClick={() => {
+                    setQuoteVersion(version => version + 1);
+                    setPaymentIssue(null);
+                  }}>Actualizar importe</button>}
+                  {paymentIssue.action === "card" && <button type="button" className="underline underline-offset-4" onClick={() => seleccionarMetodoPago("tarjeta")}>Elegir tarjeta</button>}
+                </div>
               )}
               {metodoPago === "qr_mp" && <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg, lineHeight: 1.5 }}>Se prepara un cobro por {formatPesos(checkoutAmount)}. El pago se confirma antes de buscar un profesional. Si nadie acepta, te devolvemos el importe.</div>}
               {metodoPago === "paypal" && <p style={{ color: muted, lineHeight: 1.6 }}>{t.paypalCheckout.before}</p>}
