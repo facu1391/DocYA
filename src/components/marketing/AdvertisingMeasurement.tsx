@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { CONSENT_EVENT, OPEN_CONSENT_EVENT, MARKETING_ENABLED, attachConsultation, consent, ensureVisit, landingEvidence,
   marketingFetch, patientSession, permitted, readProof, retryWithdrawals, saveConsent, publicMarketingPath } from "@/lib/marketing/measurement";
 import { hasAdsSignup } from "@/lib/marketing/adsLanding";
-import GoogleAnalytics from "./GoogleAnalytics";
+import GoogleMeasurement from "./GoogleMeasurement";
 import { analyticsConsent, saveAnalyticsConsent } from "@/lib/marketing/analyticsConsent";
 import styles from "./advertising-measurement.module.css";
 
@@ -109,7 +109,7 @@ export default function AdvertisingMeasurement() {
     setOpen(false);restoreFocus();
   }
   return <>
-    <GoogleAnalytics />
+    <GoogleMeasurement />
     {visible && <section ref={notice} tabIndex={-1} role="region" aria-label={en ? "Advertising preferences" : "Preferencias publicitarias"}
       className={styles.banner} onKeyDown={event=>{if (event.key==="Escape") {event.stopPropagation();dismiss();}}}>
       <ShieldCheck size={21} className={styles.icon} aria-hidden="true"/>
