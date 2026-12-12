@@ -103,7 +103,32 @@
 .formSections .check { display: flex; align-items: flex-start; gap: .55rem; font-weight: 500; }
 .check input { accent-color: var(--accent); margin-top: .2rem; }
 .selection { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: .65rem; }
-.map { height: 15rem; margin-top: .4rem; border: 1px solid var(--line); border-radius: .65rem; background: #e9f1ef; z-index: 0; }
+.map, .trackingMap { position: relative; min-height: 15rem; overflow: hidden; isolation: isolate; background: #e4efeb; }
+.map { margin-top: .4rem; border: 1px solid var(--line); border-radius: .65rem; }
+.mapCanvas { position: absolute; inset: 0; z-index: 0; }
+.mapNotice { position: absolute; left: .6rem; bottom: .45rem; right: .6rem; z-index: 2; width: fit-content; margin: 0; background: #fbfdfc; color: var(--muted); padding: .45rem .65rem; border-radius: .45rem; font-size: .75rem; }
+.searchCard { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #bcdcd2; border-radius: 1rem; background: #fcfefd; overflow: hidden; }
+.searchContent { display: grid; gap: .55rem; align-content: center; padding: clamp(1rem, 3vw, 1.65rem); min-width: 0; }
+.searchStatus { display: flex; align-items: center; gap: .45rem; color: #0b6658; font-size: .78rem; font-weight: 650; }
+.searchStatus span { width: .48rem; height: .48rem; border-radius: 50%; background: #138b71; box-shadow: 0 0 0 .2rem #d9f1e9; }
+.searchCard h2 { font-size: clamp(1.45rem, 3vw, 2rem); color: #113e38; }
+.searchContext, .searchAddress { font-size: .87rem; overflow-wrap: anywhere; }
+.searchAddress { display: flex; align-items: flex-start; gap: .42rem; color: #34625a; }
+.searchAddress svg { flex-shrink: 0; margin-top: .08rem; }
+.searchSelect { display: grid; gap: .35rem; font-size: .84rem; }
+.searchSelect select { width: 100%; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .45rem; background: #fff; }
+.searchActions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cancelPrompt { display: grid; gap: .45rem; color: #653332; font-size: .84rem; }
+.cancelSearch { justify-self: start; width: fit-content; padding: .5rem .7rem; border: 1px solid #e7c9c6; border-radius: .55rem; color: #8d3430; background: #fff; font-size: .84rem; font-weight: 600; }
+.cancelSearch:hover { background: #fff0ee; }
+.trackingMap { border-left: 1px solid #cce6de; background: radial-gradient(ellipse at center, #f2faf6 0, #d8eae2 85%); }
+.searchBeacon { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
+.searchBeacon span, .searchBeacon i { grid-area: 1 / 1; display: grid; place-items: center; border-radius: 50%; }
+.searchBeacon span { width: 8rem; aspect-ratio: 1; border: 2px solid #00856a; background: #2cb89528; opacity: .25; animation: searchPulse 3s ease-out infinite; }
+.searchBeacon span:nth-child(2) { animation-delay: -1.5s; }
+.searchBeacon i { width: 3rem; aspect-ratio: 1; border: 3px solid white; background: #00806b; color: white; box-shadow: 0 4px 14px #00554755; }
+@keyframes searchPulse { from { transform: scale(.4); opacity: .55; } to { transform: scale(1.45); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .searchBeacon span { animation: none; } }
 .error, .success { padding: .7rem .85rem; border-radius: .65rem; font-size: .88rem; line-height: 1.5; }
 .error { background: #fff0f0; color: #8f2929; }
 .success { background: #e4f5ed; color: #105342; }
@@ -130,6 +155,8 @@
 .document ul { list-style: disc; padding-left: 1rem; }
 
 @media (max-width: 700px) {
+  .searchCard { grid-template-columns: 1fr; }
+  .trackingMap { min-height: 12rem; border-left: none; border-top: 1px solid #cce6de; }
   .loginPage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .loginPanel { gap: 1.25rem; padding: 1.5rem; }
   .loginPanel h1 { max-width: 20ch; }

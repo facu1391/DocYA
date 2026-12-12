@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import { ArrowLeft, ArrowRight, ClipboardList, House, LogOut, Plus, RefreshCw, UsersRound, Video } from "lucide-react";
-import { partnerApi, PortalError, type History, type Patient, type PatientDirectory, type Portal } from "./api";
+import { partnerApi, PortalError, type Consultation, type History, type Patient, type PatientDirectory, type Portal } from "./api";
 import AccessRequest from "./access-request";
 import Consultations from "./consultations";
 import RequestForm from "./request-form";
+import SearchPanel from "./search-panel";
 import styles from "./portal.module.css";
 
 const googleClientId = process.env.NEXT_PUBLIC_CARE_PARTNERS_GOOGLE_CLIENT_ID ||
@@ -163,36 +164,57 @@ export default function PartnerPortal() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [selectedSearch, setSelectedSearch] = useState<string>();
   const sessionGeneration = useRef(0);
+  const refreshSequence = useRef(0);
 
-  const refresh = useCallback(async (initial = false) => {
+  const refresh = useCallback(async (initial = false, quiet = false) => {
     const generation = sessionGeneration.current;
-    setRefreshing(true);
-    setError("");
+    const sequence = ++refreshSequence.current;
+    const isCurrent = () => generation === sessionGeneration.current && sequence === refreshSequence.current;
+    if (!quiet) {
+      setRefreshing(true);
+      setError("");
+    }
     try {
       const current = await partnerApi<Portal>("portal");
-      if (generation === sessionGeneration.current) setPortal(current);
+      if (isCurrent()) setPortal(current);
     } catch (failure) {
-      if (generation !== sessionGeneration.current) return;
+      if (!isCurrent()) return;
       if (failure instanceof PortalError && failure.status === 401) {
         setPortal(null);
         if (!initial) setError("La sesión terminó. Volvé a ingresar.");
-      } else {
+      } else if (!quiet) {
         if (initial) setPortal(null);
         setError(failure instanceof Error ? failure.message : "No se pudo actualizar el portal.");
       }
     } finally {
-      if (generation === sessionGeneration.current) setRefreshing(false);
+      if (isCurrent()) setRefreshing(false);
     }
   }, []);
 
   useEffect(() => { void refresh(true); }, [refresh]);
+
+  const activeSearches = portal?.active_searches ?? [];
+  const hasSearches = activeSearches.length > 0;
+  const activeSearch = activeSearches.find((item) => item.id === selectedSearch) ?? activeSearches[0];
+  useEffect(() => {
+    if (!hasSearches) return;
+    const update = () => { if (document.visibilityState === "visible") void refresh(false, true); };
+    const timer = window.setInterval(update, 8000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [hasSearches, refresh]);
 
   const onLogin = useCallback((data: Portal) => {
     sessionGeneration.current++;
     setPortal(data);
     setRefreshing(false);
     setTab("atenciones");
+    setSelectedSearch(undefined);
     setMessage("");
     setError("");
   }, []);
@@ -222,6 +244,16 @@ export default function PartnerPortal() {
     setMessage("");
   }
 
+  function searchCancelled(id: string, creditState: Consultation["credit_state"]) {
+    setPortal((current) => current && ({
+      ...current,
+      active_searches: (current.active_searches ?? []).filter((item) => item.id !== id),
+      consultations: current.consultations.map((item) => item.id === id ? { ...item, estado: "cancelada", credit_state: creditState } : item),
+    }));
+    setMessage(creditState === "released" ? "Búsqueda cancelada. El crédito volvió a tu cupo." : "Búsqueda cancelada.");
+    void refresh();
+  }
+
   if (portal === undefined) return <main className={styles.loading} role="status">Cargando DocYa Partners…</main>;
   if (!portal) return <Login onLogin={onLogin} initialError={error} />;
 
@@ -246,16 +278,21 @@ export default function PartnerPortal() {
       </nav>
       {message && <p className={styles.success} role="status">{message}</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {tab === "atenciones" && <section className={styles.card}>
+      {tab === "atenciones" && <>
+        {activeSearch && <SearchPanel key={activeSearch.id} item={activeSearch} items={activeSearches}
+          onSelect={setSelectedSearch} onCancelled={searchCancelled} onRefresh={() => void refresh()} />}
+        <section className={styles.card}>
         <div className={styles.sectionHeading}><h2>Atenciones recientes</h2>
           <button className={styles.secondary} type="button" onClick={() => void refresh()} disabled={refreshing}><RefreshCw size={16} />{refreshing ? "Actualizando…" : "Actualizar"}</button>
         </div>
         <Consultations items={portal.consultations} />
-      </section>}
+        </section>
+      </>}
       {tab === "pacientes" && <Patients onRequest={(patient) => changeTab("solicitud", patient)} />}
-      {tab === "solicitud" && <RequestForm portal={portal} patient={selectedPatient} onClearPatient={() => setSelectedPatient(undefined)} onCreated={() => {
+      {tab === "solicitud" && <RequestForm portal={portal} patient={selectedPatient} onClearPatient={() => setSelectedPatient(undefined)} onCreated={(caseId) => {
         changeTab("atenciones");
-        setMessage("Solicitud publicada. Podés seguir la asignación del médico desde Atenciones.");
+        setSelectedSearch(caseId);
+        setMessage("Solicitud publicada.");
         void refresh();
       }} />}
     </main>

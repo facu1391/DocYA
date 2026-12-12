@@ -8,6 +8,7 @@ const apiBase = (process.env.PARTNER_API_BASE || process.env.NEXT_PUBLIC_API_BAS
 const uuid = "[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
 const patientPath = new RegExp(`^patients(?:/${uuid})?$`, "i");
 const documentPath = new RegExp(`^consultations/${uuid}/documents(?:/\\d+)?$`, "i");
+const cancelSearchPath = new RegExp(`^consultations/${uuid}/cancel$`, "i");
 
 function error(detail: string, status: number) {
   return NextResponse.json({ detail }, { status, headers: noStore });
@@ -28,7 +29,7 @@ async function forward(request: NextRequest, path: string) {
   const login = path === "login" || path === "google";
   const publicPost = login || path === "applications";
   const canRead = path === "portal" || patientPath.test(path) || documentPath.test(path);
-  const canWrite = publicPost || path === "logout" || path === "requests";
+  const canWrite = publicPost || path === "logout" || path === "requests" || cancelSearchPath.test(path);
   if (isRead ? !canRead : !canWrite) return error("Ruta no disponible", 404);
   if (!isRead) {
     const origin = request.headers.get("origin");

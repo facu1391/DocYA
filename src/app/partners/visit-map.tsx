@@ -1,48 +1,69 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CircleMarker, Map as LeafletMap } from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { MapPin } from "lucide-react";
+import { loadGoogleMaps } from "@/lib/load-google-maps";
 import styles from "./portal.module.css";
 
 export type Point = [number, number];
+const buenosAires = { lat: -34.6037, lng: -58.3816 };
 
-export default function VisitMap({ point, onPick }: { point: Point | null; onPick: (point: Point) => void }) {
+export default function VisitMap({ point, onPick }: { point: Point | null; onPick?: (point: Point) => void }) {
   const container = useRef<HTMLDivElement>(null);
-  const map = useRef<LeafletMap | null>(null);
-  const marker = useRef<CircleMarker | null>(null);
+  const map = useRef<google.maps.Map | null>(null);
+  const marker = useRef<google.maps.Circle | null>(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const interactive = !!onPick;
 
   useEffect(() => {
     let mounted = true;
-    void import("leaflet").then((leaflet) => {
+    let listener: google.maps.MapsEventListener | undefined;
+    void loadGoogleMaps().then(async (api) => {
+      const { Map, Circle } = await api.importLibrary("maps") as google.maps.MapsLibrary;
       if (!mounted || !container.current) return;
-      const instance = leaflet.map(container.current, { scrollWheelZoom: false }).setView([-34.6037, -58.3816], 10);
-      leaflet.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        maxZoom: 20,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO',
-      }).addTo(instance);
-      marker.current = leaflet.circleMarker([0, 0], { color: "#056758", fillColor: "#00a991", radius: 8, fillOpacity: 1 });
-      instance.on("click", (event) => onPick([event.latlng.lat, event.latlng.lng]));
+      const instance = new Map(container.current, {
+        center: buenosAires, zoom: 11, disableDefaultUI: true, zoomControl: interactive,
+        keyboardShortcuts: interactive, gestureHandling: interactive ? "cooperative" : "none",
+        clickableIcons: false,
+      });
       map.current = instance;
+      if (onPick) {
+        marker.current = new Circle({ radius: 16, strokeColor: "#006b5f", strokeWeight: 2, fillColor: "#14aa91", fillOpacity: 1 });
+        listener = instance.addListener("click", (event: google.maps.MapMouseEvent) => {
+          if (event.latLng) onPick([event.latLng.lat(), event.latLng.lng()]);
+        });
+      }
       setReady(true);
-    }).catch(() => {});
+    }).catch(() => { if (mounted) setFailed(true); });
     return () => {
       mounted = false;
-      map.current?.remove();
+      listener?.remove();
+      marker.current?.setMap(null);
+      marker.current = null;
       map.current = null;
     };
-  }, [onPick]);
+  }, [interactive, onPick]);
 
+  const lat = point?.[0];
+  const lng = point?.[1];
   useEffect(() => {
-    if (!ready || !map.current || !marker.current) return;
-    if (!point) {
-      marker.current.remove();
+    const instance = map.current;
+    if (!ready || !instance) return;
+    if (lat == null || lng == null) {
+      marker.current?.setMap(null);
       return;
     }
-    marker.current.setLatLng(point).addTo(map.current);
-    map.current.setView(point, Math.max(map.current.getZoom(), 15));
-  }, [point, ready]);
+    const center = { lat, lng };
+    instance.setCenter(center);
+    instance.setZoom(Math.max(instance.getZoom() ?? 11, 15));
+    marker.current?.setCenter(center);
+    marker.current?.setMap(instance);
+  }, [ready, lat, lng]);
 
-  return <div aria-label="Mapa de la dirección de atención" ref={container} className={styles.map} />;
+  return <div className={interactive ? styles.map : styles.trackingMap}>
+    <div aria-label="Mapa de la dirección de atención" ref={container} className={styles.mapCanvas} />
+    {!interactive && <div className={styles.searchBeacon} aria-hidden="true"><span /><span /><i><MapPin size={24} /></i></div>}
+    {failed && <p className={styles.mapNotice}>{interactive ? "No se pudo cargar el mapa. Podés seleccionar la dirección de las sugerencias." : "Mapa no disponible"}</p>}
+  </div>;
 }

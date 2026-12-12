@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { MapPin } from "lucide-react";
-
-const PLACES_KEY = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY;
+import { loadGoogleMaps } from "@/lib/load-google-maps";
 
 type PlaceResult = {
   formatted_address?: string;
@@ -101,15 +100,7 @@ export default function AddressInput({
 
   // Cargar SDK si no está cargado
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!PLACES_KEY) return;
-    if ((window as GWin).google?.maps?.places) return;
-    if (document.getElementById("gplaces-sdk")) return;
-    const s = document.createElement("script");
-    s.id  = "gplaces-sdk";
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${PLACES_KEY}&libraries=places&loading=async&language=es&region=AR`;
-    s.async = true;
-    document.head.appendChild(s);
+    void loadGoogleMaps().catch(() => {});
   }, []);
 
   return (

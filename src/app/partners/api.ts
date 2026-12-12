@@ -11,6 +11,8 @@ export type Consultation = {
   patient_id: string;
   motivo: string;
   direccion: string | null;
+  lat: number | null;
+  lng: number | null;
   clinician_name: string | null;
   referencia_externa: string | null;
   credit_state: "reserved" | "used" | "released";
@@ -22,6 +24,7 @@ export type Portal = {
   prepaid: boolean;
   medico_domicilio: number;
   teleconsulta: number;
+  active_searches: Consultation[];
   consultations: Consultation[];
 };
 

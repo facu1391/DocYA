@@ -11,7 +11,7 @@ export default function RequestForm({ portal, patient, onClearPatient, onCreated
   portal: Portal;
   patient?: Patient;
   onClearPatient: () => void;
-  onCreated: () => void;
+  onCreated: (caseId: string) => void;
 }) {
   const [service, setService] = useState<CareService>(portal.medico_domicilio > 0 || !portal.teleconsulta ? "medico_domicilio" : "teleconsulta");
   const [address, setAddress] = useState("");
@@ -59,9 +59,9 @@ export default function RequestForm({ portal, patient, onClearPatient, onCreated
     setError("");
     setBusy(true);
     try {
-      await partnerApi("requests", { ...payload, request_id: pendingRequest.current.id });
+      const { case_id } = await partnerApi<{ case_id: string }>("requests", { ...payload, request_id: pendingRequest.current.id });
       pendingRequest.current = null;
-      onCreated();
+      onCreated(case_id);
     } catch (failure) {
       if (failure instanceof PortalError && failure.status < 500) pendingRequest.current = null;
       setError(failure instanceof Error ? failure.message : "No se pudo enviar la solicitud.");
