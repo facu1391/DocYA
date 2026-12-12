@@ -26,8 +26,9 @@ function setSession(response: NextResponse, value: string, maxAge: number) {
 async function forward(request: NextRequest, path: string) {
   const isRead = request.method === "GET";
   const login = path === "login" || path === "google";
+  const publicPost = login || path === "applications";
   const canRead = path === "portal" || patientPath.test(path) || documentPath.test(path);
-  const canWrite = login || path === "logout" || path === "requests";
+  const canWrite = publicPost || path === "logout" || path === "requests";
   if (isRead ? !canRead : !canWrite) return error("Ruta no disponible", 404);
   if (!isRead) {
     const origin = request.headers.get("origin");
@@ -37,7 +38,7 @@ async function forward(request: NextRequest, path: string) {
   }
 
   const session = request.cookies.get(cookieName)?.value;
-  if (!session && !login) return error("Ingresá al portal", 401);
+  if (!session && !publicPost) return error("Ingresá al portal", 401);
 
   const url = new URL(`${apiBase}/monitoreo/partner-portal${path === "portal" ? "" : `/${path}`}`);
   for (const name of ["offset", "kind"]) {
@@ -58,7 +59,7 @@ async function forward(request: NextRequest, path: string) {
     const upstream = await fetch(url, {
       method: request.method,
       headers: {
-        ...(session && !login ? { Authorization: `Bearer ${session}` } : {}),
+        ...(session && !publicPost ? { Authorization: `Bearer ${session}` } : {}),
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
       body,
@@ -68,11 +69,11 @@ async function forward(request: NextRequest, path: string) {
     if (!upstream.ok) {
       const data: { detail?: unknown } | null = await upstream.json().catch(() => null);
       const response = error(
-        typeof data?.detail === "string" && upstream.status < 500 && !(login && upstream.status === 404)
+        typeof data?.detail === "string" && upstream.status < 500 && !(publicPost && upstream.status === 404)
           ? data.detail : "El portal no está disponible en este momento.",
         upstream.status,
       );
-      if (!login && upstream.status === 401) setSession(response, "", 0);
+      if (!publicPost && upstream.status === 401) setSession(response, "", 0);
       return response;
     }
     if (login) {

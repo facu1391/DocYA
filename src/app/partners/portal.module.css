@@ -32,6 +32,8 @@
 .loginForm h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 650; letter-spacing: -.045em; }
 .loginForm .muted { margin-bottom: .45rem; }
 .loginForm .primary { width: 100%; justify-content: space-between; }
+.accessFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: start; }
+.accessFields small { font-weight: 400; }
 .google { min-height: 40px; }
 .loading { display: grid; place-items: center; padding: 2rem; }
 
@@ -136,7 +138,7 @@
 }
 
 @media (max-width: 430px) {
-  .fieldGroup { grid-template-columns: 1fr; }
+  .fieldGroup, .accessFields { grid-template-columns: 1fr; }
   .tabs button { padding-inline: .55rem; }
   .status { max-width: 7rem; }
 }

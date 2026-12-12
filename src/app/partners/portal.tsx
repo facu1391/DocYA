@@ -6,6 +6,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { ArrowLeft, ArrowRight, ClipboardList, House, LogOut, Plus, RefreshCw, UsersRound, Video } from "lucide-react";
 import { partnerApi, PortalError, type History, type Patient, type PatientDirectory, type Portal } from "./api";
+import AccessRequest from "./access-request";
 import Consultations from "./consultations";
 import RequestForm from "./request-form";
 import styles from "./portal.module.css";
@@ -22,6 +23,7 @@ function Login({ onLogin, initialError }: { onLogin: (portal: Portal) => void; i
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
+  const [showApplication, setShowApplication] = useState(false);
   const googleButton = useRef<HTMLDivElement>(null);
   const signingIn = useRef(false);
 
@@ -51,7 +53,7 @@ function Login({ onLogin, initialError }: { onLogin: (portal: Portal) => void; i
       callback: ({ credential }) => { if (credential) void login("google", { credential }); },
     });
     identity.renderButton(button, { theme: "outline", size: "large", text: "continue_with", locale: "es-419", width: Math.min(button.clientWidth, 400) });
-  }, [googleReady, login]);
+  }, [googleReady, login, showApplication]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,7 +73,7 @@ function Login({ onLogin, initialError }: { onLogin: (portal: Portal) => void; i
         <Link href="/" className={styles.back}><ArrowLeft size={17} /> Volver a DocYa</Link>
       </section>
       <main className={styles.loginMain}>
-        <form className={styles.loginForm} onSubmit={submit}>
+        {showApplication ? <AccessRequest onBack={() => setShowApplication(false)} /> : <form className={styles.loginForm} onSubmit={submit}>
           <h2>Ingresá a tu cuenta</h2>
           <p className={styles.muted}>Usá el correo habilitado por DocYa para tu empresa.</p>
           <label>Correo electrónico<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
@@ -79,7 +81,8 @@ function Login({ onLogin, initialError }: { onLogin: (portal: Portal) => void; i
           {error && <p className={styles.error} role="alert">{error}</p>}
           <button className={styles.primary} disabled={busy} type="submit">{busy ? "Ingresando…" : "Ingresar"}<ArrowRight size={18} /></button>
           <div className={styles.google} ref={googleButton} aria-label="Acceso con Google" />
-        </form>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={() => setShowApplication(true)}>Solicitar acceso</button>
+        </form>}
       </main>
     </div>
   );
