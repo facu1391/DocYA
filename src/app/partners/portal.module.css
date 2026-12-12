@@ -1,0 +1,142 @@
+.loginPage, .dashboard, .loading {
+  --ink: #102f31;
+  --muted: #486366;
+  --line: #dce8e5;
+  --accent: #006b5f;
+  --paper: #f4f8f7;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+}
+
+.loginPage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.loginPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4rem;
+  padding: clamp(2rem, 6vw, 7rem);
+  background: radial-gradient(ellipse at 90% 100%, #086354, transparent 60%), #093b3c;
+  color: #fff;
+}
+.brand { display: flex; align-items: center; gap: .75rem; font-weight: 600; letter-spacing: .015em; }
+.brand img { object-fit: contain; height: 2.1rem; width: auto; }
+.brand span { padding-left: .75rem; border-left: 1px solid #ffffff54; }
+.loginPanel h1 { max-width: 14ch; font-size: clamp(2.2rem, 5vw, 4.2rem); line-height: 1.05; letter-spacing: -.048em; font-weight: 650; }
+.loginPanel p { max-width: 42ch; color: #d2ebe4; line-height: 1.65; margin-top: 1.2rem; }
+.back { display: inline-flex; align-items: center; gap: .55rem; width: fit-content; color: #e5f5f0; font-size: .9rem; }
+.back:hover { text-decoration: underline; }
+.loginMain { display: grid; place-items: center; padding: clamp(1.5rem, 5vw, 5rem); }
+.loginForm { width: min(100%, 400px); display: grid; gap: 1rem; }
+.loginForm h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 650; letter-spacing: -.045em; }
+.loginForm .muted { margin-bottom: .45rem; }
+.loginForm .primary { width: 100%; justify-content: space-between; }
+.google { min-height: 40px; }
+.loading { display: grid; place-items: center; padding: 2rem; }
+
+.dashboardHeader { background: #093b3c; color: #fff; }
+.headerInner, .dashboardBody { margin-inline: auto; max-width: 70rem; padding-inline: clamp(1rem, 4vw, 2.25rem); }
+.headerInner { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.dashboardBody { padding-block: clamp(1.5rem, 4vw, 3rem); display: grid; gap: 1.25rem; }
+.dashboard h1 { font-size: clamp(1.6rem, 4vw, 2.65rem); font-weight: 650; line-height: 1.15; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.dashboard h2 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 650; line-height: 1.25; letter-spacing: -.025em; }
+.dashboard h3, .dashboard h4 { font-size: 1rem; font-weight: 650; }
+.balances { display: flex; flex-wrap: wrap; gap: .75rem; }
+.balance {
+  min-width: min(100%, 15.5rem);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: #fff;
+}
+.balance p { font-size: .84rem; color: var(--muted); }
+.balance strong { display: block; font-size: 1.8rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.balanceIcon { display: grid; place-items: center; color: var(--accent); background: #e2f3ee; width: 2.75rem; height: 2.75rem; border-radius: .75rem; }
+.tabs { display: flex; gap: .5rem; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { display: flex; align-items: center; gap: .4rem; padding: .75rem .8rem; border-bottom: 2px solid transparent; color: var(--muted); font-size: .88rem; font-weight: 600; }
+.tabs button[aria-current] { border-color: var(--accent); color: var(--accent); }
+.card { min-width: 0; background: #fff; border-radius: 1rem; border: 1px solid var(--line); padding: clamp(1rem, 4vw, 1.6rem); display: grid; gap: 1rem; align-content: start; }
+.sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.sectionHeading > div { display: grid; gap: .3rem; }
+.muted, .empty { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.empty { padding-block: .5rem; }
+
+.primary, .secondary, .textButton, .signOut {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48rem;
+  font-size: .86rem;
+  font-weight: 650;
+  min-height: 2.6rem;
+  padding: .55rem .9rem;
+  border-radius: .65rem;
+  transition: background-color .15s ease;
+}
+.primary { background: var(--accent); color: #fff; }
+.primary:hover { background: #005649; }
+.secondary { border: 1px solid var(--line); background: #fff; color: var(--accent); }
+.secondary:hover, .textButton:hover { background: #e7f5f0; }
+.textButton { color: var(--accent); padding-inline: .45rem; }
+.signOut { background: #ffffff13; color: #fff; }
+.signOut:hover { background: #ffffff28; }
+.loginPage button, .dashboard button, .consultation summary { cursor: pointer; }
+.loginPage button:disabled, .dashboard button:disabled { opacity: .6; cursor: wait; }
+.loginPage :is(button, a, input):focus-visible, .dashboard :is(button, summary, input, select, textarea):focus-visible { outline: 2px solid #0c8878; outline-offset: 2px; }
+
+.loginForm label, .formSections label { display: grid; gap: .35rem; color: var(--ink); font-size: .86rem; font-weight: 600; }
+.loginForm input, .formSections :is(input:not([type=checkbox]), select, textarea) {
+  width: 100%; min-height: 2.7rem; padding: .55rem .75rem; border-radius: .6rem;
+  background: #fafcfb; border: 1px solid #cadbd6; color: var(--ink); font-size: .92rem; font-weight: 400;
+}
+.formSections { display: grid; gap: 1rem; min-width: 0; }
+.formSections > label:first-child { max-width: 22rem; }
+.fieldGroup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.full { grid-column: 1 / -1; }
+.formSections .check { display: flex; align-items: flex-start; gap: .55rem; font-weight: 500; }
+.check input { accent-color: var(--accent); margin-top: .2rem; }
+.selection { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: .65rem; }
+.map { height: 15rem; margin-top: .4rem; border: 1px solid var(--line); border-radius: .65rem; background: #e9f1ef; z-index: 0; }
+.error, .success { padding: .7rem .85rem; border-radius: .65rem; font-size: .88rem; line-height: 1.5; }
+.error { background: #fff0f0; color: #8f2929; }
+.success { background: #e4f5ed; color: #105342; }
+
+.consultations, .patientList { display: grid; }
+.consultation, .patientRow { border-top: 1px solid var(--line); }
+.consultation summary, .patientRow { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .9rem .15rem; font-size: .92rem; text-align: left; }
+.consultation summary { list-style: none; }
+.consultation summary::-webkit-details-marker { display: none; }
+.consultation summary:hover, .patientRow:hover { background: #f4f9f7; }
+.consultation summary > span:first-child, .patientRow > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.consultation summary svg, .patientRow svg { flex-shrink: 0; color: var(--accent); }
+.consultation[open] summary svg { rotate: 180deg; }
+.consultation small, .patientRow small { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
+.status { font-size: .76rem; font-weight: 600; border-radius: .5rem; padding: .32rem .55rem; color: #234e56; background: #e6f1f1; }
+.status[data-status=finalizada] { color: #145441; background: #e7f4ed; }
+.status[data-status=cancelada] { color: #6e4a24; background: #f9f0e4; }
+.consultationDetail { display: grid; gap: .8rem; padding: 0 .15rem .95rem; }
+.consultationDetail dl { display: grid; gap: .5rem; overflow-wrap: anywhere; }
+.consultationDetail dt { color: var(--muted); font-size: .76rem; font-weight: 600; }
+.consultationDetail dd { font-size: .88rem; white-space: pre-wrap; }
+.documents { display: grid; gap: .65rem; }
+.document { display: grid; gap: .45rem; padding: .85rem; border: 1px solid var(--line); border-radius: .65rem; }
+.document ul { list-style: disc; padding-left: 1rem; }
+
+@media (max-width: 700px) {
+  .loginPage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .loginPanel { gap: 1.25rem; padding: 1.5rem; }
+  .loginPanel h1 { max-width: 20ch; }
+  .loginPanel p { margin-top: .6rem; font-size: .9rem; }
+  .loginMain { padding-block: 2rem; }
+}
+
+@media (max-width: 430px) {
+  .fieldGroup { grid-template-columns: 1fr; }
+  .tabs button { padding-inline: .55rem; }
+  .status { max-width: 7rem; }
+}

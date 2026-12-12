@@ -29,6 +29,7 @@ module.exports = {
     "/_error",
     "/admin",
     "/login",
+    "/partners",
     "/gracias",
     "/teleconsulta-ads",
     "/certificados/ads",

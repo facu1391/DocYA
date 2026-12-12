@@ -36,6 +36,7 @@ type Props = {
   onChange: (val: string) => void;
   onPlaceSelect?: (direccion: string, lat?: number, lng?: number, provincia?: string, localidad?: string) => void;
   placeholder?: string;
+  ariaLabel?: string;
   dark?: boolean;
   style?: React.CSSProperties;
 };
@@ -45,6 +46,7 @@ export default function AddressInput({
   onChange,
   onPlaceSelect,
   placeholder = "Escribí tu dirección...",
+  ariaLabel,
   dark = true,
   style,
 }: Props) {
@@ -128,6 +130,7 @@ export default function AddressInput({
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-label={ariaLabel}
         autoComplete="off"
         style={{
           width: "100%",

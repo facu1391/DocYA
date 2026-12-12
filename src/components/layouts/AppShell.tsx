@@ -13,6 +13,8 @@ export default function AppShell({ children, notice }: { children: React.ReactNo
   const isSoftware  = pathname?.startsWith("/software");
   const isInvestors = pathname === "/inversores";
 
+  if (pathname === "/partners") return <>{children}</>;
+
   if (isRecetario || isPedir || isClinic || isSoftware || isLiveKitRoom || isInvestors) {
     return <>{notice}{children}</>;
   }
