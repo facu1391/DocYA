@@ -15,7 +15,7 @@ export default function AppShell({ children, notice }: { children: React.ReactNo
 
   if (pathname === "/partners") return <>{children}</>;
 
-  if (isRecetario || isPedir || isClinic || isSoftware || isLiveKitRoom || isInvestors) {
+  if (pathname === "/miganancia" || isRecetario || isPedir || isClinic || isSoftware || isLiveKitRoom || isInvestors) {
     return <>{notice}{children}</>;
   }
 

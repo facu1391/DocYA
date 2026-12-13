@@ -98,7 +98,7 @@ export default function LoginPage() {
       router.push("/recetario/cuenta-en-revision");
       return;
     }
-    router.push("/recetario/dashboard");
+    router.push(new URLSearchParams(window.location.search).get("volver") === "miganancia" ? "/miganancia" : "/recetario/dashboard");
   }, [router]);
 
   const handleGoogleCredential = useCallback(async (credential?: string) => {

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const noIndexHeaders = [
   "/login",
   "/partners",
+  "/miganancia",
   "/gracias",
   "/pedir/filtro",
   "/pedir/pago",
