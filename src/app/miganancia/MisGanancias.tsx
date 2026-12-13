@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight, Banknote, CircleDollarSign, ClipboardCheck, LogOut, Wallet } from "lucide-react";
+import styles from "./mis-ganancias.module.css";
 import { useRouter } from "next/navigation";
 import { clearSession, getToken } from "@/lib/recetario/auth";
 
@@ -36,7 +38,7 @@ const labels: Record<string, string> = {
 
 function amount(value: Amount) { return money.format(Number(value)); }
 function date(value: string | null) { return value ? value.slice(0, 10).split("-").reverse().join("/") : "—"; }
-const card = "rounded-2xl border border-current/15 bg-current/5 p-4 sm:p-5";
+const card = styles.card;
 
 export default function MisGanancias() {
   const router = useRouter();
@@ -70,39 +72,41 @@ export default function MisGanancias() {
   const rate = data?.semana.comision_porcentaje ?? 20;
   const commission = rate > 0 && rate <= 100 ? rate : 20;
   return (
-    <main className="min-h-screen bg-[var(--hero-bg)] px-4 py-8 sm:px-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div><p className="text-sm font-semibold text-teal-600 dark:text-teal-300">DocYa Pro</p>
-            <h1 className="text-3xl font-bold">Mis ganancias</h1>
-            {data?.nombre && <p className="mt-1 text-sm text-text-muted">{data.nombre}</p>}
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.hero}>
+          <div><p className={styles.brand}>DocYa Pro</p>
+            <h1>Mis ganancias</h1>
+            {data?.nombre && <p className={styles.name}>{data.nombre}</p>}
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <Link className="underline underline-offset-4" href="/recetario/dashboard">Mi cuenta Pro</Link>
-            <button className="rounded-lg border border-current/20 px-3 py-2" onClick={() => { clearSession(); router.replace(login); }}>Cerrar sesión</button>
+          <div className={styles.actions}>
+            <Link href="/recetario/dashboard">Mi cuenta Pro <ArrowUpRight size={16} aria-hidden /></Link>
+            <button type="button" onClick={() => { clearSession(); router.replace(login); }}>Cerrar sesión <LogOut size={16} aria-hidden /></button>
           </div>
         </header>
         {error ? <div role="alert" className={card}><p>{error}</p>
           <button className="mt-2 underline" onClick={() => { setError(""); setAttempt(value => value + 1); }}>Reintentar</button>
-        </div> : !data ? <p role="status">Cargando tus ganancias…</p> : <>
-          <section aria-label="Ganancias de la semana" className="space-y-3">
-            <h2 className="text-xl font-semibold">Esta semana</h2>
-            <p className="text-sm text-text-muted">{data.semana.periodo}</p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className={card}><p>{Number(data.saldo) < 0 ? "Comisión pendiente" : "Saldo por cobrar"}</p><strong className="text-xl">{amount(Math.abs(Number(data.saldo)))}</strong></div>
-              <div className={card}><p>Cobrado por la app · Neto</p><strong className="text-xl">{amount(data.semana.cobrado_app_neto_real)}</strong></div>
-              <div className={card}><p>Cobrado en efectivo</p><strong className="text-xl">{amount(data.semana.cobrado_efectivo_real)}</strong></div>
-              <div className={card}><p>Consultas finalizadas</p><strong className="text-xl">{data.semana.consultas}</strong><p className="text-sm text-text-muted">{data.semana.consultas_teleconsulta} online · {data.semana.consultas_domicilio} a domicilio</p></div>
+        </div> : !data ? <p role="status" className={styles.empty}>Cargando tus ganancias…</p> : <>
+          <section aria-labelledby="semana">
+            <div className={styles.weekHeader}>
+              <h2 id="semana">Esta semana</h2>
+              <p className={styles.muted}>{data.semana.periodo.split(" → ").map(date).join(" al ")}</p>
+            </div>
+            <div className={styles.metrics}>
+              <div className={styles.balance}><Wallet aria-hidden /><p>{Number(data.saldo) < 0 ? "Comisión pendiente" : "Saldo por cobrar"}</p><strong>{amount(Math.abs(Number(data.saldo)))}</strong></div>
+              <div className={card}><CircleDollarSign aria-hidden /><p>Cobrado por la app · Neto</p><strong>{amount(data.semana.cobrado_app_neto_real)}</strong></div>
+              <div className={card}><Banknote aria-hidden /><p>Cobrado en efectivo</p><strong>{amount(data.semana.cobrado_efectivo_real)}</strong></div>
+              <div className={card}><ClipboardCheck aria-hidden /><p>Consultas finalizadas</p><strong>{data.semana.consultas}</strong><small>{data.semana.consultas_teleconsulta} online · {data.semana.consultas_domicilio} a domicilio</small></div>
             </div>
           </section>
           {cycle && <section className={card} aria-labelledby="hibrido">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="hibrido" className="text-xl font-semibold">Modalidad híbrida</h2>
-              <label className="text-sm">Ciclo <select className="ml-2 rounded-lg border border-current/20 bg-[var(--hero-bg)] p-2" value={cycleIndex} onChange={event => setCycleIndex(Number(event.target.value))}>
+              <label className={styles.cycle}>Ciclo <select value={cycleIndex} onChange={event => setCycleIndex(Number(event.target.value))}>
                 {data.ciclos.map((item, index) => <option value={index} key={item.starts_on}>{date(item.starts_on)} al {date(item.ends_on)}</option>)}
               </select></label>
             </div>
-            <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <dl className={styles.hybrid}>
               <div><dt>Teleconsultas cubiertas</dt><dd className="font-semibold">{cycle.cubiertas} de {cycle.cycle_cap}</dd></div>
               <div><dt>Cupo reservado</dt><dd className="font-semibold">{cycle.reservadas} en curso</dd></div>
               <div><dt>Extras · {amount(cycle.extra_ars)} c/u</dt><dd className="font-semibold">{cycle.extras} · {amount(cycle.extras_ars)}</dd></div>
@@ -112,30 +116,32 @@ export default function MisGanancias() {
           </section>}
           <section className={card} aria-labelledby="pagos">
             <h2 id="pagos" className="mb-3 text-xl font-semibold">Últimos movimientos por consulta</h2>
-            {data.pagos.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+            {data.pagos.length ? <div className={styles.tableWrap} tabIndex={0} aria-label="Detalle de movimientos"><table className={styles.table}>
               <thead><tr className="border-b border-current/15"><th className="p-2">Consulta</th><th className="p-2">Medio de pago</th><th className="p-2">Cobrado</th><th className="p-2">DocYa</th><th className="p-2">Tu neto</th></tr></thead>
               <tbody>{data.pagos.map(pago => <tr key={pago.id} className="border-b border-current/10">
                 <td className="p-2"><strong>#{pago.consulta_id}</strong> · {date(pago.fecha)}<br />
-                  <span className="text-text-muted">{pago.cubierta === true ? "Cubierta por el fijo" : pago.cubierta === false ? "Extra híbrida" : pago.servicio === "teleconsulta" ? "Teleconsulta" : "Domicilio"}</span>
+                  <span className={styles.muted}>{pago.cubierta === true ? "Cubierta por el fijo" : pago.cubierta === false ? "Extra híbrida" : pago.servicio === "teleconsulta" ? "Teleconsulta" : "Domicilio"}</span>
                 </td>
                 <td className="p-2">{labels[pago.metodo_pago] || pago.metodo_pago}</td><td className="p-2">{amount(pago.monto_total)}</td>
                 <td className="p-2">{amount(pago.docya_comision)}</td><td className="p-2 font-semibold">{amount(pago.medico_neto)}</td>
               </tr>)}</tbody>
-            </table></div> : <p>Todavía no hay movimientos registrados.</p>}
+            </table></div> : <p className={styles.empty}>Todavía no hay movimientos registrados.</p>}
           </section>
+          <div className={styles.details}>
           <section className={card} aria-labelledby="liquidaciones">
             <h2 id="liquidaciones" className="mb-3 text-xl font-semibold">Liquidaciones recientes</h2>
-            {data.liquidaciones.length ? <ul className="divide-y divide-current/15">{data.liquidaciones.map((item, index) => <li key={index} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-              <span>{date(item.periodo_inicio)} al {date(item.periodo_fin)}</span><span>{labels[item.estado] || item.estado} · <strong>{amount(item.monto_pagado)}</strong></span>
-            </li>)}</ul> : <p>Todavía no hay liquidaciones registradas.</p>}
+            {data.liquidaciones.length ? <ul className={styles.list}>{data.liquidaciones.map((item, index) => <li key={index} className={styles.listRow}>
+              <span>{date(item.periodo_inicio)} al {date(item.periodo_fin)}</span><span className={styles.payment}><span className={styles.status}>{labels[item.estado] || item.estado}</span><strong>{amount(item.monto_pagado)}</strong></span>
+            </li>)}</ul> : <p className={styles.empty}>Todavía no hay liquidaciones registradas.</p>}
           </section>
           <section className={card} aria-labelledby="tarifas">
             <h2 id="tarifas" className="text-xl font-semibold">Tarifas y comisiones</h2>
-            <p className="my-2 text-sm text-text-muted">Comisión general de DocYa {commission} %. Los movimientos anteriores muestran el reparto registrado para cada consulta.</p>
-            <ul className="divide-y divide-current/15">{data.tarifas.map(tarifa => <li key={tarifa.tipo} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
-              <span>{labels[tarifa.tipo] || tarifa.tipo}</span><span>{amount(tarifa.monto)} base + {amount(tarifa.cargo_gestion)} gestión · <strong>{amount(tarifa.monto_final)}</strong><br /><span className="text-text-muted">Neto habitual {amount(Number(tarifa.monto) * (1 - commission / 100))}</span></span>
+            <p className={styles.note}>Comisión general de DocYa {commission} %. Los movimientos anteriores muestran el reparto registrado para cada consulta.</p>
+            <ul className={styles.list}>{data.tarifas.map(tarifa => <li key={tarifa.tipo} className={styles.listRow}>
+              <span>{labels[tarifa.tipo] || tarifa.tipo}</span><span>{amount(tarifa.monto)} base + {amount(tarifa.cargo_gestion)} gestión · <strong>{amount(tarifa.monto_final)}</strong><br /><span className={styles.muted}>Neto habitual {amount(Number(tarifa.monto) * (1 - commission / 100))}</span></span>
             </li>)}</ul>
           </section>
+          </div>
         </>}
       </div>
     </main>

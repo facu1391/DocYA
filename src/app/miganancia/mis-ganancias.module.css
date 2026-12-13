@@ -1,0 +1,77 @@
+.page {
+  --paper: #fff;
+  --surface: #f2f6fa;
+  --ink: #132835;
+  --muted: #4c6270;
+  --line: #d7e3e8;
+  --teal: #006e62;
+  --soft: #e3f6f1;
+  min-height: 100vh;
+  padding: clamp(20px, 4vw, 48px) 16px;
+  background: var(--surface);
+  color: var(--ink);
+}
+:global(.dark) .page {
+  --paper: #102731;
+  --surface: #091d26;
+  --ink: #e9f4f8;
+  --muted: #acc2ce;
+  --line: #294751;
+  --teal: #75e7d4;
+  --soft: #183e40;
+}
+.container { max-width: 70rem; margin: auto; display: grid; gap: 24px; min-width: 0; }
+.container > * { min-width: 0; }
+.hero {
+  display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 22px;
+  border-radius: 20px; padding: clamp(22px, 4vw, 38px);
+  background: linear-gradient(115deg, #082632, #104750);
+  color: #f4fcff;
+}
+.hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; font-weight: 750; letter-spacing: -.045em; }
+.brand { color: #72e6d4; font-weight: 700; font-size: .875rem; margin-bottom: 6px; }
+.name { color: #d3e9ef; margin-top: 7px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions > * {
+  display: inline-flex; justify-content: center; align-items: center; gap: 7px;
+  min-height: 42px; padding: 7px 13px; border: 1px solid #689399; border-radius: 9px;
+  color: #f4fcff; font-size: .875rem;
+}
+.actions > :hover { background: #ffffff20; }
+.page :is(button, a, select, .tableWrap):focus-visible { outline: 2px solid #16a796; outline-offset: 3px; }
+.weekHeader { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.page h2 { font-weight: 720; font-size: 1.2rem; letter-spacing: -.02em; }
+.muted, .note { color: var(--muted); }
+.note { margin: 6px 0 10px; font-size: .875rem; }
+.metrics, .details { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.card, .balance {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  padding: clamp(14px, 2.5vw, 22px); min-width: 0;
+}
+.balance { background: var(--soft); border-color: var(--teal); }
+.metrics svg { width: 21px; height: 21px; color: var(--teal); margin-bottom: 11px; }
+.metrics p, .metrics small { color: var(--muted); font-size: .85rem; display: block; }
+.metrics strong { font-size: clamp(1.35rem, 2.75vw, 1.8rem); display: block; overflow-wrap: anywhere; line-height: 1.2; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.balance strong { color: var(--teal); }
+.metrics small { margin-top: 4px; }
+.empty { border: 1px dashed var(--line); background: var(--surface); border-radius: 11px; color: var(--muted); padding: 13px; font-size: .9rem; }
+.cycle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; }
+.cycle select { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px; max-width: 100%; }
+.hybrid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hybrid dt { color: var(--muted); font-size: .85rem; }
+.hybrid dd { overflow-wrap: anywhere; }
+.tableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.table { width: 100%; min-width: 35rem; font-size: .875rem; text-align: left; font-variant-numeric: tabular-nums; }
+.table thead { background: var(--surface); color: var(--muted); }
+.table :is(th, td) { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.list { margin-top: 8px; }
+.listRow { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 7px 14px; padding: 11px 0; font-size: .875rem; }
+.listRow + .listRow { border-top: 1px solid var(--line); }
+.payment { display: flex; align-items: center; gap: 8px; }
+.status { border-radius: 999px; padding: 3px 8px; color: var(--teal); background: var(--soft); font-size: .75rem; font-weight: 650; }
+@media (min-width: 480px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 850px) {
+  .metrics, .hybrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .details { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
