@@ -10,6 +10,8 @@ import GoogleMeasurement from "./GoogleMeasurement";
 import { analyticsConsent, saveAnalyticsConsent } from "@/lib/marketing/analyticsConsent";
 import styles from "./advertising-measurement.module.css";
 
+const NOTICE_SESSION_KEY = "docya_ad_notice_dismissed_v1";
+
 export default function AdvertisingMeasurement() {
   const path=usePathname();
   const {locale}=useI18n();
@@ -17,6 +19,8 @@ export default function AdvertisingMeasurement() {
   const [choice,setChoice]=useState<boolean | null>(null);
   const [analytics,setAnalytics]=useState(false);
   const [open,setOpen]=useState(false);
+  const [autoPath,setAutoPath]=useState<string | null>(null);
+  const dismissedAutomatically=useRef(false);
   const [analyticsError,setAnalyticsError]=useState(false);
   const evidence=useRef<ReturnType<typeof landingEvidence> | null>(null);
   const notice=useRef<HTMLElement>(null);
@@ -24,7 +28,8 @@ export default function AdvertisingMeasurement() {
   const linked=useRef<string | null>(null);
   const adsLandingEntry=useRef(false);
   const canMeasure=publicMarketingPath(path) || path.startsWith("/pedir");
-  const visible=open;
+  const autoOpen=autoPath===path && choice===null;
+  const visible=open || autoOpen;
 
   useEffect(()=>{
 
@@ -57,10 +62,24 @@ export default function AdvertisingMeasurement() {
   },[]);
 
   useEffect(()=>{
-    if (!visible) return;
+    const url=new URL(location.href);
+    const dedicatedLanding=["/teleconsulta-ads", "/certificados/ads"].includes(path);
+    const taggedLanding=["gclid", "gbraid", "wbraid"].some(key =>
+      /^[A-Za-z0-9_-]{10,160}$/.test(url.searchParams.get(key) ?? ""),
+    ) || (url.searchParams.get("utm_source")?.toLowerCase()==="google" &&
+      ["cpc", "ppc", "paidsearch"].includes(url.searchParams.get("utm_medium")?.toLowerCase() ?? ""));
+    let dismissed=dismissedAutomatically.current;
+    try { dismissed ||= sessionStorage.getItem(NOTICE_SESSION_KEY)==="1"; }
+    catch { /* Keep dismissal in memory if storage is unavailable. */ }
+    setAutoPath(MARKETING_ENABLED && publicMarketingPath(path) &&
+      (dedicatedLanding || taggedLanding) && !dismissed && consent()===null ? path : null);
+  },[path]);
+
+  useEffect(()=>{
+    if (!open) return;
     const id=requestAnimationFrame(()=>{notice.current?.scrollIntoView({block:"start",behavior:"instant"});notice.current?.focus({preventScroll:true});});
     return ()=>cancelAnimationFrame(id);
-  },[visible]);
+  },[open]);
 
   useEffect(()=>{
     if (!choice || !MARKETING_ENABLED || !canMeasure) return;
@@ -72,7 +91,7 @@ export default function AdvertisingMeasurement() {
         const entry=evidence.current;
         const hasAdsUtm=adsLandingEntry.current && entry?.utm_source === "google"
           && entry.utm_medium === "cpc" && Boolean(entry.utm_campaign);
-        const proof=readProof() || (entry && (entry.gclid || hasAdsUtm) ? await ensureVisit(entry) : null);
+        const proof=entry && (entry.gclid || hasAdsUtm) ? await ensureVisit(entry) : readProof();
         if (!proof || closed || !permitted()) return;
         const patient=patientSession();
         if (!patient) return;
@@ -93,10 +112,15 @@ export default function AdvertisingMeasurement() {
 
   function restoreFocus() {returnFocus.current?.focus();returnFocus.current=null;}
   function dismiss() {
-    setOpen(false);restoreFocus();
+    if (autoOpen) {
+      dismissedAutomatically.current=true;
+      try { sessionStorage.setItem(NOTICE_SESSION_KEY,"1"); }
+      catch { /* Keep dismissal in memory if storage is unavailable. */ }
+    }
+    setAutoPath(null);setOpen(false);restoreFocus();
   }
   function choose(value:boolean) {
-    try {if (MARKETING_ENABLED) saveConsent(value);setOpen(false);} catch {setChoice(false);setOpen(false);}
+    try {if (MARKETING_ENABLED) saveConsent(value);setAutoPath(null);setOpen(false);} catch {setChoice(false);setOpen(false);}
     restoreFocus();
   }
   function saveAnalytics() {
@@ -114,13 +138,14 @@ export default function AdvertisingMeasurement() {
       className={styles.banner} onKeyDown={event=>{if (event.key==="Escape") {event.stopPropagation();dismiss();}}}>
       <ShieldCheck size={21} className={styles.icon} aria-hidden="true"/>
       <div className={styles.copy}><h2>{en ? "Your privacy, your choice" : "Tu privacidad, tu elección"}</h2>
-        <p>{en ? "Choose whether to allow advertising measurement and, separately, Google Analytics on public pages." : "Elegí si querés permitir la medición publicitaria o Google Analytics en páginas públicas. Las preferencias se guardan por separado."}</p>
-        <div className={styles.analyticsControls}>
+        <p>{!open ? (en ? "Allow Google Ads to measure visits to public pages?" : "¿Permitís que Google Ads mida visitas a páginas públicas?") : en ? "Choose whether to allow advertising measurement and, separately, Google Analytics on public pages." : "Elegí si querés permitir la medición publicitaria o Google Analytics en páginas públicas. Las preferencias se guardan por separado."}</p>
+        {open && <><div className={styles.analyticsControls}>
         <label><input type="checkbox" checked={analytics} onChange={event=>setAnalytics(event.target.checked)} />{" "}
           {en ? "Allow Google Analytics on public pages" : "Permitir Google Analytics en páginas públicas"}</label>
         <button type="button" onClick={saveAnalytics}>{en ? "Save Analytics preference" : "Guardar preferencia de Analytics"}</button>
         </div>
         {analyticsError && <p role="alert">{en ? "Your browser could not save this preference." : "Tu navegador no pudo guardar esta preferencia."}</p>}
+        </>}
         <a href="/legal/pacientes/privacidad#cookies">{en ? "Privacy details" : "Ver privacidad"}</a>
         {MARKETING_ENABLED && choice!==null && <span className={styles.current}>{en ? `Current choice: ${choice ? "accepted" : "rejected"}` : `Tu elección actual: ${choice ? "aceptada" : "rechazada"}`}</span>}
       </div>

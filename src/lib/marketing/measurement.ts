@@ -68,17 +68,27 @@ export async function marketingFetch(path: string, body?: unknown, token?: strin
   if (!res.ok) throw new Error("Measurement unavailable");
   return res.json();
 }
-let creating: Promise<Proof | null> | null=null;
+let creating: { gclid: string | undefined; promise: Promise<Proof | null> } | null=null;
 export function ensureVisit(evidence: ReturnType<typeof landingEvidence>): Promise<Proof | null> {
   if (!permitted()) return Promise.resolve(null);
+  const gclid=evidence.gclid;
   const p=readProof();
-  if (p) return Promise.resolve(p);
-  if (creating) return creating;
-  creating=marketingFetch("/visits",evidence).then((p:Proof)=>{
-    if (permitted()) { localStorage.setItem(VISIT_KEY,JSON.stringify(p)); return p; }
-    queueWithdrawal(p);return null;
-  }).catch(()=>null).finally(()=>{creating=null;});
-  return creating;
+  if (p && (!gclid || p.gclid===gclid) && !creating) return Promise.resolve(p);
+  if (creating && (!gclid || creating.gclid===gclid)) return creating.promise;
+
+  const promise=marketingFetch("/visits",evidence).then((proof:Proof)=>{
+    if (!permitted()) {
+      queueWithdrawal(proof);
+      return null;
+    }
+    if (creating?.promise!==promise) return null;
+    localStorage.setItem(VISIT_KEY,JSON.stringify(proof));
+    return proof;
+  }).catch(()=>null).finally(()=>{
+    if (creating?.promise===promise) creating=null;
+  });
+  creating={gclid,promise};
+  return promise;
 }
 function queueWithdrawal(p:Proof) {
   try {
