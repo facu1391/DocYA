@@ -4,3 +4,31 @@
 .public-ai-overlay button:disabled { opacity: .5; cursor: not-allowed; }
 .public-ai-overlay :is(button, input, a):focus-visible { outline: 2px solid #36d6c2; outline-offset: 3px; }
 @media(max-width:640px) { .public-ai-overlay .pedir-ai-dialog { width: 100%; } }
+
+.public-ai-float { display: none; }
+
+@media (min-width: 1024px) {
+  .public-ai-float {
+    position: fixed;
+    right: 1.5rem;
+    bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 52;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 18px 6px 6px;
+    border-radius: 999px;
+    border: 1px solid #36d6c299;
+    background: #0c2832;
+    color: #f2fffd;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    box-shadow: 0 6px 24px #00151c40;
+    cursor: pointer;
+  }
+  .public-ai-float img { border-radius: 50%; }
+  .public-ai-float:hover { background: #12434a; border-color: #36d6c2; }
+  .public-ai-float:focus-visible { outline: 3px solid #36d6c2; outline-offset: 3px; }
+  .public-ai-float:has(+ .public-ai-overlay) { display: none; }
+}

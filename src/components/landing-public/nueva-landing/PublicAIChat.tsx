@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import PedirAsistente from "@/components/pedir/PedirAsistente";
 import PublicAISection from "./PublicAISection";
@@ -16,7 +17,15 @@ export default function PublicAIChat() {
     onRequest={(service, _, child) => router.push(`/pedir?intencion=${service}${child ? "&pediatria=1" : ""}`)}
     publicChat={{
       onAction: service => { if (conversation.current) chatAction(API, conversation.current, service, true); },
-      launcher: open => <PublicAISection onOpen={open} />,
+      launcher: open => (
+        <>
+          <PublicAISection onOpen={open} />
+          <button type="button" className="public-ai-float" aria-haspopup="dialog" onClick={open}>
+            <Image src="/docya-ai-icon.png" width={40} height={40} alt="" />
+            Hablar con DocYa IA
+          </button>
+        </>
+      ),
       send: async messages => {
         const response = await fetch(`${API}/chat-ia/public/message`, {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
