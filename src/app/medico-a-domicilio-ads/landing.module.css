@@ -1,0 +1,33 @@
+.page { background: #f0f8f8; color: #142f38; }
+.hero { background: radial-gradient(ellipse at 90% 15%, #164752, transparent 63%), #0a2631; color: #effbfc; }
+.wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+.hero .wrap { padding-block: clamp(36px, 7vw, 88px) 24px; }
+.heroGrid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px, 5vw, 64px); }
+.location, .credential { display: flex; align-items: center; gap: 8px; }
+.location { color: #71e4d4; font-weight: 650; }
+.hero h1 { font-size: clamp(2.55rem, 5.7vw, 4.35rem); line-height: 1.07; font-weight: 750; letter-spacing: -.05em; margin: 16px 0; }
+.hero h1 span { display: block; color: #41d7c5; }
+.lead { max-width: 48ch; color: #d1e7ec; font-size: clamp(1rem, 2vw, 1.16rem); line-height: 1.6; margin-bottom: 24px; }
+.button { display: inline-flex; align-items: center; gap: 12px; border-radius: 12px; padding: 14px 19px; margin-block: 4px; background: #39d5c1; color: #062d32; font-weight: 750; }
+.button:hover { background: #72e8d9; }
+.priceLink { display: inline-block; padding: 12px; color: #dcf7f6; text-decoration: underline; text-underline-offset: 4px; }
+.photo { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; }
+.emergency { border-top: 1px solid #47727b; margin-top: 28px; padding-top: 14px; color: #d1e7ec; font-size: .9rem; }
+.details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-block: 40px; }
+.card { background: #fff; border: 1px solid #cfdfdf; padding: clamp(18px, 3.4vw, 32px); border-radius: 18px; scroll-margin-top: 100px; }
+.card > svg { color: #007c70; margin-bottom: 9px; }
+.page h2 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.2; font-weight: 750; letter-spacing: -.025em; }
+.card p, .process p { margin-top: 12px; line-height: 1.6; }
+.tariffs { margin-top: 12px; }
+.tariffs div { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; padding-block: 10px; border-bottom: 1px solid #cfdfdf; }
+.tariffs small { display: block; font-size: .82rem; }
+.tariffs dd { font-weight: 750; color: #006c61; }
+.process { padding-bottom: 44px; }
+.process ol { list-style: decimal; padding-inline-start: 1.4rem; display: grid; gap: 16px; margin: 20px 0; }
+.process h3 { font-weight: 750; }
+.process li p { margin-top: 2px; }
+.credential { font-size: .9rem; }
+
+@media (max-width: 760px) {
+  .heroGrid, .details { grid-template-columns: minmax(0, 1fr); }
+}

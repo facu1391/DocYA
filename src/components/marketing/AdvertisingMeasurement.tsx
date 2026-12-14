@@ -33,7 +33,7 @@ export default function AdvertisingMeasurement() {
 
   useEffect(()=>{
 
-    adsLandingEntry.current=["/teleconsulta-ads", "/certificados/ads"].includes(location.pathname);
+    adsLandingEntry.current=["/teleconsulta-ads", "/certificados/ads", "/medico-a-domicilio-ads"].includes(location.pathname);
     evidence.current=landingEvidence(location.href,document.referrer);
     const update=()=>{
       const c=consent();
@@ -63,7 +63,7 @@ export default function AdvertisingMeasurement() {
 
   useEffect(()=>{
     const url=new URL(location.href);
-    const dedicatedLanding=["/teleconsulta-ads", "/certificados/ads"].includes(path);
+    const dedicatedLanding=["/teleconsulta-ads", "/certificados/ads", "/medico-a-domicilio-ads"].includes(path);
     const taggedLanding=["gclid", "gbraid", "wbraid"].some(key =>
       /^[A-Za-z0-9_-]{10,160}$/.test(url.searchParams.get(key) ?? ""),
     ) || (url.searchParams.get("utm_source")?.toLowerCase()==="google" &&

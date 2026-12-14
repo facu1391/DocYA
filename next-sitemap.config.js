@@ -31,6 +31,7 @@ module.exports = {
     "/login",
     "/partners",
     "/gracias",
+    "/medico-a-domicilio-ads",
     "/teleconsulta-ads",
     "/certificados/ads",
     "/pedir/filtro",
