@@ -11,12 +11,12 @@ export default function PublicAISection({ onOpen }: { onOpen: () => void }) {
       <div className={`${styles.container} ${styles.aiGrid}`}>
         <div>
           <Image src="/docya-ai-icon.png" alt="DocYa IA" width={64} height={64} className={styles.aiLogo} />
-          <h2 id="public-ai-heading">¿No sabés qué tipo de atención necesitás?</h2>
-          <p className={styles.aiDescription}>Contanos qué necesitás y DocYa IA te ayuda a elegir entre atención a domicilio o teleconsulta, conocer nuestros servicios y resolver tus dudas.</p>
+          <h2 id="public-ai-heading">¿Te sentís mal y no sabés qué hacer?</h2>
+          <p className={styles.aiDescription}>Contale a DocYa IA qué te pasa. Recibí orientación inicial, conocé las opciones de atención y resolvé tus dudas.</p>
         </div>
         <div className={styles.aiAccess}>
-          <button type="button" className={styles.homeButton} onClick={onOpen} aria-haspopup="dialog">Hablar con DocYa IA</button>
-          <p className={styles.small}>Gratis y sin registrarte.</p>
+          <button type="button" className={styles.homeButton} onClick={onOpen} aria-haspopup="dialog">Orientarme con DocYa IA</button>
+          <p className={styles.small}>Gratis · Sin registro · Las 24 horas</p>
           <WhatsAppSupport />
         </div>
       </div>

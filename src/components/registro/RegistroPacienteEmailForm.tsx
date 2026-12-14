@@ -31,9 +31,9 @@ export default function RegistroPacienteEmailForm() {
   const [emailRegistrado, setEmailRegistrado] = useState("");
   const codigoReferido = searchParams.get("ref")?.trim() || "";
   const intent = searchParams.get("intencion");
-  const hasCareIntent = intent === "certificado" || intent === "teleconsulta";
+  const hasCareIntent = intent === "certificado" || intent === "teleconsulta" || intent === "domicilio";
   const fromAds = hasCareIntent && searchParams.get("origen") === "ads";
-  const signInHref = hasCareIntent ? `/pedir?intencion=${intent}${fromAds ? "&origen=ads" : ""}` : "/pedir";
+  const signInHref = hasCareIntent ? `/pedir?intencion=${intent}${searchParams.get("pediatria") === "1" ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}` : "/pedir";
 
   const paises = useMemo(() => {
     const names = new Intl.DisplayNames(["es"], { type: "region" });

@@ -105,7 +105,7 @@ export default function PerfilScreen() {
       const params = new URLSearchParams(window.location.search);
       const intent = params.get("intencion");
       const ads = params.get("origen") === "ads" ? "&origen=ads" : "";
-      router.push(intent === "teleconsulta" || intent === "certificado" ? `/pedir?intencion=${intent}${ads}` : "/pedir");
+      router.push(intent === "teleconsulta" || intent === "certificado" || intent === "domicilio" ? `/pedir?intencion=${intent}${params.get("pediatria") === "1" ? "&pediatria=1" : ""}${ads}` : "/pedir");
     } catch (e) {
       notify(e instanceof Error ? e.message : t.perfil.errorGeneral, false);
     } finally {

@@ -25,13 +25,13 @@ export function chatAuthHeaders(): Record<string, string> {
   } catch { return {}; }
 }
 
-export function chatAction(api: string, conversationId: string, event: "teleconsulta" | "domicilio" | "whatsapp") {
+export function chatAction(api: string, conversationId: string, event: "teleconsulta" | "domicilio" | "whatsapp", anonymous = false) {
   try {
     const telemetry = chatTelemetry(conversationId);
     if (!telemetry) return;
     void fetch(`${api}/chat-ia/eventos`, {
       method: "POST", keepalive: true,
-      headers: { "Content-Type": "application/json", ...chatAuthHeaders() },
+      headers: { "Content-Type": "application/json", ...(anonymous ? {} : chatAuthHeaders()) },
       body: JSON.stringify({ ...telemetry, event }),
     }).catch(() => undefined);
   } catch { /* Telemetry must not interrupt care requests. */ }

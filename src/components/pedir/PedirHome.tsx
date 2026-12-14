@@ -25,7 +25,7 @@ import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import PedirAsistente from "./PedirAsistente";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
-const API = process.env.NEXT_PUBLIC_API_BASE!;
+const API = (process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
 const GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
   "327572770521-tom99oocat1tcp9pahlejsar4iu62lhg.apps.googleusercontent.com";
@@ -67,8 +67,10 @@ export default function PedirHome() {
   const intent = params.get("intencion");
   const wantsCertificate = intent === "certificado";
   const wantsTeleconsulta = intent === "teleconsulta" || wantsCertificate;
+  const wantsHome = intent === "domicilio";
+  const childIntent = params.get("pediatria") === "1";
   const fromAds = wantsTeleconsulta && params.get("origen") === "ads";
-  const intentQuery = wantsTeleconsulta ? `?intencion=${intent}${fromAds ? "&origen=ads" : ""}` : "";
+  const intentQuery = wantsTeleconsulta || wantsHome ? `?intencion=${intent}${childIntent ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}` : "";
   const profileRoute = `/pedir/perfil${intentQuery}`;
   const registerRoute = `/registro/paciente/email${intentQuery}`;
   const [deviceModalOpen, setDeviceModalOpen] = useState(false);
@@ -149,11 +151,14 @@ export default function PedirHome() {
       if (info) {
         router.replace(`/pedir/buscando?consulta_id=${info.consultaId}&tipo=${info.tipo}`);
       } else if (wantsTeleconsulta && user.perfil_completo && isPatientTokenUsable(user.access_token)) {
+        setTelePediatricaPendiente(childIntent);
         setDeviceModalOpen(true);
+      } else if (wantsHome && user.perfil_completo && isPatientTokenUsable(user.access_token)) {
+        router.replace("/pedir/filtro?tipo=medico" + (childIntent ? "&pediatria=1" : ""));
       }
     });
     return () => { cancelado = true; };
-  }, [user, router, wantsTeleconsulta]);
+  }, [user, router, wantsTeleconsulta, wantsHome, childIntent]);
 
   useEffect(() => {
     if (!PATIENT_REFERRALS_ENABLED || !user?.access_token) { setReferralSummary(null); return; }
@@ -408,14 +413,14 @@ export default function PedirHome() {
                   else router.push(service === "enfermero" ? "/pedir/solicitar?tipo=enfermero" : `/pedir/filtro?tipo=medico${pediatrics ? "&pediatria=1" : ""}`);
                 }}
                 onReferral={() => referralSummary && referralSummary.available_rewards_count > 0 ? startTeleconsulta() : router.push("/pedir/invitar")}
-                help={<>
+                help={whatsappSupport}
+                assistant={
                   <PedirAsistente apiUrl={API} locale={locale} dark={dark} muted={muted} text={text} border={border}
-                    onRequest={service => {
-                      if (service === "teleconsulta") startTeleconsulta();
-                      else if (checkAccess()) router.push("/pedir/filtro?tipo=medico");
+                    onRequest={(service, _, child) => {
+                      if (service === "teleconsulta") startTeleconsulta(child);
+                      else if (checkAccess()) router.push("/pedir/filtro?tipo=medico" + (child ? "&pediatria=1" : ""));
                     }} />
-                  {whatsappSupport}
-                </>}
+                }
               />
 
               <p className="mb-6 text-center text-xs leading-relaxed" style={{ color: muted }}>{t.pedir.trustSummary}</p>

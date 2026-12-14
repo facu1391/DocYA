@@ -33,7 +33,7 @@
 .history small, .referral small { color: var(--home-muted); font-size: 13px; line-height: 1.45; }
 .history > svg, .referral > svg { flex-shrink: 0; color: var(--home-muted); }
 .history:hover, .referral:hover { border-color: var(--home-accent); }
-.help { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
+.help { display: grid; grid-template-columns: 1fr; gap: 14px; min-width: 0; }
 .help > * { min-width: 0; width: 100%; }
 .referral { text-align: left; font-family: inherit; cursor: pointer; padding: 16px 20px; }
 .referralIcon { width: 38px; height: 38px; color: var(--home-muted); }

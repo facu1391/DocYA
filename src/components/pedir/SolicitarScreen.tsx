@@ -24,6 +24,7 @@ import { guardarPagoPendiente, limpiarPagoPendiente, solicitarConsulta } from "@
 import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } from "@/lib/pedir/patientReferrals";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 import { createPatientFamilyMember, getPatientFamily, familyMemberAge, type PatientFamilyMember } from "@/lib/pedir/patientFamily";
+import { takeDraft } from "@/lib/chat-draft";
 import { paymentStatusMessage, RETRY_REQUEST_HANDOFF_KEY, saveRetryDraft, type RetryRequestDraft, type RetryRequestHandoff } from "@/lib/pedir/retryRequest";
 
 const API = process.env.NEXT_PUBLIC_API_BASE!;
@@ -171,6 +172,11 @@ export default function SolicitarScreen() {
 
   const [user, setUser] = useState<PedirUser | null>(null);
   const [motivo, setMotivo] = useState("");
+  useEffect(() => {
+    if (!user?.id) return;
+    const text = takeDraft(String(user.id), tipo);
+    if (text && !retrySourceId && !repetirConsultaId) setMotivo(current => current || text);
+  }, [user?.id, tipo, retrySourceId, repetirConsultaId]);
   const [direccion, setDireccion] = useState("");
   const [indicacionesDomicilio, setIndicacionesDomicilio] = useState("");
   const [lat, setLat] = useState<number | null>(null);
