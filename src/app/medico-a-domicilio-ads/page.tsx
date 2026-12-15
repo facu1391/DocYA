@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import LandingDetails from "./LandingDetails";
 import styles from "./landing.module.css";
@@ -29,8 +28,11 @@ export default function MedicoADomicilioAdsPage() {
               <a href="/pedir" className={styles.button}>Solicitar un médico <ArrowRight size={19} aria-hidden /></a>
               <a href="#tarifas" className={styles.priceLink}>Ver precios</a>
             </div>
-            <Image className={styles.photo} src="/videos/docya-domicilio-home.webp" width={960} height={540}
-              sizes="(max-width: 760px) 100vw, 48vw" alt="" priority />
+            <video className={styles.video} controls playsInline preload="none"
+              poster="/videos/docya-domicilio-ads.webp" aria-label="Video de atención médica a domicilio con DocYa">
+              <source src="/videos/docya-domicilio-ads.mp4" type="video/mp4" />
+              <a href="/videos/docya-domicilio-ads.mp4">Abrir el video</a>
+            </video>
           </div>
           <p className={styles.emergency}>DocYa no es un servicio de emergencias. En una emergencia en CABA, llamá al SAME (107).</p>
         </div>

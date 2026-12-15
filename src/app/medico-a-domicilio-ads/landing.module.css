@@ -11,7 +11,7 @@
 .button { display: inline-flex; align-items: center; gap: 12px; border-radius: 12px; padding: 14px 19px; margin-block: 4px; background: #39d5c1; color: #062d32; font-weight: 750; }
 .button:hover { background: #72e8d9; }
 .priceLink { display: inline-block; padding: 12px; color: #dcf7f6; text-decoration: underline; text-underline-offset: 4px; }
-.photo { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; }
+.video { display: block; width: min(100%, 300px); aspect-ratio: 9 / 16; justify-self: center; object-fit: contain; border-radius: 18px; background: #061c24; }
 .emergency { border-top: 1px solid #47727b; margin-top: 28px; padding-top: 14px; color: #d1e7ec; font-size: .9rem; }
 .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding-block: 40px; }
 .card { background: #fff; border: 1px solid #cfdfdf; padding: clamp(18px, 3.4vw, 32px); border-radius: 18px; scroll-margin-top: 100px; }
