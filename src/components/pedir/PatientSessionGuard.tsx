@@ -1,11 +1,59 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { PATIENT_LOGIN_RETURN_KEY, PATIENT_SESSION_INVALID, PATIENT_SESSION_MESSAGE, isPatientTokenUsable, paymentLoginReturnPath } from "@/lib/pedir/session";
+import { usePathname, useRouter } from "next/navigation";
+import { PATIENT_LOGIN_RETURN_KEY, PATIENT_SESSION_INVALID, PATIENT_SESSION_MESSAGE, isPatientTokenUsable, patientFetch, paymentLoginReturnPath } from "@/lib/pedir/session";
+
+const requireProfile = new Set(["/pedir/filtro", "/pedir/solicitar", "/pedir/pago", "/pedir/qr", "/pedir/paypal", "/pedir/transferencia"]);
 
 export default function PatientSessionGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [verifiedPath, setVerifiedPath] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const checkingProfile = requireProfile.has(pathname) && verifiedPath !== pathname;
+
+  useEffect(() => {
+    const protectedPath = requireProfile.has(pathname);
+    if (!protectedPath) {
+      setVerifiedPath(null);
+      setProfileError(false);
+      if (pathname !== "/pedir") return;
+    }
+    const controller = new AbortController();
+    async function verifyProfile() {
+      const user = JSON.parse(localStorage.getItem("pedir_user") || "null");
+      if (!user) {
+        if (protectedPath) router.replace("/pedir");
+        return;
+      }
+      const profile = () => {
+        const query = new URLSearchParams(window.location.search);
+        const intent = query.get("intencion") || (query.get("tipo") === "teleconsulta" ? "teleconsulta" : query.get("tipo") === "medico" ? "domicilio" : "");
+        if (intent) query.set("intencion", intent);
+        const profileQuery = new URLSearchParams([...query].filter(([key]) => ["intencion", "origen", "pediatria"].includes(key)));
+        localStorage.setItem("pedir_user", JSON.stringify({ ...user, perfil_completo: false }));
+        router.replace(`/pedir/perfil${profileQuery.size ? "?" + profileQuery : ""}`);
+      };
+      if (!isPatientTokenUsable(user.access_token)) return;
+      if (user.perfil_completo !== true) { profile(); return; }
+      if (!protectedPath) return;
+      setProfileError(false);
+      setVerifiedPath(null);
+      const res = await patientFetch(`${process.env.NEXT_PUBLIC_API_BASE}/consultas/perfil-requerido`, {
+        headers: { Authorization: `Bearer ${user.access_token}` },
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (res.status === 403) { profile(); return; }
+      if (!res.ok) throw new Error("No se pudo verificar el perfil");
+      setVerifiedPath(pathname);
+    }
+    void verifyProfile().catch(() => { if (!controller.signal.aborted) setProfileError(true); });
+    return () => controller.abort();
+  }, [pathname, router, retry]);
   const [invalid, setInvalid] = useState(false);
   const loginButton = useRef<HTMLButtonElement>(null);
 
@@ -47,7 +95,12 @@ export default function PatientSessionGuard({ children }: { children: React.Reac
   };
 
   return <>
-    <div inert={invalid}>{children}</div>
+    {!checkingProfile && <div inert={invalid}>{children}</div>}
+    {checkingProfile && !invalid && <div role="status" className="mx-auto max-w-lg p-6">
+      {profileError ? <><p>No pudimos verificar tu perfil.</p>
+        <button type="button" className="mt-3 underline" onClick={() => setRetry(value => value + 1)}>Reintentar</button></>
+        : "Verificando tu perfil…"}
+    </div>}
     {invalid && <div role="alertdialog" aria-modal="true" aria-labelledby="patient-session-title" aria-describedby="patient-session-description" style={{ position: "fixed", inset: 0, zIndex: 20000, display: "grid", placeItems: "center", padding: 20, background: "rgba(2,12,20,.82)", backdropFilter: "blur(8px)" }}>
       <div style={{ width: "100%", maxWidth: 420, borderRadius: 24, padding: 28, background: "#102730", color: "#fff", boxShadow: "0 24px 80px rgba(0,0,0,.4)" }}>
         <h2 id="patient-session-title" style={{ margin: 0, fontSize: 23 }}>Volvé a iniciar sesión</h2>
