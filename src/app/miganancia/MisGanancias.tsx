@@ -24,9 +24,10 @@ type Data = {
   tarifas: { tipo: string; monto: Amount; cargo_gestion: Amount; monto_final: Amount }[];
   semana_movimientos: { inicio: string; fin: string; atras: number; hay_anterior: boolean };
   pagos: { id: number; consulta_id: number; fecha: string | null; metodo_pago: string; monto_total: Amount;
-    medico_neto: Amount; docya_comision: Amount; servicio: string; cubierta: boolean | null }[];
+    medico_neto: Amount; docya_comision: Amount; servicio: string; cubierta: boolean | null; dia_cupo?: string | null }[];
   liquidaciones: { periodo_inicio: string; periodo_fin: string; monto_pagado: Amount; fecha_liquidacion: string; estado: string }[];
   ciclos: Cycle[];
+  cupo_hibrido_hoy?: { fecha: string; tope: number; cubiertas: number; reservadas: number; extras: number; extras_ars: Amount } | null;
 };
 
 const labels: Record<string, string> = {
@@ -115,6 +116,18 @@ export default function MisGanancias() {
               <div className={card}><ClipboardCheck aria-hidden /><p>Consultas finalizadas</p><strong>{data.semana.consultas}</strong><small>{data.semana.consultas_teleconsulta} online · {data.semana.consultas_domicilio} a domicilio</small></div>
             </div>
           </section>
+          {data.cupo_hibrido_hoy && <section className={card} aria-labelledby="hibrido-hoy">
+            <div className={styles.weekHeader}>
+              <h2 id="hibrido-hoy">Cupo híbrido de hoy</h2>
+              <p className={styles.period}>{date(data.cupo_hibrido_hoy.fecha)}</p>
+            </div>
+            <dl className={styles.hybrid}>
+              <div><dt>Cubiertas por el fijo</dt><dd>{data.cupo_hibrido_hoy.cubiertas} de {data.cupo_hibrido_hoy.tope} finalizadas</dd></div>
+              <div><dt>Cupo reservado</dt><dd>{data.cupo_hibrido_hoy.reservadas} en curso</dd></div>
+              <div><dt>Extras para el pago semanal</dt><dd>{data.cupo_hibrido_hoy.extras} · {amount(data.cupo_hibrido_hoy.extras_ars)}</dd></div>
+            </dl>
+            <p className={styles.note}>Las cubiertas se cobran con el fijo del ciclo. Las extras se suman a la liquidación semanal.</p>
+          </section>}
           {cycle && <section className={card} aria-labelledby="hibrido">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="hibrido" className="text-xl font-semibold">Modalidad híbrida</h2>
@@ -152,7 +165,10 @@ export default function MisGanancias() {
               <thead><tr className="border-b border-current/15"><th className="p-2">Consulta</th><th className="p-2">Medio de pago</th><th className="p-2">Cobrado</th><th className="p-2">DocYa</th><th className="p-2">Tu neto</th></tr></thead>
               <tbody>{data.pagos.map(pago => <tr key={pago.id} className="border-b border-current/10">
                 <td className="p-2"><strong>#{pago.consulta_id}</strong> · {date(pago.fecha)}<br />
-                  <span className={styles.muted}>{pago.cubierta === true ? "Cubierta por el fijo" : pago.cubierta === false ? "Extra híbrida" : pago.servicio === "teleconsulta" ? "Teleconsulta" : "Domicilio"}</span>
+                  {pago.cubierta === true || pago.cubierta === false
+                    ? <><span className={styles.status}>{pago.cubierta ? "Híbrida · Cubierta por el fijo" : "Híbrida · Extra semanal"}</span>
+                        {pago.dia_cupo && <small className={styles.muted}> · Cupo del {date(pago.dia_cupo)}</small>}</>
+                    : <span className={styles.muted}>{pago.servicio === "teleconsulta" ? "Teleconsulta" : "Domicilio"}</span>}
                 </td>
                 <td className="p-2">{labels[pago.metodo_pago] || pago.metodo_pago}</td><td className="p-2">{amount(pago.monto_total)}</td>
                 <td className="p-2">{amount(pago.docya_comision)}</td><td className="p-2 font-semibold">{amount(pago.medico_neto)}</td>
