@@ -163,6 +163,7 @@ export default function TeleconsultaPage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Guardia médica online sin turno", href: "/guardia-medica-online" },
           { label: "Teleconsulta pediátrica", href: "/teleconsulta-pediatrica", description: "Consulta médica para niños por videollamada" },
           { label: "Médico online en Argentina", href: "/medico-online", description: "La forma simple de pedir una consulta por video" },
           { label: "Teleconsulta particular", href: "/teleconsulta-particular", description: "Sin obra social ni prepaga" },

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Medical Care in English in Buenos Aires | AI Translation",
   description: "Medical help in English while visiting Buenos Aires. Use an English patient flow and request an online consultation with optional AI translation when available.",
   keywords: ["English speaking doctor Buenos Aires", "English doctor Buenos Aires", "medical help in English Buenos Aires", "online doctor Buenos Aires English"],
-  alternates: { canonical: PATH, languages: { en: PATH, "es-AR": "/teleconsulta-turistas" } },
+  alternates: { canonical: PATH },
   openGraph: { title: "Medical Care in English in Buenos Aires | DocYa", description: "English patient journey and optional real-time AI translation for eligible video consultations.", url: PATH, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image", title: "Medical Care in English in Buenos Aires", description: "Online medical care with optional real-time AI translation." },
 };

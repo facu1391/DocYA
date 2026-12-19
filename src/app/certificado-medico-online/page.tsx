@@ -158,6 +158,9 @@ export default function CertificadoMedicoOnlinePage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Certificado médico de reposo", href: "/certificado-medico-de-reposo" },
+          { label: "Constancia de atención", href: "/constancia-de-atencion-medica" },
+          { label: "Cómo verificar un certificado", href: "/centro-de-ayuda/certificados/como-verificar-un-certificado-medico-digital" },
           { label: "Certificado médico laboral", href: "/certificado-medico-laboral", description: "Para justificar una ausencia al trabajo" },
           { label: "Certificado médico escolar", href: "/certificado-medico-escolar", description: "Para justificar la inasistencia a clase" },
           { label: "Receta médica online", href: "/receta-medica-online", description: "Si el profesional la indica" },

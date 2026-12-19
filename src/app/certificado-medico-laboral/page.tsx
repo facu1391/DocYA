@@ -149,6 +149,8 @@ export default function CertificadoMedicoLaboralPage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Certificado médico de reposo", href: "/certificado-medico-de-reposo" },
+          { label: "Constancia de atención", href: "/constancia-de-atencion-medica" },
           { label: "Certificado médico online", href: "/certificado-medico-online", description: "Laboral, escolar o de reposo" },
           { label: "Certificado médico escolar", href: "/certificado-medico-escolar", description: "Para justificar la inasistencia a clase" },
           { label: "Teleconsulta particular", href: "/teleconsulta-particular", description: "Sin obra social ni prepaga" },

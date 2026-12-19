@@ -1,3 +1,4 @@
+import { careAlternates } from "@/lib/seo/localized-care";
 import type { Metadata } from "next";
 import { BedDouble, FileText, Hotel, Stethoscope } from "lucide-react";
 import TouristCareLanding from "@/components/seo/TouristCareLanding";
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   title: "Doctor at Your Hotel in Buenos Aires | House Call",
   description: "Request a private doctor at your hotel, Airbnb or temporary accommodation in Buenos Aires City. No Argentine health insurance required; subject to availability.",
   keywords: ["doctor at hotel Buenos Aires", "doctor at home Buenos Aires", "hotel doctor Buenos Aires", "house call doctor Buenos Aires"],
-  alternates: { canonical: PATH, languages: { en: PATH, "es-AR": "/medico-a-domicilio-caba" } },
+  alternates: careAlternates(PATH),
   openGraph: { title: "Doctor at Your Hotel in Buenos Aires | DocYa", description: "Private medical house calls for hotels, apartments and temporary accommodation in Buenos Aires City.", url: PATH, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image", title: "Doctor at Your Hotel in Buenos Aires", description: "Request an in-person house call at your accommodation." },
 };
@@ -41,6 +42,8 @@ export default function DoctorAtHotelPage() {
     ]}
     faqs={FAQS}
     links={[
+          { label: "Médico no hotel em português", href: "/pt-br/medico-no-hotel-buenos-aires", description: "Hotel house-call information in Brazilian Portuguese" },
+          { label: "Same-day urgent care options", href: "/urgent-care-buenos-aires", description: "Video and in-person options when you need care today" },
       { label: "Doctor in Buenos Aires", href: "/doctor-in-buenos-aires", description: "Overview of in-person and online options" },
       { label: "Medical help in English", href: "/english-speaking-doctor-buenos-aires", description: "English flow and translated video care" },
       { label: "Online doctor for tourists", href: "/medical-care-tourists-argentina", description: "Video consultations anywhere in Argentina" },

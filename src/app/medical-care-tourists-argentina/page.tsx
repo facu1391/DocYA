@@ -183,6 +183,7 @@ export default function MedicalCareTouristsPage() {
       <RelatedLinks
         title="Medical care in Buenos Aires and more"
         links={[
+          { label: "Online doctor in Argentina", href: "/online-doctor-argentina" },
           { label: "Doctor in Buenos Aires", href: "/doctor-in-buenos-aires", description: "Compare a house call with an online consultation" },
           { label: "Medical care in English", href: "/english-speaking-doctor-buenos-aires", description: "English patient flow and optional real-time AI translation" },
           { label: "Doctor at your hotel in Buenos Aires", href: "/doctor-at-hotel-buenos-aires", description: "Private house calls at hotels and temporary accommodation" },

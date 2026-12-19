@@ -142,6 +142,7 @@ export default function Teleconsulta24HorasPage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Guardia médica online sin turno", href: "/guardia-medica-online" },
           { label: "Teleconsulta médica online", href: "/teleconsulta", description: "Disponible en toda Argentina" },
           { label: "Teleconsulta en toda Argentina", href: "/teleconsulta-argentina", description: "Cobertura por provincia" },
           { label: "Médico a domicilio las 24 horas", href: "/medico-a-domicilio-24-horas", description: "Atención presencial en CABA a cualquier hora" },

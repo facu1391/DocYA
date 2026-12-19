@@ -109,6 +109,7 @@ export interface HelpArticle {
   faqs: HelpFaq[];
   relatedArticles: string[];
   relatedServices: HelpRelatedService[];
+  contextualService?: HelpRelatedService;
   ctaHeading: string;
   ctaSubtitle: string;
   ctaLabel: string;
@@ -119,6 +120,182 @@ const EMERGENCIA_PARRAFO =
   "Importante: DocYa no reemplaza una guardia ni una emergencia médica. Si hay signos de gravedad -dificultad para respirar, dolor de pecho, pérdida de conciencia, sangrado importante o cualquier situación que sientas que no puede esperar- comunicate con el 911 o acudí a una guardia, no pidas una consulta programada.";
 
 export const HELP_ARTICLES: HelpArticle[] = [
+  {
+    "slug": "alternativas-a-la-guardia-medica",
+    "category": "teleconsulta",
+    "title": "Alternativas a la guardia m\u00e9dica",
+    "heroTitle": "Alternativas a la guardia m\u00e9dica",
+    "badge": "Modalidades de atenci\u00f3n",
+    "metaTitle": "Alternativas a la guardia m\u00e9dica",
+    "metaDescription": "Compar\u00e1 la videollamada, la visita a domicilio y la atenci\u00f3n presencial para saber c\u00f3mo iniciar una consulta.",
+    "heroDescription": "Compar\u00e1 la videollamada, la visita a domicilio y la atenci\u00f3n presencial para saber c\u00f3mo iniciar una consulta.",
+    "intro": [
+      "Una consulta por video te permite conversar con un profesional y recibir orientaci\u00f3n inicial, sin trasladarte. Una visita a domicilio permite una evaluaci\u00f3n presencial en un domicilio cubierto. Un centro presencial puede ser necesario si el profesional indica estudios o procedimientos.",
+      "Ante una emergencia, contact\u00e1 al servicio de emergencias local. Para una consulta sin turno previo, eleg\u00ed la modalidad seg\u00fan d\u00f3nde est\u00e1s y confirm\u00e1 la disponibilidad antes de contar con la atenci\u00f3n."
+    ],
+    "faqs": [
+      {
+        "question": "\u00bfUna guardia virtual puede enviar una ambulancia?",
+        "answer": "DocYa ofrece consultas m\u00e9dicas y no despacha ambulancias. Ante una emergencia, llam\u00e1 al servicio local."
+      },
+      {
+        "question": "\u00bfTengo que pedir turno?",
+        "answer": "Pod\u00e9s iniciar una solicitud de videollamada sin turno previo. El inicio depende de que un profesional acepte."
+      }
+    ],
+    "relatedArticles": [],
+    "relatedServices": [
+      {
+        "label": "Guardia m\u00e9dica online",
+        "href": "/guardia-medica-online"
+      },
+      {
+        "label": "M\u00e9dico a domicilio en CABA",
+        "href": "/medico-a-domicilio-caba"
+      }
+    ],
+    "contextualService": {
+      "label": "Guardia m\u00e9dica online",
+      "href": "/guardia-medica-online"
+    },
+    "ctaHeading": "Solicit\u00e1 una consulta en DocYa",
+    "ctaSubtitle": "Eleg\u00ed la modalidad de atenci\u00f3n y consult\u00e1 la disponibilidad.",
+    "ctaLabel": "Solicitar atenci\u00f3n"
+  },
+  {
+    "slug": "diferencia-entre-certificado-medico-y-constancia-de-atencion",
+    "category": "certificados",
+    "title": "Diferencia entre certificado m\u00e9dico y constancia de atenci\u00f3n",
+    "heroTitle": "Diferencia entre certificado m\u00e9dico y constancia de atenci\u00f3n",
+    "badge": "Documentaci\u00f3n m\u00e9dica",
+    "metaTitle": "Diferencia entre certificado m\u00e9dico y constancia de atenci\u00f3n",
+    "metaDescription": "Identific\u00e1 qu\u00e9 acredita una constancia de asistencia y qu\u00e9 aporta un certificado con indicaciones m\u00e9dicas.",
+    "heroDescription": "Identific\u00e1 qu\u00e9 acredita una constancia de asistencia y qu\u00e9 aporta un certificado con indicaciones m\u00e9dicas.",
+    "intro": [
+      "La constancia puede acreditar que tuviste una atenci\u00f3n y en qu\u00e9 fecha. Un certificado m\u00e9dico puede documentar algo que el profesional determin\u00f3 durante la evaluaci\u00f3n, como una indicaci\u00f3n de reposo.",
+      "Si una instituci\u00f3n te pidi\u00f3 un documento, consult\u00e1 si necesita acreditar la asistencia, una indicaci\u00f3n cl\u00ednica o un formulario propio. Coment\u00e1selo al m\u00e9dico durante la consulta. La emisi\u00f3n se eval\u00faa caso por caso."
+    ],
+    "faqs": [
+      {
+        "question": "\u00bfLa constancia indica d\u00edas de reposo?",
+        "answer": "La constancia acredita la atenci\u00f3n. El per\u00edodo de reposo requiere una indicaci\u00f3n m\u00e9dica espec\u00edfica."
+      },
+      {
+        "question": "\u00bfMi empleador puede pedir un formato?",
+        "answer": "Confirm\u00e1 con tu empleador qu\u00e9 documento y qu\u00e9 datos necesita para el tr\u00e1mite."
+      }
+    ],
+    "relatedArticles": [
+      "como-obtener-un-certificado-medico-de-reposo",
+      "como-verificar-un-certificado-medico-digital"
+    ],
+    "relatedServices": [
+      {
+        "label": "Constancia de atenci\u00f3n m\u00e9dica",
+        "href": "/constancia-de-atencion-medica"
+      },
+      {
+        "label": "Certificado m\u00e9dico de reposo",
+        "href": "/certificado-medico-de-reposo"
+      }
+    ],
+    "contextualService": {
+      "label": "Constancia de atenci\u00f3n m\u00e9dica",
+      "href": "/constancia-de-atencion-medica"
+    },
+    "ctaHeading": "Solicit\u00e1 una consulta en DocYa",
+    "ctaSubtitle": "Eleg\u00ed la modalidad de atenci\u00f3n y consult\u00e1 la disponibilidad.",
+    "ctaLabel": "Solicitar atenci\u00f3n"
+  },
+  {
+    "slug": "como-obtener-un-certificado-medico-de-reposo",
+    "category": "certificados",
+    "title": "C\u00f3mo obtener un certificado m\u00e9dico de reposo",
+    "heroTitle": "C\u00f3mo obtener un certificado m\u00e9dico de reposo",
+    "badge": "Documentaci\u00f3n m\u00e9dica",
+    "metaTitle": "C\u00f3mo obtener un certificado m\u00e9dico de reposo",
+    "metaDescription": "Qu\u00e9 informar durante la consulta, c\u00f3mo se decide el reposo y c\u00f3mo acceder al documento si se emite.",
+    "heroDescription": "Qu\u00e9 informar durante la consulta, c\u00f3mo se decide el reposo y c\u00f3mo acceder al documento si se emite.",
+    "intro": [
+      "Antes de atenderte, revis\u00e1 qu\u00e9 datos te pide el trabajo o la instituci\u00f3n. Durante la consulta explic\u00e1 cu\u00e1ndo empez\u00f3 el cuadro y c\u00f3mo afecta tus actividades. El m\u00e9dico valora si corresponde indicar reposo y cu\u00e1nto debe durar.",
+      "Si el profesional emite el certificado, pod\u00e9s buscarlo en los documentos de tu consulta. Revis\u00e1 que tus datos est\u00e9n correctos y presentalo por el canal que te indique la instituci\u00f3n."
+    ],
+    "faqs": [
+      {
+        "question": "\u00bfPuedo pedir una cantidad de d\u00edas?",
+        "answer": "Pod\u00e9s explicar tu situaci\u00f3n. El m\u00e9dico define si corresponde reposo y su duraci\u00f3n."
+      },
+      {
+        "question": "\u00bfD\u00f3nde queda el documento?",
+        "answer": "Si el m\u00e9dico lo emite, busc\u00e1 el certificado en los documentos de la consulta en DocYa."
+      }
+    ],
+    "relatedArticles": [
+      "diferencia-entre-certificado-medico-y-constancia-de-atencion",
+      "como-verificar-un-certificado-medico-digital"
+    ],
+    "relatedServices": [
+      {
+        "label": "Evaluaci\u00f3n para certificado de reposo",
+        "href": "/certificado-medico-de-reposo"
+      },
+      {
+        "label": "Certificado m\u00e9dico laboral",
+        "href": "/certificado-medico-laboral"
+      }
+    ],
+    "contextualService": {
+      "label": "Evaluaci\u00f3n para certificado de reposo",
+      "href": "/certificado-medico-de-reposo"
+    },
+    "ctaHeading": "Solicit\u00e1 una consulta en DocYa",
+    "ctaSubtitle": "Eleg\u00ed la modalidad de atenci\u00f3n y consult\u00e1 la disponibilidad.",
+    "ctaLabel": "Solicitar atenci\u00f3n"
+  },
+  {
+    "slug": "como-verificar-un-certificado-medico-digital",
+    "category": "certificados",
+    "title": "C\u00f3mo verificar un certificado m\u00e9dico digital",
+    "heroTitle": "C\u00f3mo verificar un certificado m\u00e9dico digital",
+    "badge": "Documentaci\u00f3n m\u00e9dica",
+    "metaTitle": "C\u00f3mo verificar un certificado m\u00e9dico digital",
+    "metaDescription": "Revis\u00e1 los datos del certificado y us\u00e1 el enlace de verificaci\u00f3n que acompa\u00f1a al documento cuando est\u00e9 disponible.",
+    "heroDescription": "Revis\u00e1 los datos del certificado y us\u00e1 el enlace de verificaci\u00f3n que acompa\u00f1a al documento cuando est\u00e9 disponible.",
+    "intro": [
+      "Abr\u00ed el documento desde los documentos de la consulta en DocYa. Revis\u00e1 el nombre de la persona atendida, la fecha de atenci\u00f3n y los datos del profesional que figuran en el archivo.",
+      "Si el certificado incluye un enlace o c\u00f3digo de verificaci\u00f3n, abrilo desde el documento original y compar\u00e1 la informaci\u00f3n que muestra. Si el enlace falla o los datos difieren, consult\u00e1 con DocYa o con el profesional que emiti\u00f3 el documento."
+    ],
+    "faqs": [
+      {
+        "question": "\u00bfConviene presentar una captura?",
+        "answer": "Si la instituci\u00f3n solicita verificarlo, compart\u00ed el archivo original o el enlace autorizado por el canal que te indique."
+      },
+      {
+        "question": "\u00bfLa verificaci\u00f3n define si una instituci\u00f3n acepta el documento?",
+        "answer": "La instituci\u00f3n receptora establece sus propios requisitos de presentaci\u00f3n."
+      }
+    ],
+    "relatedArticles": [
+      "diferencia-entre-certificado-medico-y-constancia-de-atencion"
+    ],
+    "relatedServices": [
+      {
+        "label": "Certificado m\u00e9dico online",
+        "href": "/certificado-medico-online"
+      },
+      {
+        "label": "Constancia de atenci\u00f3n m\u00e9dica",
+        "href": "/constancia-de-atencion-medica"
+      }
+    ],
+    "contextualService": {
+      "label": "Certificado m\u00e9dico online",
+      "href": "/certificado-medico-online"
+    },
+    "ctaHeading": "Solicit\u00e1 una consulta en DocYa",
+    "ctaSubtitle": "Eleg\u00ed la modalidad de atenci\u00f3n y consult\u00e1 la disponibilidad.",
+    "ctaLabel": "Solicitar atenci\u00f3n"
+  },
   // ───────────────────────── Médico a domicilio ─────────────────────────
   {
     slug: "cuando-llamar-medico-a-domicilio",

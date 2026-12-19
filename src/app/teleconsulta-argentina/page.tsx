@@ -1,3 +1,4 @@
+import { careAlternates } from "@/lib/seo/localized-care";
 // src/app/teleconsulta-argentina/page.tsx
 //
 // Cubre la intencion de cobertura geografica nacional: gente que busca
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
   title: "Teleconsulta en toda Argentina",
   description:
     "Teleconsulta médica disponible en todas las provincias de Argentina. Mismo precio y misma calidad de atención, vivas donde vivas.",
-  alternates: { canonical: PATH },
+  alternates: careAlternates(PATH),
   openGraph: {
     title: "Teleconsulta en toda Argentina | DocYa",
     description:
@@ -165,6 +166,9 @@ export default function TeleconsultaArgentinaPage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Online doctor in Argentina", href: "/online-doctor-argentina" },
+          { label: "Consulta médica online em português", href: "/pt-br/consulta-medica-online-argentina" },
+          { label: "Guardia médica online sin turno", href: "/guardia-medica-online" },
           { label: "Médico online", href: "/medico-online", description: "Consulta por videollamada en todo el país" },
           { label: "Doctor para turistas en Argentina", href: "/teleconsulta-turistas", description: "¿Te enfermaste de viaje?" },
           { label: "Médico online antes de viajar", href: "/teleconsulta-aeropuerto", description: "Ezeiza, Aeroparque o en escala" },

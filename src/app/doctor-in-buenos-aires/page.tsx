@@ -1,3 +1,4 @@
+import { careAlternates } from "@/lib/seo/localized-care";
 import type { Metadata } from "next";
 import { Building2, Languages, MapPin, Video } from "lucide-react";
 import TouristCareLanding from "@/components/seo/TouristCareLanding";
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   title: "Doctor for Tourists in Buenos Aires | Hotel Visits",
   description: "Request a licensed doctor at your hotel or apartment in Buenos Aires City. Private house calls are subject to availability. Video consultations are also available.",
   keywords: ["doctor in Buenos Aires", "medical assistance Buenos Aires", "doctor for tourists Buenos Aires", "tourist doctor Argentina"],
-  alternates: { canonical: PATH, languages: { en: PATH, "es-AR": "/teleconsulta-turistas" } },
+  alternates: careAlternates(PATH),
   openGraph: { title: "Doctor in Buenos Aires for Tourists | DocYa", description: "House calls and online medical consultations for visitors in Buenos Aires.", url: PATH, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image", title: "Doctor in Buenos Aires for Tourists | DocYa", description: "Request medical care from your hotel or accommodation." },
 };
@@ -41,6 +42,8 @@ export default function DoctorInBuenosAiresPage() {
     ]}
     faqs={FAQS}
     links={[
+          { label: "Atendimento em Buenos Aires para brasileiros", href: "/pt-br/medico-em-buenos-aires", description: "Medical care options for Portuguese-speaking visitors" },
+          { label: "Same-day urgent care options", href: "/urgent-care-buenos-aires", description: "How to request care for a non-emergency concern today" },
       { label: "Medical care in English", href: "/english-speaking-doctor-buenos-aires", description: "English patient flow and real-time AI translation" },
       { label: "Doctor at your hotel", href: "/doctor-at-hotel-buenos-aires", description: "Private house calls in Buenos Aires City" },
       { label: "Online doctor for tourists in Argentina", href: "/medical-care-tourists-argentina", description: "Video consultations throughout the country" },

@@ -1,6 +1,5 @@
 // src/components/seo/Breadcrumbs.tsx
 import Link from "next/link";
-import Script from "next/script";
 import { ChevronRight } from "lucide-react";
 import { buildBreadcrumbJsonLd, type BreadcrumbLink } from "@/lib/seo/schema";
 
@@ -35,10 +34,10 @@ export default function Breadcrumbs({ items, jsonLdId }: BreadcrumbsProps) {
           })}
         </ol>
       </nav>
-      <Script
+      <script
         id={jsonLdId}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
     </>
   );

@@ -7,7 +7,7 @@
 // este archivo, alcanza con sumarlo al data file.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import {
@@ -18,7 +18,7 @@ import {
   getRelatedArticleObjects,
   helpArticlePath,
 } from "@/data/help-articles";
-import { buildArticleJsonLd } from "@/lib/seo/schema";
+import { buildArticleJsonLd, SITE_URL } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoHero from "@/components/seo/SeoHero";
 import SeoContentSection from "@/components/seo/SeoContentSection";
@@ -57,17 +57,19 @@ export async function generateMetadata({
   return {
     title: article.metaTitle,
     description: article.metaDescription,
-    alternates: { canonical: path },
+    alternates: { canonical: `${SITE_URL}${path}` },
     openGraph: {
       title: article.metaTitle,
       description: article.metaDescription,
       url: path,
       type: "article",
+      images: [`${SITE_URL}/og/og-docya.jpg.png`],
     },
     twitter: {
       card: "summary_large_image",
       title: article.metaTitle,
       description: article.metaDescription,
+      images: [`${SITE_URL}/og/og-docya.jpg.png`],
     },
   };
 }
@@ -91,6 +93,7 @@ export default async function CentroDeAyudaArticuloPage({
     headline: article.title,
     description: article.metaDescription,
     url: path,
+    ...(article.contextualService && { datePublished: null }),
   });
 
   return (
@@ -116,7 +119,12 @@ export default async function CentroDeAyudaArticuloPage({
         }
       />
 
-      <SeoContentSection heading={article.title} paragraphs={article.intro} />
+      <SeoContentSection heading={article.contextualService ? "Guía para pacientes" : article.title} paragraphs={article.intro} />
+      {article.contextualService && (
+        <p className="mx-auto max-w-3xl px-6 pb-6 text-sm">
+          Más información sobre <Link className="link-primary" href={article.contextualService.href}>{article.contextualService.label.toLowerCase()}</Link>.
+        </p>
+      )}
 
       {article.highlights && article.highlights.length > 0 && (
         <section className="pb-10">
@@ -172,10 +180,10 @@ export default async function CentroDeAyudaArticuloPage({
         ctaHref={article.ctaHref || "/pedir"}
       />
 
-      <Script
+      <script
         id={`ld-article-${article.slug}`}
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c") }}
       />
     </>
   );

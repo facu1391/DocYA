@@ -182,6 +182,8 @@ export default function TeleconsultaTuristasPage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Atendimento em Buenos Aires para brasileiros", href: "/pt-br/medico-em-buenos-aires" },
+          { label: "Consulta médica online em português", href: "/pt-br/consulta-medica-online-argentina" },
           { label: "English version", href: "/medical-care-tourists-argentina", description: "Read this page in English" },
           { label: "Doctor in Buenos Aires (English)", href: "/doctor-in-buenos-aires", description: "Atención presencial u online para visitantes" },
           { label: "Doctor en hotel de Buenos Aires (English)", href: "/doctor-at-hotel-buenos-aires", description: "Visita médica en alojamientos de CABA" },

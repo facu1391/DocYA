@@ -47,7 +47,7 @@ interface ArticleJsonLdInput {
   headline: string;
   description: string;
   url: string;
-  datePublished?: string;
+  datePublished?: string | null;
   dateModified?: string;
 }
 
@@ -68,8 +68,8 @@ export function buildArticleJsonLd({
     description,
     url: `${SITE_URL}${url}`,
     inLanguage: "es-AR",
-    datePublished,
-    dateModified: dateModified || datePublished,
+    ...(datePublished && { datePublished }),
+    ...(dateModified || datePublished ? { dateModified: dateModified || datePublished } : {}),
     isAccessibleForFree: true,
     author: {
       "@type": "Organization",

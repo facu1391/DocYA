@@ -148,6 +148,7 @@ export default function TeleconsultaParticularPage() {
       <RelatedLinks
         title="Servicios relacionados"
         links={[
+          { label: "Guardia médica online sin turno", href: "/guardia-medica-online" },
           { label: "Médico online", href: "/medico-online", description: "Consulta por videollamada en toda Argentina" },
           { label: "Teleconsulta médica online", href: "/teleconsulta", description: "Disponible en toda Argentina" },
           { label: "Médico a domicilio particular", href: "/medico-a-domicilio-particular", description: "Sin obra social ni prepaga" },
