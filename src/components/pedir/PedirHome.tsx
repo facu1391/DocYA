@@ -191,6 +191,14 @@ export default function PedirHome() {
   const saveUser = (u: PedirUser) => {
     localStorage.setItem("pedir_user", JSON.stringify(u));
     try {
+      const documentId = sessionStorage.getItem("docya:document-return");
+      sessionStorage.removeItem("docya:document-return");
+      if (documentId && /^[a-f0-9-]{36}$/i.test(documentId)) {
+        router.replace("/pedir/documento#" + documentId);
+        return true;
+      }
+    } catch { /* Login remains usable if browser storage is blocked. */ }
+    try {
       const raw = sessionStorage.getItem(PATIENT_LOGIN_RETURN_KEY);
       sessionStorage.removeItem(PATIENT_LOGIN_RETURN_KEY);
       const resume = raw ? JSON.parse(raw) : null;
