@@ -1,5 +1,5 @@
 "use client";
-import { WhatsappNoticeChoice } from "@/components/pedir/WhatsappNoticePreference";
+import { WhatsappNoticeChoice, useWhatsappNoticeAvailability } from "@/components/pedir/WhatsappNoticePreference";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -21,6 +21,7 @@ export default function RegistroPacienteEmailForm() {
   const [tipoDocumento, setTipoDocumento] = useState("dni");
   const [numeroDocumento, setNumeroDocumento] = useState("");
   const [paisPasaporte, setPaisPasaporte] = useState("");
+  const avisosDisponibles = useWhatsappNoticeAvailability();
   const [avisos, setAvisos] = useState<boolean>();
   const [telefono, setTelefono] = useState("");
   const [telefonoPais, setTelefonoPais] = useState<CountryCode>("AR");
@@ -58,7 +59,7 @@ export default function RegistroPacienteEmailForm() {
     if (!fechaNacimiento) return setError("Seleccioná tu fecha de nacimiento.");
     if (!direccion.trim()) return setError("Ingresá tu dirección.");
     if (!aceptaTerminos) return setError("Aceptá los términos y condiciones para continuar.");
-    if (avisos === undefined) return setError("Elegí si querés recibir avisos por WhatsApp.");
+    if (avisosDisponibles && avisos === undefined) return setError("Elegí si querés recibir avisos por WhatsApp.");
     const telefonoNormalizado = normalizePhoneNumber(telefono, telefonoPais);
     if (!telefonoNormalizado) return setError("Ingresá un teléfono válido.");
 
@@ -75,7 +76,7 @@ export default function RegistroPacienteEmailForm() {
           numero_documento: numeroDocumento.trim(),
           dni: tipoDocumento === "dni" ? numeroDocumento.replace(/\D/g, "") : null,
           telefono: telefonoNormalizado,
-          acepta_avisos_whatsapp: avisos,
+          acepta_avisos_whatsapp: avisosDisponibles ? avisos : undefined,
           pais: tipoDocumento === "dni" ? "Argentina" : paisPasaporte,
           direccion: direccion.trim(),
           fecha_nacimiento: fechaNacimiento || null,
@@ -127,7 +128,7 @@ export default function RegistroPacienteEmailForm() {
         <label><span className={labelClass}>Tipo de documento</span><select className={inputClass} value={tipoDocumento} onChange={(e) => { setTipoDocumento(e.target.value); setPaisPasaporte(""); }}><option value="dni">DNI</option><option value="pasaporte">Pasaporte</option><option value="otro">Otro</option></select></label>
         <label><span className={labelClass}>Número de documento</span><input className={inputClass} autoComplete="off" value={numeroDocumento} onChange={(e) => setNumeroDocumento(e.target.value)} required /></label>
         {tipoDocumento === "pasaporte" && <label className="sm:col-span-2"><span className={labelClass}>País que emitió el pasaporte</span><select className={inputClass} value={paisPasaporte} onChange={(e) => setPaisPasaporte(e.target.value)} required><option value="">Seleccioná un país</option>{paises.map(({ code, name }) => <option key={code} value={name}>{name}</option>)}</select></label>}
-        <div className="sm:col-span-2"><span className={labelClass}>Número de WhatsApp o teléfono</span><InternationalPhoneInput country={telefonoPais} onCountryChange={setTelefonoPais} value={telefono} onChange={setTelefono} background="var(--background)" menuBackground="var(--popover)" border="var(--border)" color="var(--foreground)" muted="var(--muted-foreground)" /><WhatsappNoticeChoice value={avisos} onChange={setAvisos} /></div>
+        <div className="sm:col-span-2"><span className={labelClass}>Número de WhatsApp o teléfono</span><InternationalPhoneInput country={telefonoPais} onCountryChange={setTelefonoPais} value={telefono} onChange={setTelefono} background="var(--background)" menuBackground="var(--popover)" border="var(--border)" color="var(--foreground)" muted="var(--muted-foreground)" />{avisosDisponibles && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}</div>
         <label className="sm:col-span-2"><span className={labelClass}>Dirección</span><AddressInput value={direccion} onChange={setDireccion} placeholder="Empezá a escribir tu dirección" /></label>
         <label><span className={labelClass}>Fecha de nacimiento</span><input className={inputClass} type="date" autoComplete="bday" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} required /></label>
         <label><span className={labelClass}>Sexo</span><select className={inputClass} value={sexo} onChange={(e) => setSexo(e.target.value)} required><option value="masculino">Masculino</option><option value="femenino">Femenino</option><option value="otro">Otro</option></select></label>

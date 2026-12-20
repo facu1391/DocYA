@@ -5,6 +5,20 @@ import { useEffect, useState } from "react";
 const API = (process.env.NEXT_PUBLIC_API_BASE || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
 const QUESTION = "¿Querés recibir un aviso por WhatsApp cuando tengas una receta, certificado u orden médica disponible en DocYa?";
 
+export function useWhatsappNoticeAvailability() {
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(API + "/paciente/avisos-whatsapp/disponible", { signal: controller.signal, cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && data?.available === true) setAvailable(true);
+      }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+  return available;
+}
+
 export function WhatsappNoticeChoice({ value, onChange }: { value?: boolean; onChange: (value: boolean) => void }) {
   return (
     <fieldset style={{ display: "grid", gap: 8 }}>

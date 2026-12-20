@@ -13,7 +13,7 @@ import AddressInput from "./AddressInput";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { WhatsappNoticeChoice } from "./WhatsappNoticePreference";
+import { WhatsappNoticeChoice, useWhatsappNoticeAvailability } from "./WhatsappNoticePreference";
 import InternationalPhoneInput, { normalizePhoneNumber } from "@/components/common/InternationalPhoneInput";
 import { getCountries, type CountryCode } from "libphonenumber-js";
 
@@ -40,6 +40,7 @@ export default function PerfilScreen() {
   const [paisPasaporte, setPaisPasaporte] = useState("");
   const [nombreCompleto, setNombreCompleto] = useState("");
   const [nroDoc,      setNroDoc]      = useState("");
+  const avisosDisponibles = useWhatsappNoticeAvailability();
   const [avisos, setAvisos] = useState<boolean>();
   const [telefono,    setTelefono]    = useState("");
   const [telefonoPais, setTelefonoPais] = useState<CountryCode>("AR");
@@ -76,7 +77,7 @@ export default function PerfilScreen() {
     if (!telefono.trim())  return notify(t.perfil.telRequerido, false);
     if (!acepta)           return notify(t.perfil.terminosRequeridos, false);
 
-    if (user.access_token && avisos === undefined) return notify("Elegí si querés recibir avisos por WhatsApp.", false);
+    if (avisosDisponibles && user.access_token && avisos === undefined) return notify("Elegí si querés recibir avisos por WhatsApp.", false);
     const telefonoCom = normalizePhoneNumber(telefono, telefonoPais);
     if (!telefonoCom)
       return notify(t.perfil.telInvalido, false);
@@ -90,7 +91,7 @@ export default function PerfilScreen() {
           user_id:          user.id,
           full_name:        nombreCompleto.trim(),
           telefono:         telefonoCom,
-          acepta_avisos_whatsapp: user.access_token ? avisos : undefined,
+          acepta_avisos_whatsapp: avisosDisponibles && user.access_token ? avisos : undefined,
           tipo_documento:   tipoDoc,
           numero_documento: nroDoc.trim(),
           pais:             tipoDoc === "dni" ? "Argentina" : paisPasaporte,
@@ -115,7 +116,7 @@ export default function PerfilScreen() {
     } finally {
       setSubmitting(false);
     }
-  }, [user, nombreCompleto, nroDoc, paisPasaporte, direccion, fechaNac, telefono, telefonoPais, acepta, avisos, tipoDoc, sexo, router, t]);
+  }, [user, nombreCompleto, nroDoc, paisPasaporte, direccion, fechaNac, telefono, telefonoPais, acepta, avisos, avisosDisponibles, tipoDoc, sexo, router, t]);
 
   if (!user) return null;
 
@@ -224,7 +225,7 @@ export default function PerfilScreen() {
           {/* Teléfono */}
           <div style={{ background: surface, border: `1.5px solid ${border}`, borderRadius: 20, padding: "22px 20px" }}>
             <Label icon={<Phone size={15} />} text="Número de WhatsApp o teléfono" muted={muted} />
-            {user?.access_token && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}
+            {avisosDisponibles && user?.access_token && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}
             <InternationalPhoneInput
               country={telefonoPais}
               onCountryChange={setTelefonoPais}

@@ -1,5 +1,5 @@
 "use client";
-import { WhatsappNoticeChoice } from "@/components/pedir/WhatsappNoticePreference";
+import { WhatsappNoticeChoice, useWhatsappNoticeAvailability } from "@/components/pedir/WhatsappNoticePreference";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Script from "next/script";
@@ -122,6 +122,7 @@ export default function RegistroPacienteGoogleFlow() {
   const [loadingSplash, setLoadingSplash] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [registrationToken, setRegistrationToken] = useState<string>();
+  const avisosDisponibles = useWhatsappNoticeAvailability();
   const [avisos, setAvisos] = useState<boolean>();
   const [userId, setUserId] = useState("");
   const [prefillName, setPrefillName] = useState("");
@@ -381,7 +382,7 @@ export default function RegistroPacienteGoogleFlow() {
       toast.error("Debés aceptar los términos y condiciones.");
       return;
     }
-    if (registrationToken && avisos === undefined) {
+    if (avisosDisponibles && registrationToken && avisos === undefined) {
       toast.error("Elegí si querés recibir avisos por WhatsApp.");
       return;
     }
@@ -400,7 +401,7 @@ export default function RegistroPacienteGoogleFlow() {
           user_id: userId,
           full_name: prefillName.trim(),
           telefono: telefonoCompleto,
-          acepta_avisos_whatsapp: registrationToken ? avisos : undefined,
+          acepta_avisos_whatsapp: avisosDisponibles && registrationToken ? avisos : undefined,
           tipo_documento: tipoDocumento,
           numero_documento: numeroDocumento.trim(),
           pais: tipoDocumento === "dni" ? "Argentina" : paisPasaporte,
@@ -665,7 +666,7 @@ export default function RegistroPacienteGoogleFlow() {
               <p className="mt-2 text-xs text-muted-foreground">
                 Seleccioná tu país e ingresá tu número de teléfono.
               </p>
-              {registrationToken && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}
+              {avisosDisponibles && registrationToken && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}
             </div>
 
             <div>
