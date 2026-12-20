@@ -17,7 +17,10 @@ export async function POST(req: NextRequest) {
 
     const upstream = await fetch(`${API_BASE}/completar_perfil`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(req.headers.get("authorization") && { Authorization: req.headers.get("authorization")! }),
+      },
       body: JSON.stringify(body),
     });
 

@@ -22,6 +22,7 @@ import { leerPagoPendienteLocal, recuperarConsultaPendienteGlobal } from "@/lib/
 import { getPatientReferrals, type PatientReferralSummary } from "@/lib/pedir/patientReferrals";
 import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
+import WhatsappNoticePreference from "./WhatsappNoticePreference";
 import PedirAsistente from "./PedirAsistente";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
@@ -407,6 +408,7 @@ export default function PedirHome() {
           {user ? (
             /* ── LOGUEADO ─────────────────────────────────────── */
             <>
+              <WhatsappNoticePreference token={user.perfil_completo ? user.access_token : undefined} />
               <PatientHomeDashboard
                 name={user.full_name.split(" ")[0]}
                 dark={dark}

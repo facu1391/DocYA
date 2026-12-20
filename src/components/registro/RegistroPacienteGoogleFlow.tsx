@@ -1,4 +1,5 @@
 "use client";
+import { WhatsappNoticeChoice } from "@/components/pedir/WhatsappNoticePreference";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Script from "next/script";
@@ -120,6 +121,8 @@ export default function RegistroPacienteGoogleFlow() {
   const [stage, setStage] = useState<"google" | "profile">("google");
   const [loadingSplash, setLoadingSplash] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [registrationToken, setRegistrationToken] = useState<string>();
+  const [avisos, setAvisos] = useState<boolean>();
   const [userId, setUserId] = useState("");
   const [prefillName, setPrefillName] = useState("");
   const [prefillEmail, setPrefillEmail] = useState("");
@@ -204,6 +207,7 @@ export default function RegistroPacienteGoogleFlow() {
       if (!nextUserId) throw new Error("No se recibió el usuario de Apple");
 
       setUserId(nextUserId);
+      setRegistrationToken(data.access_token);
       setPrefillName(data.user?.full_name ?? fullName ?? "");
       setPrefillEmail(data.user?.email ?? email ?? "");
 
@@ -248,6 +252,7 @@ export default function RegistroPacienteGoogleFlow() {
       }
 
       setUserId(nextUserId);
+      setRegistrationToken(data.access_token);
       setPrefillName(data.user?.full_name ?? "");
       setPrefillEmail(data.user?.email ?? "");
 
@@ -376,6 +381,10 @@ export default function RegistroPacienteGoogleFlow() {
       toast.error("Debés aceptar los términos y condiciones.");
       return;
     }
+    if (registrationToken && avisos === undefined) {
+      toast.error("Elegí si querés recibir avisos por WhatsApp.");
+      return;
+    }
     const telefonoCompleto = normalizePhoneNumber(telefono, selectedCountry);
     if (!telefonoCompleto) {
       toast.error("Ingresá un teléfono internacional válido.");
@@ -386,11 +395,12 @@ export default function RegistroPacienteGoogleFlow() {
     try {
       const res = await fetch("/api/completar_perfil_paciente", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(registrationToken && { Authorization: "Bearer " + registrationToken }) },
         body: JSON.stringify({
           user_id: userId,
           full_name: prefillName.trim(),
           telefono: telefonoCompleto,
+          acepta_avisos_whatsapp: registrationToken ? avisos : undefined,
           tipo_documento: tipoDocumento,
           numero_documento: numeroDocumento.trim(),
           pais: tipoDocumento === "dni" ? "Argentina" : paisPasaporte,
@@ -638,7 +648,7 @@ export default function RegistroPacienteGoogleFlow() {
             ) : null}
 
             <div>
-              <Label>Número de teléfono</Label>
+              <Label>Número de WhatsApp o teléfono</Label>
               <div className="mt-1">
                 <InternationalPhoneInput
                   country={selectedCountry}
@@ -655,6 +665,7 @@ export default function RegistroPacienteGoogleFlow() {
               <p className="mt-2 text-xs text-muted-foreground">
                 Seleccioná tu país e ingresá tu número de teléfono.
               </p>
+              {registrationToken && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}
             </div>
 
             <div>

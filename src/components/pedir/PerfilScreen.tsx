@@ -13,12 +13,13 @@ import AddressInput from "./AddressInput";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { WhatsappNoticeChoice } from "./WhatsappNoticePreference";
 import InternationalPhoneInput, { normalizePhoneNumber } from "@/components/common/InternationalPhoneInput";
 import { getCountries, type CountryCode } from "libphonenumber-js";
 
 const API = process.env.NEXT_PUBLIC_API_BASE!;
 
-type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean };
+type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean; access_token?: string };
 
 const notify = (msg: string, ok = true) => {
   if (typeof document === "undefined") return;
@@ -39,6 +40,7 @@ export default function PerfilScreen() {
   const [paisPasaporte, setPaisPasaporte] = useState("");
   const [nombreCompleto, setNombreCompleto] = useState("");
   const [nroDoc,      setNroDoc]      = useState("");
+  const [avisos, setAvisos] = useState<boolean>();
   const [telefono,    setTelefono]    = useState("");
   const [telefonoPais, setTelefonoPais] = useState<CountryCode>("AR");
   const [direccion,   setDireccion]   = useState("");
@@ -74,6 +76,7 @@ export default function PerfilScreen() {
     if (!telefono.trim())  return notify(t.perfil.telRequerido, false);
     if (!acepta)           return notify(t.perfil.terminosRequeridos, false);
 
+    if (user.access_token && avisos === undefined) return notify("Elegí si querés recibir avisos por WhatsApp.", false);
     const telefonoCom = normalizePhoneNumber(telefono, telefonoPais);
     if (!telefonoCom)
       return notify(t.perfil.telInvalido, false);
@@ -82,11 +85,12 @@ export default function PerfilScreen() {
     try {
       const res = await fetch(`${API}/completar_perfil`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(user.access_token && { Authorization: "Bearer " + user.access_token }) },
         body: JSON.stringify({
           user_id:          user.id,
           full_name:        nombreCompleto.trim(),
           telefono:         telefonoCom,
+          acepta_avisos_whatsapp: user.access_token ? avisos : undefined,
           tipo_documento:   tipoDoc,
           numero_documento: nroDoc.trim(),
           pais:             tipoDoc === "dni" ? "Argentina" : paisPasaporte,
@@ -111,7 +115,7 @@ export default function PerfilScreen() {
     } finally {
       setSubmitting(false);
     }
-  }, [user, nombreCompleto, nroDoc, paisPasaporte, direccion, fechaNac, telefono, telefonoPais, acepta, tipoDoc, sexo, router, t]);
+  }, [user, nombreCompleto, nroDoc, paisPasaporte, direccion, fechaNac, telefono, telefonoPais, acepta, avisos, tipoDoc, sexo, router, t]);
 
   if (!user) return null;
 
@@ -219,7 +223,8 @@ export default function PerfilScreen() {
 
           {/* Teléfono */}
           <div style={{ background: surface, border: `1.5px solid ${border}`, borderRadius: 20, padding: "22px 20px" }}>
-            <Label icon={<Phone size={15} />} text={t.perfil.telefonoLabel} muted={muted} />
+            <Label icon={<Phone size={15} />} text="Número de WhatsApp o teléfono" muted={muted} />
+            {user?.access_token && <WhatsappNoticeChoice value={avisos} onChange={setAvisos} />}
             <InternationalPhoneInput
               country={telefonoPais}
               onCountryChange={setTelefonoPais}
