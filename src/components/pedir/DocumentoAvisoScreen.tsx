@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isPatientTokenUsable, requestPatientLogin } from "@/lib/pedir/session";
@@ -88,6 +89,7 @@ export default function DocumentoAvisoScreen() {
             {pdf.local && <a href={pdf.url} download="documento-docya.pdf">Descargar PDF</a>}
           </div>
         ) : <p role="status" style={{ color: muted }}>{message}</p>}
+        <Link href="/pedir/mis-documentos" style={{ display: "inline-block", marginTop: 20 }}>Ver todos mis documentos</Link>
       </section>
     </main>
   );

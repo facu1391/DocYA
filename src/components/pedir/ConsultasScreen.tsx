@@ -70,7 +70,8 @@ type ConsultaActiva = {
   daily_room_url?: string | null;
 };
 
-type ArchivoPaciente = {
+export type ArchivoPaciente = {
+  kind?: string;
   tipo?: string;
   id?: number | string;
   consulta_id?: number | string | null;
@@ -306,25 +307,32 @@ export default function ConsultasScreen() {
   );
 }
 
-function DocumentosSection({ archivos, theme, t }: { archivos: ArchivoPaciente[]; theme: ReturnType<typeof usePedirTheme>; t: Translations }) {
-  const [tab, setTab] = useState<"recetas" | "certificados" | "ordenes">("recetas");
+export function DocumentosSection({ archivos, theme, t, library, action }: {
+  archivos: ArchivoPaciente[];
+  theme: ReturnType<typeof usePedirTheme>;
+  t: Translations;
+  library?: boolean;
+  action?: (archivo: ArchivoPaciente) => React.ReactNode;
+}) {
+  const [tab, setTab] = useState<"todos" | "recetas" | "certificados" | "ordenes">(library ? "todos" : "recetas");
   const recetas = archivos.filter(archivo => (archivo.tipo || "").toLowerCase().includes("receta"));
   const certificados = archivos.filter(archivo => (archivo.tipo || "").toLowerCase().includes("certificado"));
   const ordenes = archivos.filter(archivo => {
     const tipo = (archivo.tipo || "").toLowerCase();
     return tipo.includes("orden") || tipo.includes("laboratorio") || tipo.includes("imagen") || tipo.includes("derivacion") || tipo.includes("derivación");
   });
-  const visibles = tab === "recetas" ? recetas : tab === "certificados" ? certificados : ordenes;
+  const visibles = tab === "todos" ? archivos : tab === "recetas" ? recetas : tab === "certificados" ? certificados : ordenes;
 
   return (
     <section style={{ borderRadius: 24, border: `1px solid ${theme.border}`, background: theme.cardBg, padding: "18px", marginBottom: 20, boxShadow: "0 14px 40px rgba(0,0,0,0.08)" }}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14, flexWrap: "wrap", marginBottom: 14 }}>
-        <div>
+        {!library && <div>
           <p style={{ color: "#2dd4bf", fontSize: 12, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.7px", marginBottom: 6 }}>{t.consultas.documentosSection}</p>
           <h2 style={{ color: theme.text, fontSize: 20, fontWeight: 950, marginBottom: 5 }}>{t.consultas.recetasCertificados}</h2>
           <p style={{ color: theme.muted, fontSize: 14, lineHeight: 1.5 }}>{t.consultas.documentosDesc}</p>
-        </div>
+        </div>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", padding: 4, borderRadius: 16, border: `1px solid ${theme.border}`, background: theme.inputBg }}>
+          {library && <DocTab active={tab === "todos"} onClick={() => setTab("todos")} label={`${t.consultas.todosDocumentos} (${archivos.length})`} theme={theme} />}
           <DocTab active={tab === "recetas"} onClick={() => setTab("recetas")} label={`${t.consultas.recetas} (${recetas.length})`} theme={theme} />
           <DocTab active={tab === "certificados"} onClick={() => setTab("certificados")} label={`${t.consultas.certificados} (${certificados.length})`} theme={theme} />
           <DocTab active={tab === "ordenes"} onClick={() => setTab("ordenes")} label={`${t.consultas.ordenes} (${ordenes.length})`} theme={theme} />
@@ -344,14 +352,14 @@ function DocumentosSection({ archivos, theme, t }: { archivos: ArchivoPaciente[]
         <div style={{ borderRadius: 18, border: `1px dashed ${theme.border}`, background: theme.inputBg, padding: "22px 16px", textAlign: "center" }}>
           <FileText size={34} color={theme.muted} style={{ margin: "0 auto 10px" }} />
           <p style={{ color: theme.text, fontSize: 15, fontWeight: 850, marginBottom: 5 }}>
-            {tab === "recetas" ? t.consultas.sinRecetas : tab === "certificados" ? t.consultas.sinCertificados : t.consultas.sinOrdenes}
+            {tab === "todos" ? t.consultas.sinDocumentos : tab === "recetas" ? t.consultas.sinRecetas : tab === "certificados" ? t.consultas.sinCertificados : t.consultas.sinOrdenes}
           </p>
           <p style={{ color: theme.muted, fontSize: 13, lineHeight: 1.45 }}>{t.consultas.documentoApareceAca}</p>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
           {visibles.map((archivo, index) => (
-            <DocumentoCard key={`${archivo.tipo}-${archivo.id ?? index}-${archivo.fecha ?? ""}`} archivo={archivo} theme={theme} t={t} />
+            <DocumentoCard key={`${archivo.kind ?? archivo.tipo}-${archivo.id ?? index}-${archivo.fecha ?? ""}`} archivo={archivo} theme={theme} t={t} action={action?.(archivo)} />
           ))}
         </div>
       )}
@@ -362,6 +370,8 @@ function DocumentosSection({ archivos, theme, t }: { archivos: ArchivoPaciente[]
 function DocTab({ active, onClick, label, theme }: { active: boolean; onClick: () => void; label: string; theme: ReturnType<typeof usePedirTheme> }) {
   return (
     <button
+      type="button"
+      aria-pressed={active}
       onClick={onClick}
       style={{
         border: `1px solid ${active ? "#2dd4bf" : "transparent"}`,
@@ -381,7 +391,7 @@ function DocTab({ active, onClick, label, theme }: { active: boolean; onClick: (
   );
 }
 
-function DocumentoCard({ archivo, theme, t }: { archivo: ArchivoPaciente; theme: ReturnType<typeof usePedirTheme>; t: Translations }) {
+function DocumentoCard({ archivo, theme, t, action }: { archivo: ArchivoPaciente; theme: ReturnType<typeof usePedirTheme>; t: Translations; action?: React.ReactNode }) {
   const tipo = (archivo.tipo || "").toLowerCase();
   const esReceta = tipo.includes("receta");
   const esOrden = tipo.includes("orden") || tipo.includes("laboratorio") || tipo.includes("imagen") || tipo.includes("derivacion") || tipo.includes("derivación");
@@ -390,7 +400,7 @@ function DocumentoCard({ archivo, theme, t }: { archivo: ArchivoPaciente; theme:
   const detalle = [archivo.doctor, archivo.especialidad].filter(Boolean).join(" - ") || t.consultas.profesionalDocYa;
 
   return (
-    <article style={{ borderRadius: 18, border: `1px solid ${theme.border}`, background: theme.inputBg, padding: "14px", display: "flex", alignItems: "center", gap: 13 }}>
+    <article style={{ borderRadius: 18, border: `1px solid ${theme.border}`, background: theme.inputBg, padding: "14px", display: "flex", alignItems: "center", gap: 13, flexWrap: action ? "wrap" : undefined }}>
       <div style={{ width: 44, height: 44, borderRadius: 15, background: `${color}18`, border: `1px solid ${color}40`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <FileText size={23} color={color} />
       </div>
@@ -405,12 +415,12 @@ function DocumentoCard({ archivo, theme, t }: { archivo: ArchivoPaciente; theme:
           {archivo.consulta_id != null && <InfoChip label={t.consultas.consulta} value={String(archivo.consulta_id)} icon={<ClipboardList size={15} />} color="#38bdf8" theme={theme} />}
         </div>
       </div>
-      {archivo.url && (
+      {action ?? (archivo.url && (
         <a href={archivo.url} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 8, borderRadius: 14, background: "linear-gradient(90deg,#00b3a6,#2dd4bf)", color: "#fff", padding: "11px 13px", fontSize: 13, fontWeight: 900, textDecoration: "none", flexShrink: 0 }}>
           {t.consultas.ver}
           <ExternalLink size={15} />
         </a>
-      )}
+      ))}
     </article>
   );
 }

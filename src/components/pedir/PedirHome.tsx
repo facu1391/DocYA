@@ -200,6 +200,11 @@ export default function PedirHome() {
       }
     } catch { /* Login remains usable if browser storage is blocked. */ }
     try {
+      if (sessionStorage.getItem("docya:documents-return") === "1") {
+        sessionStorage.removeItem("docya:documents-return");
+        router.replace("/pedir/mis-documentos");
+        return true;
+      }
       const raw = sessionStorage.getItem(PATIENT_LOGIN_RETURN_KEY);
       sessionStorage.removeItem(PATIENT_LOGIN_RETURN_KEY);
       const resume = raw ? JSON.parse(raw) : null;

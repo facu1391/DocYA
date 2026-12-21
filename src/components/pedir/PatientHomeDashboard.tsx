@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { Baby, ChevronRight, ClipboardPlus, Gift, HeartPulse, Home, Stethoscope, UserRound, Video } from "lucide-react";
+import { Baby, ChevronRight, ClipboardPlus, FileText, Gift, HeartPulse, Home, Stethoscope, UserRound, Video } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { PatientReferralSummary } from "@/lib/pedir/patientReferrals";
 import PatientServiceGuide from "./PatientServiceGuide";
@@ -78,6 +78,12 @@ export default function PatientHomeDashboard({ name, dark, locale, prices, price
     <Link href="/pedir/consultas" className={styles.history}>
       <span className={styles.historyIcon}><ClipboardPlus size={25} strokeWidth={1.7} aria-hidden="true" /></span>
       <span><strong className={`${shimmer.title}${dark ? ` ${shimmer.dark}` : ""}`}>{es ? "Mi historial de atención" : "My care history"}</strong><small>{es ? "Consultas, recetas, certificados y órdenes médicas" : "Consultations, prescriptions, certificates, and medical orders"}</small></span>
+      <ChevronRight size={21} aria-hidden="true" />
+    </Link>
+
+    <Link href="/pedir/mis-documentos" className={styles.history}>
+      <span className={styles.historyIcon}><FileText size={25} strokeWidth={1.7} aria-hidden="true" /></span>
+      <span><strong>{es ? "Mis documentos" : "My documents"}</strong><small>{es ? "Recetas, certificados y órdenes médicas" : "Prescriptions, certificates, and medical orders"}</small></span>
       <ChevronRight size={21} aria-hidden="true" />
     </Link>
 
