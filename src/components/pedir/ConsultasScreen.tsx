@@ -27,13 +27,14 @@ import {
 } from "lucide-react";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
+import { isPatientTokenUsable, requestPatientLogin } from "@/lib/pedir/session";
 import type { es } from "@/lib/i18n/translations/es";
 
-const API = process.env.NEXT_PUBLIC_API_BASE!;
+const API = (process.env.NEXT_PUBLIC_API_BASE || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
 
 type Translations = typeof es;
 
-type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean };
+type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean; access_token?: string };
 
 type HistoriaConsulta = {
   consulta_id?: number | string;
@@ -70,7 +71,7 @@ type ConsultaActiva = {
   daily_room_url?: string | null;
 };
 
-export type ArchivoPaciente = {
+type ArchivoPaciente = {
   kind?: string;
   tipo?: string;
   id?: number | string;
@@ -121,7 +122,7 @@ function fechaCorta(value?: string | null) {
   return iso || raw;
 }
 
-export default function ConsultasScreen() {
+export default function ConsultasScreen({ soloDocumentos = false }: { soloDocumentos?: boolean }) {
   const router = useRouter();
   const { t } = useI18n();
   const theme = usePedirTheme();
@@ -133,30 +134,52 @@ export default function ConsultasScreen() {
   const [archivos, setArchivos] = useState<ArchivoPaciente[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"historial" | "documentos">("historial");
+  const [tab, setTab] = useState<"historial" | "documentos">(soloDocumentos ? "documentos" : "historial");
+
+  const login = useCallback((expired = false) => {
+    if (soloDocumentos) sessionStorage.setItem("docya:documents-return", "1");
+    if (expired) requestPatientLogin();
+    router.replace("/pedir");
+  }, [router, soloDocumentos]);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("pedir_user");
-      if (!raw) {
-        router.replace("/pedir");
+      const stored = JSON.parse(localStorage.getItem("pedir_user") || "null") as PedirUser | null;
+      if (!stored || (soloDocumentos && !isPatientTokenUsable(stored.access_token))) {
+        login(Boolean(stored?.access_token));
         return;
       }
-      setUser(JSON.parse(raw));
+      setUser(stored);
     } catch {
-      router.replace("/pedir");
+      login();
     }
-  }, [router]);
+  }, [login, soloDocumentos]);
 
-  const cargar = useCallback(async (pacienteId: string) => {
+  const cargar = useCallback(async (patient: PedirUser, signal?: AbortSignal) => {
     setLoading(true);
     setError("");
     try {
+      if (soloDocumentos) {
+        const response = await fetch(`${API}/paciente/mis-documentos`, {
+          headers: { Authorization: "Bearer " + patient.access_token },
+          cache: "no-store", signal,
+        });
+        if (signal?.aborted) return;
+        if (response.status === 401) return login(true);
+        if (!response.ok) throw new Error("No pudimos cargar tus documentos.");
+        const items = await response.json();
+        if (!Array.isArray(items)) throw new Error("No pudimos cargar tus documentos.");
+        if (!signal?.aborted) setArchivos(items);
+        return;
+      }
+
+      const pacienteId = patient.id;
       const [histRes, activaRes, archivosRes] = await Promise.all([
-        fetch(`${API}/pacientes/${pacienteId}/historia_clinica`, { cache: "no-store" }),
-        fetch(`${API}/pacientes/${pacienteId}/consulta_activa`, { cache: "no-store" }).catch(() => null),
-        fetch(`${API}/pacientes/${pacienteId}/archivos`, { cache: "no-store" }).catch(() => null),
+        fetch(`${API}/pacientes/${pacienteId}/historia_clinica`, { cache: "no-store", signal }),
+        fetch(`${API}/pacientes/${pacienteId}/consulta_activa`, { cache: "no-store", signal }).catch(() => null),
+        fetch(`${API}/pacientes/${pacienteId}/archivos`, { cache: "no-store", signal }).catch(() => null),
       ]);
+      if (signal?.aborted) return;
 
       if (!histRes.ok) throw new Error(`No se pudo cargar el historial (${histRes.status})`);
       const histData = await histRes.json();
@@ -176,15 +199,18 @@ export default function ConsultasScreen() {
         setArchivos([]);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo cargar el historial");
+      if (!signal?.aborted) setError(e instanceof Error ? e.message : "No se pudo cargar el historial");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }, []);
+  }, [login, soloDocumentos]);
 
   useEffect(() => {
-    if (user?.id) void cargar(user.id);
-  }, [user?.id, cargar]);
+    if (!user?.id) return;
+    const controller = new AbortController();
+    void cargar(user, controller.signal);
+    return () => controller.abort();
+  }, [user, cargar]);
 
   const stats = useMemo(() => {
     const finalizadas = historial.filter(c => (c.estado || "").toLowerCase() === "finalizada").length;
@@ -202,7 +228,7 @@ export default function ConsultasScreen() {
           </Link>
           <Image src={logo} alt="DocYa" width={86} height={28} style={{ width: 86, height: "auto", maxHeight: 28, objectFit: "contain", display: "block", flexShrink: 0 }} />
           <div style={{ flex: 1 }} />
-          <button onClick={() => void cargar(user.id)} style={{ display: "flex", alignItems: "center", gap: 8, border: `1px solid ${border}`, background: "transparent", color: muted, borderRadius: 999, padding: "8px 12px", cursor: "pointer", fontWeight: 700, fontFamily: "inherit" }}>
+          <button onClick={() => void cargar(user)} style={{ display: "flex", alignItems: "center", gap: 8, border: `1px solid ${border}`, background: "transparent", color: muted, borderRadius: 999, padding: "8px 12px", cursor: "pointer", fontWeight: 700, fontFamily: "inherit" }}>
             <RefreshCw size={15} />
             {t.consultas.actualizar}
           </button>
@@ -216,18 +242,20 @@ export default function ConsultasScreen() {
               <ClipboardList size={28} color="#fff" />
             </div>
             <div style={{ flex: 1 }}>
-              <p style={{ fontSize: 12, fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 8 }}>{t.consultas.historiaClinica}</p>
+              <p style={{ fontSize: 12, fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 8 }}>{soloDocumentos ? t.consultas.documentos : t.consultas.historiaClinica}</p>
               <h1 style={{ fontSize: "clamp(26px, 5vw, 38px)", fontWeight: 950, lineHeight: 1.1, marginBottom: 10, color: "#2dd4bf" }}>
-                {t.consultas.misConsultas}
+                {soloDocumentos ? t.consultas.misDocumentos : t.consultas.misConsultas}
               </h1>
               <p style={{ color: muted, fontSize: 15, lineHeight: 1.55 }}>
-                {t.consultas.misConsultasDesc}
+                {soloDocumentos ? t.consultas.documentosDesc : t.consultas.misConsultasDesc}
               </p>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
+            {!soloDocumentos && <>
             <InfoChip label={t.consultas.consultas} value={String(stats.total)} icon={<FileText size={15} />} color="#2dd4bf" theme={theme} />
             <InfoChip label={t.consultas.finalizadas} value={String(stats.finalizadas)} icon={<CheckCircle2 size={15} />} color="#22c55e" theme={theme} />
+            </>}
             <InfoChip label={t.consultas.documentos} value={String(stats.documentos)} icon={<Download size={15} />} color="#38bdf8" theme={theme} />
             <InfoChip label={t.consultas.paciente} value={user.full_name.split(" ")[0] || t.consultas.activo} icon={<UserCheck size={15} />} color="#38bdf8" theme={theme} />
           </div>
@@ -235,8 +263,7 @@ export default function ConsultasScreen() {
 
         {activa && <ActivaCard activa={activa} theme={theme} t={t} />}
 
-        {/* Tabs */}
-        <div
+        {!soloDocumentos && <div
           style={{
             display: "flex",
             gap: 4,
@@ -271,16 +298,16 @@ export default function ConsultasScreen() {
               {label}
             </button>
           ))}
-        </div>
+        </div>}
 
         {/* Tab: Historial */}
-        {tab === "historial" && (
+        {!soloDocumentos && tab === "historial" && (
           loading ? (
             <div style={{ padding: "60px 0", display: "flex", justifyContent: "center", color: "#2dd4bf" }}>
               <Loader2 size={34} className="animate-spin" />
             </div>
           ) : error ? (
-            <EmptyState theme={theme} title={t.consultas.errorCargar} text={error} action={<button onClick={() => void cargar(user.id)} style={{ border: "none", borderRadius: 14, background: "linear-gradient(90deg,#00b3a6,#2dd4bf)", color: "#fff", padding: "12px 18px", fontWeight: 800, cursor: "pointer" }}>{t.consultas.reintentar}</button>} />
+            <EmptyState theme={theme} title={t.consultas.errorCargar} text={error} action={<button onClick={() => void cargar(user)} style={{ border: "none", borderRadius: 14, background: "linear-gradient(90deg,#00b3a6,#2dd4bf)", color: "#fff", padding: "12px 18px", fontWeight: 800, cursor: "pointer" }}>{t.consultas.reintentar}</button>} />
           ) : historial.length === 0 ? (
             <EmptyState theme={theme} title={t.consultas.sinConsultas} text={t.consultas.sinConsultasDesc} />
           ) : (
@@ -298,8 +325,11 @@ export default function ConsultasScreen() {
             <div style={{ padding: "60px 0", display: "flex", justifyContent: "center", color: "#2dd4bf" }}>
               <Loader2 size={34} className="animate-spin" />
             </div>
+          ) : error && soloDocumentos ? (
+            <EmptyState theme={theme} title={t.consultas.errorCargar} text={error}
+              action={<button type="button" onClick={() => void cargar(user)}>{t.consultas.reintentar}</button>} />
           ) : (
-            <DocumentosSection archivos={archivos} theme={theme} t={t} />
+            <DocumentosSection archivos={archivos} theme={theme} t={t} library={soloDocumentos} />
           )
         )}
       </main>
@@ -307,21 +337,20 @@ export default function ConsultasScreen() {
   );
 }
 
-export function DocumentosSection({ archivos, theme, t, library, action }: {
+function DocumentosSection({ archivos, theme, t, library }: {
   archivos: ArchivoPaciente[];
   theme: ReturnType<typeof usePedirTheme>;
   t: Translations;
   library?: boolean;
-  action?: (archivo: ArchivoPaciente) => React.ReactNode;
 }) {
-  const [tab, setTab] = useState<"todos" | "recetas" | "certificados" | "ordenes">(library ? "todos" : "recetas");
+  const [tab, setTab] = useState<"recetas" | "certificados" | "ordenes">("recetas");
   const recetas = archivos.filter(archivo => (archivo.tipo || "").toLowerCase().includes("receta"));
   const certificados = archivos.filter(archivo => (archivo.tipo || "").toLowerCase().includes("certificado"));
   const ordenes = archivos.filter(archivo => {
     const tipo = (archivo.tipo || "").toLowerCase();
     return tipo.includes("orden") || tipo.includes("laboratorio") || tipo.includes("imagen") || tipo.includes("derivacion") || tipo.includes("derivación");
   });
-  const visibles = tab === "todos" ? archivos : tab === "recetas" ? recetas : tab === "certificados" ? certificados : ordenes;
+  const visibles = library ? archivos : tab === "recetas" ? recetas : tab === "certificados" ? certificados : ordenes;
 
   return (
     <section style={{ borderRadius: 24, border: `1px solid ${theme.border}`, background: theme.cardBg, padding: "18px", marginBottom: 20, boxShadow: "0 14px 40px rgba(0,0,0,0.08)" }}>
@@ -331,12 +360,11 @@ export function DocumentosSection({ archivos, theme, t, library, action }: {
           <h2 style={{ color: theme.text, fontSize: 20, fontWeight: 950, marginBottom: 5 }}>{t.consultas.recetasCertificados}</h2>
           <p style={{ color: theme.muted, fontSize: 14, lineHeight: 1.5 }}>{t.consultas.documentosDesc}</p>
         </div>}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", padding: 4, borderRadius: 16, border: `1px solid ${theme.border}`, background: theme.inputBg }}>
-          {library && <DocTab active={tab === "todos"} onClick={() => setTab("todos")} label={`${t.consultas.todosDocumentos} (${archivos.length})`} theme={theme} />}
+        {!library && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", padding: 4, borderRadius: 16, border: `1px solid ${theme.border}`, background: theme.inputBg }}>
           <DocTab active={tab === "recetas"} onClick={() => setTab("recetas")} label={`${t.consultas.recetas} (${recetas.length})`} theme={theme} />
           <DocTab active={tab === "certificados"} onClick={() => setTab("certificados")} label={`${t.consultas.certificados} (${certificados.length})`} theme={theme} />
           <DocTab active={tab === "ordenes"} onClick={() => setTab("ordenes")} label={`${t.consultas.ordenes} (${ordenes.length})`} theme={theme} />
-        </div>
+        </div>}
       </div>
 
       <aside style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "16px", marginBottom: 18, borderRadius: 14, border: `1px solid ${theme.brandBorder}`, background: theme.dark ? "#0b2028" : "#f4f9f8" }}>
@@ -352,14 +380,14 @@ export function DocumentosSection({ archivos, theme, t, library, action }: {
         <div style={{ borderRadius: 18, border: `1px dashed ${theme.border}`, background: theme.inputBg, padding: "22px 16px", textAlign: "center" }}>
           <FileText size={34} color={theme.muted} style={{ margin: "0 auto 10px" }} />
           <p style={{ color: theme.text, fontSize: 15, fontWeight: 850, marginBottom: 5 }}>
-            {tab === "todos" ? t.consultas.sinDocumentos : tab === "recetas" ? t.consultas.sinRecetas : tab === "certificados" ? t.consultas.sinCertificados : t.consultas.sinOrdenes}
+            {library ? t.consultas.sinDocumentos : tab === "recetas" ? t.consultas.sinRecetas : tab === "certificados" ? t.consultas.sinCertificados : t.consultas.sinOrdenes}
           </p>
           <p style={{ color: theme.muted, fontSize: 13, lineHeight: 1.45 }}>{t.consultas.documentoApareceAca}</p>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 12 }}>
           {visibles.map((archivo, index) => (
-            <DocumentoCard key={`${archivo.kind ?? archivo.tipo}-${archivo.id ?? index}-${archivo.fecha ?? ""}`} archivo={archivo} theme={theme} t={t} action={action?.(archivo)} />
+            <DocumentoCard key={`${archivo.kind ?? archivo.tipo}-${archivo.id ?? index}-${archivo.fecha ?? ""}`} archivo={archivo} theme={theme} t={t} library={library} />
           ))}
         </div>
       )}
@@ -391,7 +419,10 @@ function DocTab({ active, onClick, label, theme }: { active: boolean; onClick: (
   );
 }
 
-function DocumentoCard({ archivo, theme, t, action }: { archivo: ArchivoPaciente; theme: ReturnType<typeof usePedirTheme>; t: Translations; action?: React.ReactNode }) {
+function DocumentoCard({ archivo, theme, t, library }: { archivo: ArchivoPaciente; theme: ReturnType<typeof usePedirTheme>; t: Translations; library?: boolean }) {
+  const href = library && archivo.kind && archivo.id != null
+    ? `/pedir/documento#${archivo.kind}/${archivo.id}`
+    : archivo.url;
   const tipo = (archivo.tipo || "").toLowerCase();
   const esReceta = tipo.includes("receta");
   const esOrden = tipo.includes("orden") || tipo.includes("laboratorio") || tipo.includes("imagen") || tipo.includes("derivacion") || tipo.includes("derivación");
@@ -400,7 +431,7 @@ function DocumentoCard({ archivo, theme, t, action }: { archivo: ArchivoPaciente
   const detalle = [archivo.doctor, archivo.especialidad].filter(Boolean).join(" - ") || t.consultas.profesionalDocYa;
 
   return (
-    <article style={{ borderRadius: 18, border: `1px solid ${theme.border}`, background: theme.inputBg, padding: "14px", display: "flex", alignItems: "center", gap: 13, flexWrap: action ? "wrap" : undefined }}>
+    <article style={{ borderRadius: 18, border: `1px solid ${theme.border}`, background: theme.inputBg, padding: "14px", display: "flex", alignItems: "center", gap: 13 }}>
       <div style={{ width: 44, height: 44, borderRadius: 15, background: `${color}18`, border: `1px solid ${color}40`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
         <FileText size={23} color={color} />
       </div>
@@ -415,12 +446,12 @@ function DocumentoCard({ archivo, theme, t, action }: { archivo: ArchivoPaciente
           {archivo.consulta_id != null && <InfoChip label={t.consultas.consulta} value={String(archivo.consulta_id)} icon={<ClipboardList size={15} />} color="#38bdf8" theme={theme} />}
         </div>
       </div>
-      {action ?? (archivo.url && (
-        <a href={archivo.url} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 8, borderRadius: 14, background: "linear-gradient(90deg,#00b3a6,#2dd4bf)", color: "#fff", padding: "11px 13px", fontSize: 13, fontWeight: 900, textDecoration: "none", flexShrink: 0 }}>
+      {href && (
+        <a href={href} target={library ? undefined : "_blank"} rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 8, borderRadius: 14, background: "linear-gradient(90deg,#00b3a6,#2dd4bf)", color: "#fff", padding: "11px 13px", fontSize: 13, fontWeight: 900, textDecoration: "none", flexShrink: 0 }}>
           {t.consultas.ver}
           <ExternalLink size={15} />
         </a>
-      ))}
+      )}
     </article>
   );
 }

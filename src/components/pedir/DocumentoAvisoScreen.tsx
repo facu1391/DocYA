@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -14,7 +13,7 @@ const LIBRARY_DOCUMENT = /^(receta|certificado|orden|receta-anterior|certificado
 
 export default function DocumentoAvisoScreen() {
   const router = useRouter();
-  const { homeBg, cardBg, border, text, muted, logo } = usePedirTheme();
+  const { homeBg, cardBg, border, text, muted } = usePedirTheme();
   const [pdf, setPdf] = useState<{ url: string; file?: File }>();
   const [shareFallback, setShareFallback] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -118,18 +117,30 @@ export default function DocumentoAvisoScreen() {
     window.open(pdf.url, "_blank", "noopener,noreferrer");
   }
 
+  const actionStyle = {
+    border: 0, borderRadius: 999, padding: "8px 16px",
+    background: "#0dafa4", color: "#061f24", fontWeight: 750,
+    fontSize: 13, textDecoration: "none", cursor: "pointer",
+  } as const;
+
   return (
-    <main style={{ background: homeBg, color: text, minHeight: "100dvh", padding: "24px 16px" }}>
-      <section style={{ background: cardBg, border: "1px solid " + border, maxWidth: 920, margin: "0 auto", borderRadius: 20, padding: "clamp(14px, 3vw, 24px)" }}>
-        <Image src={logo} alt="DocYa" width={110} height={40} style={{ objectFit: "contain" }} />
-        <h1 style={{ fontSize: 24, margin: "16px 0" }}>Tu documento</h1>
+    <main style={{ background: homeBg, color: text, minHeight: "100dvh" }}>
+      <header style={{ position: "sticky", top: 0, zIndex: 10, background: cardBg, borderBottom: "1px solid " + border, padding: "12px 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+          {pdf && (
+            <div role="group" aria-label="Acciones del documento" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <button type="button" style={actionStyle} onClick={print}>Imprimir / PDF</button>
+              <a style={actionStyle} href={pdf.url} download={pdf.file?.name} target={pdf.file ? undefined : "_blank"} rel="noreferrer">Descargar PDF</a>
+              <button type="button" style={actionStyle} onClick={() => void share()}>Compartir por WhatsApp</button>
+            </div>
+          )}
+          <Link href="/pedir/mis-documentos" style={{ color: text, fontSize: 13, fontWeight: 700, textDecoration: "underline" }}>Ver todos mis documentos</Link>
+        </div>
+      </header>
+      <section style={{ maxWidth: 1080, margin: "0 auto", padding: "16px" }}>
+        <h1 className="sr-only">Tu documento</h1>
         {pdf ? (
           <>
-            <div role="group" aria-label="Acciones del documento" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
-              <button type="button" className="btn-primary" onClick={print}>Imprimir / PDF</button>
-              <a className="btn-primary" href={pdf.url} download={pdf.file?.name} target={pdf.file ? undefined : "_blank"} rel="noreferrer">Descargar PDF</a>
-              <button type="button" className="btn-primary" onClick={() => void share()}>Compartir por WhatsApp</button>
-            </div>
             {shareFallback && (
               <p role="status" style={{ marginBottom: 16, color: muted }}>
                 Descargá el PDF y adjuntalo en el chat que elijas.{" "}
@@ -137,12 +148,11 @@ export default function DocumentoAvisoScreen() {
               </p>
             )}
             {pdf.file && (
-              <iframe ref={frame} src={pdf.url} title="Vista previa del PDF" style={{ width: "100%", height: "65dvh", border: 0, borderRadius: 12 }} />
+              <iframe ref={frame} src={pdf.url} title="Vista previa del PDF" style={{ width: "100%", height: "calc(100dvh - 130px)", minHeight: "55dvh", border: 0, borderRadius: 8 }} />
             )}
-            <a href={pdf.url} target="_blank" rel="noreferrer" style={{ display: "inline-block", margin: "12px 20px 0 0", textDecoration: "underline" }}>Abrir PDF</a>
+            <a href={pdf.url} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 12, textDecoration: "underline" }}>Abrir PDF</a>
           </>
         ) : <p role="status" style={{ color: muted }}>{message}</p>}
-        <Link href="/pedir/mis-documentos" style={{ display: "inline-block", marginTop: 12, textDecoration: "underline" }}>Ver todos mis documentos</Link>
       </section>
     </main>
   );

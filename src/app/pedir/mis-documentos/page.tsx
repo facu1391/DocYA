@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import MisDocumentosScreen from "@/components/pedir/MisDocumentosScreen";
+import ConsultasScreen from "@/components/pedir/ConsultasScreen";
 
 export const metadata: Metadata = {
   title: "Mis documentos | DocYa",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function MisDocumentosPage() {
-  return <MisDocumentosScreen />;
+  return <ConsultasScreen soloDocumentos />;
 }
