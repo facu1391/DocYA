@@ -1,5 +1,7 @@
 "use client";
 
+import WhatsappConsultationConsent from "./WhatsappConsultationConsent";
+
 import { countLandingRequest } from "@/lib/marketing/adsLanding";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -519,6 +521,9 @@ export default function BuscandoScreen() {
           </div>
         </section>
         <section className={styles.panel} aria-label={estadoTitulo}>
+        {esTeleconsulta && data && (esPendiente || estado === "asignada" || estado === "en_videollamada") && !paymentState && (
+          <WhatsappConsultationConsent token={user?.access_token} consultaId={consultaId} />
+        )}
 
         {paymentState && <div role="status" style={{ display: "grid", gap: 16, padding: 20 }}>
           <p style={{ color: muted, lineHeight: 1.6, margin: 0 }}>{paymentState.description}</p>

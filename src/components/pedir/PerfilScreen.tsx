@@ -10,6 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import AddressInput from "./AddressInput";
+import WhatsappConsultationConsent from "./WhatsappConsultationConsent";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -61,7 +62,6 @@ export default function PerfilScreen() {
       const raw = localStorage.getItem("pedir_user");
       if (!raw) { router.replace("/pedir"); return; }
       const u = JSON.parse(raw) as PedirUser;
-      if (u.perfil_completo) { router.replace("/pedir"); return; }
       setUser(u);
       setNombreCompleto(u.full_name ?? "");
     } catch { router.replace("/pedir"); }
@@ -138,6 +138,12 @@ export default function PerfilScreen() {
       </header>
 
       <main style={{ maxWidth: 720, margin: "0 auto", padding: "32px 20px 80px" }}>
+        {user.perfil_completo ? (
+          <>
+            <h1 style={{ fontSize: 28, marginBottom: 20 }}>Mi perfil</h1>
+            <WhatsappConsultationConsent token={user.access_token} />
+          </>
+        ) : <>
         <div style={{ marginBottom: 32 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(0,179,166,0.12)", border: "1px solid rgba(0,179,166,0.25)", borderRadius: 999, padding: "6px 14px", fontSize: 13, fontWeight: 600, color: "#00b3a6", marginBottom: 16 }}>
             <CheckCircle2 size={14} /> {t.perfil.badge}
@@ -317,6 +323,7 @@ export default function PerfilScreen() {
             {submitting ? <><Loader2 size={20} className="animate-spin" />{t.perfil.guardando}</> : <><CheckCircle2 size={20} />{t.perfil.guardarContinuar}</>}
           </button>
         </div>
+        </>}
       </main>
     </div>
   );

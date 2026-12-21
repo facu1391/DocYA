@@ -23,7 +23,6 @@ import { getPatientReferrals, type PatientReferralSummary } from "@/lib/pedir/pa
 import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import WhatsappNoticePreference from "./WhatsappNoticePreference";
-import WhatsappConsultationConsent from "./WhatsappConsultationConsent";
 import PedirAsistente from "./PedirAsistente";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
@@ -410,7 +409,6 @@ export default function PedirHome() {
             /* ── LOGUEADO ─────────────────────────────────────── */
             <>
               <WhatsappNoticePreference token={user.perfil_completo ? user.access_token : undefined} />
-              <WhatsappConsultationConsent token={user.perfil_completo ? user.access_token : undefined} />
               <PatientHomeDashboard
                 name={user.full_name.split(" ")[0]}
                 dark={dark}
