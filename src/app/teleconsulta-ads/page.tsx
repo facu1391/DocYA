@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "Pedí una teleconsulta sin turno. DocYa busca un médico disponible y te conecta por videollamada desde tu celular.",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
+  keywords: [],
 };
 
 export default function TeleconsultaAdsPage() {
