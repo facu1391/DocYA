@@ -194,7 +194,7 @@ export default function PedirHome() {
     try {
       const documentId = sessionStorage.getItem("docya:document-return");
       sessionStorage.removeItem("docya:document-return");
-      if (documentId && /^[a-f0-9-]{36}$/i.test(documentId)) {
+      if (documentId && (/^[a-f0-9-]{36}$/i.test(documentId) || /^(receta|certificado|orden|receta-anterior|certificado-anterior)\/[1-9][0-9]*$/.test(documentId))) {
         router.replace("/pedir/documento#" + documentId);
         return true;
       }

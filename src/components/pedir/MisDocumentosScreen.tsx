@@ -53,17 +53,14 @@ export default function MisDocumentosScreen() {
     return () => controller.abort();
   }, [load]);
 
-  async function open(archivo: ArchivoPaciente, download: boolean) {
+  async function download(archivo: ArchivoPaciente) {
     if (opening || !archivo.kind || archivo.id == null) return;
-    const viewer = download ? null : window.open("about:blank", "_blank");
-    if (viewer) viewer.opener = null;
     setOpening(true);
     setError("");
     setOriginal("");
     try {
       const token = JSON.parse(localStorage.getItem("pedir_user") || "{}").access_token;
       if (!isPatientTokenUsable(token)) {
-        viewer?.close();
         return login(Boolean(token));
       }
       const response = await fetch(endpoint + "/" + encodeURIComponent(archivo.kind) + "/" + encodeURIComponent(archivo.id), {
@@ -71,7 +68,6 @@ export default function MisDocumentosScreen() {
         cache: "no-store", referrerPolicy: "no-referrer",
       });
       if (response.status === 401) {
-        viewer?.close();
         return login(true);
       }
       if (!response.ok) throw new Error("document");
@@ -82,11 +78,6 @@ export default function MisDocumentosScreen() {
         const result = await response.json();
         const originalUrl = new URL(result.pdf_url);
         if (originalUrl.protocol !== "https:") throw new Error("url");
-        if (!download) {
-          if (viewer) viewer.location.replace(originalUrl.href);
-          else setOriginal(originalUrl.href);
-          return;
-        }
         try {
           const pdf = await fetch(originalUrl.href, { credentials: "omit", referrerPolicy: "no-referrer" });
           if (!pdf.ok) throw new Error("download");
@@ -98,16 +89,12 @@ export default function MisDocumentosScreen() {
         }
       }
       const url = URL.createObjectURL(blob);
-      if (viewer) viewer.location.replace(url);
-      else {
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "documento-docya.pdf";
-        link.click();
-      }
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "documento-docya.pdf";
+      link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
-      viewer?.close();
       setError(locale === "es" ? "No pudimos abrir el documento. Volvé a intentar." : "We couldn't open the document. Try again.");
     } finally {
       setOpening(false);
@@ -129,8 +116,8 @@ export default function MisDocumentosScreen() {
         {original && <p role="status" style={{ marginBottom: 12 }}><a href={original} target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>{locale === "es" ? "Abrir el PDF original" : "Open the original PDF"}</a></p>}
         {archivos ? <DocumentosSection archivos={archivos} theme={theme} t={t} library action={archivo => (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <button type="button" className="btn-primary" disabled={opening} onClick={() => void open(archivo, false)}>{t.consultas.ver} PDF</button>
-            <button type="button" disabled={opening} onClick={() => void open(archivo, true)} style={{ border: `1px solid ${theme.border}`, borderRadius: 12, padding: "8px 12px" }}>{t.consultas.descargarPdf}</button>
+            <Link className="btn-primary" href={`/pedir/documento#${archivo.kind}/${archivo.id}`}>{t.consultas.ver} PDF</Link>
+            <button type="button" disabled={opening} onClick={() => void download(archivo)} style={{ border: `1px solid ${theme.border}`, borderRadius: 12, padding: "8px 12px" }}>{t.consultas.descargarPdf}</button>
           </div>
         )} /> : !error && <p role="status">{locale === "es" ? "Cargando documentos…" : "Loading documents…"}</p>}
       </div>
