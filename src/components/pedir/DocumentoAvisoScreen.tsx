@@ -15,7 +15,6 @@ export default function DocumentoAvisoScreen() {
   const router = useRouter();
   const { homeBg, cardBg, border, text, muted } = usePedirTheme();
   const [pdf, setPdf] = useState<{ url: string; file?: File }>();
-  const [html, setHtml] = useState("");
   const [shareFallback, setShareFallback] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const [message, setMessage] = useState("Cargando documento…");
@@ -52,16 +51,7 @@ export default function DocumentoAvisoScreen() {
           referrerPolicy: "no-referrer",
           signal: controller.signal,
         };
-        if (library) {
-          void fetch(endpoint + "?vista_html=true", options).then(async preview => {
-            if (!preview.ok || !preview.headers.get("content-type")?.includes("text/html")) return;
-            const content = await preview.text();
-            if (!controller.signal.aborted) {
-              setHtml(content.replace("</head>", "<style>.no-print{display:none!important}</style></head>"));
-            }
-          }).catch(() => {});
-        }
-        const response = await fetch(endpoint, options);
+        const response = await fetch(endpoint + (library ? "/abrir" : ""), options);
         if (response.status === 401) {
           login(true);
           return;
@@ -70,6 +60,14 @@ export default function DocumentoAvisoScreen() {
           setMessage(response.status === 404
             ? "Este documento no está disponible para tu cuenta."
             : "No pudimos abrir el documento. Intentá de nuevo.");
+          return;
+        }
+        if (library) {
+          const result = await response.json();
+          const target = new URL(result.url);
+          if (target.origin !== "https://verificar.docya.com.ar" ||
+              !target.pathname.startsWith("/paciente/documento/")) throw new Error("url");
+          if (!controller.signal.aborted) window.location.replace(target.href);
           return;
         }
         let blob: Blob;
@@ -120,10 +118,6 @@ export default function DocumentoAvisoScreen() {
   }
 
   function print() {
-    if (html && frame.current?.contentWindow) {
-      frame.current.contentWindow.print();
-      return;
-    }
     if (!pdf) return;
     if (pdf.file && frame.current?.contentWindow) {
       try {
@@ -141,10 +135,10 @@ export default function DocumentoAvisoScreen() {
   } as const;
 
   return (
-    <main style={{ background: html ? "#e2e8f0" : homeBg, color: text, minHeight: "100dvh" }}>
+    <main style={{ background: homeBg, color: text, minHeight: "100dvh" }}>
       <header style={{ position: "sticky", top: 0, zIndex: 10, background: cardBg, borderBottom: "1px solid " + border, padding: "12px 16px" }}>
         <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-          {(html || pdf) && (
+          {pdf && (
             <div role="group" aria-label="Acciones del documento" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               <button type="button" style={actionStyle} onClick={print}>Imprimir / PDF</button>
               {pdf && <a style={actionStyle} href={pdf.url} download={pdf.file?.name} target={pdf.file ? undefined : "_blank"} rel="noreferrer">Descargar PDF</a>}
@@ -154,9 +148,9 @@ export default function DocumentoAvisoScreen() {
           <Link href="/pedir/mis-documentos" style={{ color: text, fontSize: 13, fontWeight: 700, textDecoration: "underline" }}>Ver todos mis documentos</Link>
         </div>
       </header>
-      <section style={{ maxWidth: html ? undefined : 1080, margin: "0 auto", padding: html ? 0 : 16 }}>
+      <section style={{ maxWidth: 1080, margin: "0 auto", padding: 16 }}>
         <h1 className="sr-only">Tu documento</h1>
-        {html || pdf ? (
+        {pdf ? (
           <>
             {shareFallback && (
               <p role="status" style={{ marginBottom: 16, color: muted }}>
@@ -164,12 +158,10 @@ export default function DocumentoAvisoScreen() {
                 <a href="https://web.whatsapp.com/" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Abrir WhatsApp Web</a>
               </p>
             )}
-            {html ? (
-              <iframe ref={frame} srcDoc={html} sandbox="allow-same-origin allow-modals" referrerPolicy="no-referrer" title="Documento médico" style={{ display: "block", width: "100%", height: "calc(100dvh - 65px)", border: 0 }} />
-            ) : pdf?.file && (
+            {pdf.file && (
               <iframe ref={frame} src={pdf.url} title="Vista previa del PDF" style={{ width: "100%", height: "calc(100dvh - 130px)", minHeight: "55dvh", border: 0, borderRadius: 8 }} />
             )}
-            {!html && pdf && <a href={pdf.url} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 12, textDecoration: "underline" }}>Abrir PDF</a>}
+            <a href={pdf.url} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 12, textDecoration: "underline" }}>Abrir PDF</a>
           </>
         ) : <p role="status" style={{ color: muted }}>{message}</p>}
       </section>
