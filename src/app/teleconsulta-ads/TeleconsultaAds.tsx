@@ -5,14 +5,13 @@ import homeStyles from "@/components/landing-public/nueva-landing/home-conversio
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Pill, Video, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Video, Wallet } from "lucide-react";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
 import TeleconsultaGuideVideo from "@/components/pedir/TeleconsultaGuideVideo";
 import { rememberAdsSignup, saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
 
 const benefits = [
   { icon: FileCheck, title: "Certificados médicos", description: "El profesional puede emitir un certificado digital, incluso con indicación de reposo, si corresponde.", href: "/certificado-medico-online" },
-  { icon: Pill, title: "Recetas digitales", description: "Si el profesional indica medicación, puede emitir una receta digital." },
   { icon: ClipboardList, title: "Órdenes de estudios", description: "Si la evaluación lo requiere, el médico puede indicar estudios y emitir la orden." },
   { icon: Video, title: "Consulta médica", description: "Conversá en tiempo real con un médico matriculado para que evalúe tus síntomas." },
 ];
@@ -36,7 +35,6 @@ const questions = [
   { question: "¿Cómo hago la teleconsulta?", answer: "Iniciá la solicitud y seguí los pasos. Cuando un médico acepte, vas a poder abrir la videollamada desde DocYa." },
   { question: "¿Necesito turno? ¿Cuánto tengo que esperar?", answer: "Podés solicitar atención sin reservar turno. DocYa busca un médico en ese momento y la espera depende de la disponibilidad." },
   { question: "¿Puedo pedir un certificado médico?", answer: "Sí. Explicale al profesional para qué lo necesitás. La emisión depende de su evaluación." },
-  { question: "¿Pueden emitir recetas digitales?", answer: "Sí, el médico puede emitir una receta digital si considera que la medicación está indicada para tu caso." },
   { question: "¿Puedo recibir una orden de estudios?", answer: "Sí, el profesional puede emitirla si la necesita para evaluar o seguir tu caso." },
   { question: "¿Dónde quedan mis documentos?", answer: "Ingresá en Mis consultas. Ahí podés consultar el historial y abrir o descargar los documentos que te hayan emitido." },
 ];
@@ -192,7 +190,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
       </div>
       <details className="mt-5 border-t border-current/15 pt-4 text-sm">
         <summary className="cursor-pointer font-semibold">¿Qué exige la normativa para el reposo laboral?</summary>
-        <p className="mt-2 text-text-muted">El artículo 210 de la Ley de Contrato de Trabajo, modificado por la Ley 27.802 y reglamentado por el Decreto 407/2026, prevé la emisión electrónica por plataformas registradas en ReNaPDiS y la firma de profesionales habilitados en REFEPS para las prescripciones que indican reposo laboral.</p>
+        <p className="mt-2 text-text-muted">El artículo 210 de la Ley de Contrato de Trabajo, modificado por la Ley 27.802 y reglamentado por el Decreto 407/2026, prevé la emisión electrónica por plataformas registradas en ReNaPDiS y la firma de profesionales habilitados en REFEPS para los certificados que indican reposo laboral.</p>
         <a className="mt-2 inline-block underline underline-offset-4" href="https://www.argentina.gob.ar/normativa/nacional/decreto-407-2026-426270/texto" target="_blank" rel="noopener noreferrer">Consultar la normativa oficial</a>
       </details>
     </section>
@@ -228,7 +226,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
     <section className="order-5 rounded-2xl border border-current/10 bg-current/5 p-5 sm:p-8 md:col-span-2" aria-labelledby="ads-documentos">
       <FolderOpen size={28} className="highlight-text mb-3" aria-hidden="true" />
       <h2 id="ads-documentos" className="mb-2 text-2xl font-semibold">Tus documentos médicos, siempre a mano</h2>
-      <p className="max-w-2xl leading-relaxed text-text-muted">En Mis consultas queda disponible el historial con la información clínica registrada. Desde tu cuenta podés consultar y descargar los certificados, recetas y órdenes que el profesional haya emitido.</p>
+      <p className="max-w-2xl leading-relaxed text-text-muted">En Mis consultas queda disponible el historial con la información clínica registrada. Desde tu cuenta podés consultar y descargar los certificados y las órdenes que el profesional haya emitido.</p>
     </section>
     <section className="order-6 md:col-span-2" aria-labelledby="ads-preguntas">
       <h2 id="ads-preguntas" className="mb-4 text-2xl font-semibold">Preguntas frecuentes</h2>
