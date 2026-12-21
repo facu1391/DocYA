@@ -31,6 +31,7 @@ export default function DocumentoAvisoScreen() {
     let objectUrl: string | undefined;
 
     const login = (expired: boolean) => {
+      sessionStorage.removeItem("docya:documents-return");
       sessionStorage.setItem("docya:document-return", key);
       if (expired) requestPatientLogin();
       router.replace("/pedir");

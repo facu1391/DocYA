@@ -137,7 +137,10 @@ export default function ConsultasScreen({ soloDocumentos = false }: { soloDocume
   const [tab, setTab] = useState<"historial" | "documentos">(soloDocumentos ? "documentos" : "historial");
 
   const login = useCallback((expired = false) => {
-    if (soloDocumentos) sessionStorage.setItem("docya:documents-return", "1");
+    if (soloDocumentos) {
+      sessionStorage.removeItem("docya:document-return");
+      sessionStorage.setItem("docya:documents-return", "1");
+    }
     if (expired) requestPatientLogin();
     router.replace("/pedir");
   }, [router, soloDocumentos]);
