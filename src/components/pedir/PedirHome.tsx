@@ -9,12 +9,11 @@ import Script from "next/script";
 import Image from "next/image";
 import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
-import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ShieldCheck, ChevronRight,
   Phone, LogOut, User, ChevronDown, Sun, Moon,
-  AlertTriangle, Globe, Gift,
+  AlertTriangle, Globe, Gift, Eye, EyeOff,
 } from "lucide-react";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
@@ -91,8 +90,11 @@ export default function PedirHome() {
     else setDeviceModalOpen(true);
   };
   const googleRef = useRef<HTMLDivElement | null>(null);
-  const googleRendered = useRef(false);
+  const googleInitialized = useRef(false);
+  const [emailView, setEmailView] = useState(params.get("acceso") === "email");
+  const [showPassword, setShowPassword] = useState(false);
   const [googleLoaded, setGoogleLoaded] = useState(false);
+  const [googleUnavailable, setGoogleUnavailable] = useState(false);
   const [appleLoaded, setAppleLoaded]   = useState(false);
   const [googleBusy, setGoogleBusy]     = useState(false);
   const [appleBusy, setAppleBusy]       = useState(false);
@@ -220,7 +222,10 @@ export default function PedirHome() {
   const logout = () => {
     localStorage.removeItem("pedir_user");
     setUser(null);
-    googleRendered.current = false;
+    setEmailView(false);
+    setShowPassword(false);
+    setPasswordLogin("");
+    setEmailLoginError("");
     setUserMenuOpen(false);
   };
 
@@ -278,17 +283,34 @@ export default function PedirHome() {
     }
   };
 
+  const googleCallback = useRef(handleGoogleCredential);
+  useEffect(() => { googleCallback.current = handleGoogleCredential; }, [handleGoogleCredential]);
+
   useEffect(() => {
-    if (!googleLoaded || googleRendered.current || !googleRef.current || user) return;
+    if (!googleLoaded || !googleRef.current || user || emailView) return;
     const g = (window as GoogleWin).google?.accounts?.id;
     if (!g) return;
-    g.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r: { credential?: string }) => { if (r?.credential) void handleGoogleCredential(r.credential); } });
-    g.renderButton(googleRef.current, {
-      theme: dark ? "filled_black" : "outline", size: "large", shape: "pill",
-      text: "signin_with", width: Math.min(googleRef.current.offsetWidth || 300, 340), logo_alignment: "left",
-    });
-    googleRendered.current = true;
-  }, [googleLoaded, user, handleGoogleCredential, dark]);
+    const node = googleRef.current;
+    if (!googleInitialized.current) {
+      g.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r: { credential?: string }) => {
+        if (r.credential) void googleCallback.current(r.credential);
+      } });
+      googleInitialized.current = true;
+    }
+    let width = 0;
+    const render = () => {
+      const available = Math.min(node.clientWidth, 400);
+      if (!available || available === width) return;
+      width = available;
+      node.replaceChildren();
+      g.renderButton(node, { theme: "outline", size: "large", shape: "rectangular",
+        text: "signin_with", locale: locale === "es" ? "es-419" : "en", width, logo_alignment: "left" });
+    };
+    render();
+    const resize = new ResizeObserver(render);
+    resize.observe(node);
+    return () => resize.disconnect();
+  }, [googleLoaded, user, emailView, locale]);
 
   const handleApple = useCallback(async () => {
     setAppleBusy(true);
@@ -346,13 +368,13 @@ export default function PedirHome() {
 
   return (
     <>
-      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onLoad={() => setGoogleLoaded(true)} />
-      <Script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js" strategy="afterInteractive" onLoad={() => setAppleLoaded(true)} />
+      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => { setGoogleUnavailable(false); setGoogleLoaded(true); }} onError={() => setGoogleUnavailable(true)} />
+      <Script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js" strategy="afterInteractive" onReady={() => setAppleLoaded(true)} />
 
       <div className={user ? "pedir-app-page" : undefined} style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
 
         {/* HEADER */}
-        <header className="pedir-header pedir-app-shell" style={{ borderBottom: `1px solid ${border}`, background: headerBg, backdropFilter: "blur(14px)", position: "sticky", top: 0, zIndex: 50 }}>
+        <header className={user ? "pedir-header pedir-app-shell" : "pedir-header pedir-access-header"} style={{ borderBottom: `1px solid ${border}`, background: headerBg, backdropFilter: "blur(14px)", position: "sticky", top: 0, zIndex: 50 }}>
           <div className="pedir-header-inner" style={{ maxWidth: 1200, margin: "0 auto" }}>
             <Link href={user ? "/pedir" : "/"} className="pedir-header-logo">
               <Image
@@ -399,7 +421,7 @@ export default function PedirHome() {
             ) : null}
             <button className="pedir-header-language" onClick={() => setLocale(locale === "es" ? "en" : "es")} aria-label={locale === "es" ? "Switch to English" : "Cambiar a Español"} title={locale === "es" ? "English" : "Español"} style={{ background: "none", cursor: "pointer", color: muted, padding: 8, borderRadius: 999, display: "flex", alignItems: "center", gap: 4, border: `1px solid ${border}`, position: "relative" }}>
               <Globe size={18} />
-              <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>{locale === "es" ? "EN" : "ES"}</span>
+              <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>{user ? (locale === "es" ? "EN" : "ES") : (locale === "es" ? "English" : "Español")}</span>
             </button>
             <button className="pedir-header-theme" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={locale === "es" ? dark ? "Usar tema claro" : "Usar tema oscuro" : dark ? "Switch to light mode" : "Switch to dark mode"} style={{ background: "none", cursor: "pointer", color: muted, padding: 8, borderRadius: 999, display: "flex", alignItems: "center", border: `1px solid ${border}` }}>
               {dark ? <Sun size={18} /> : <Moon size={18} />}
@@ -408,7 +430,6 @@ export default function PedirHome() {
           </div>
         </header>
 
-        {!user && <WhatsAppSupportButton english={locale === "en"} />}
         <main className={user ? "pedir-app-main" : undefined} style={{ maxWidth: 1200, margin: "0 auto", padding: user ? "0 24px 48px" : "0 24px 80px" }}>
           {user ? (
             /* ── LOGUEADO ─────────────────────────────────────── */
@@ -455,157 +476,81 @@ export default function PedirHome() {
               </div>
             </>
           ) : (
-            /* ── LOGIN ────────────────────────────────────────── */
             <div className="pedir-login">
-              {/* Right — login card */}
-              <div className="pedir-login-card" style={{
-                position: "relative",
-                borderRadius: 32,
-                padding: "28px 24px",
-                background: dark
-                  ? "linear-gradient(145deg, rgba(0,179,166,0.14) 0%, rgba(11,26,34,0.97) 60%)"
-                  : "linear-gradient(145deg, rgba(0,179,166,0.08) 0%, #ffffff 60%)",
-                border: "1.5px solid rgba(0,179,166,0.35)",
-                boxShadow: dark
-                  ? "0 0 60px rgba(0,179,166,0.15), 0 32px 80px rgba(0,0,0,0.5)"
-                  : "0 0 40px rgba(0,179,166,0.10), 0 16px 48px rgba(0,0,0,0.10)",
+              <section className="pedir-login-card" style={{
+                background: dark ? "#0b2029" : "#ffffff",
+                border: `1px solid ${border}`,
+                boxShadow: dark ? "0 18px 50px rgba(0,0,0,.26)" : "0 18px 50px rgba(15,23,42,.08)",
               }}>
-                {/* Glow top */}
-                <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: "60%", height: 3, background: "linear-gradient(90deg, transparent, #00b3a6, #2dd4bf, transparent)", borderRadius: 999 }} />
-
-                {/* Título */}
-                <div style={{ textAlign: "center", marginBottom: 28 }}>
-                  <div style={{ width: 52, height: 52, borderRadius: 18, background: "linear-gradient(135deg, #00b3a6, #2dd4bf)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", boxShadow: "0 8px 24px rgba(0,179,166,0.4)" }}>
-                    <ShieldCheck size={26} color="#fff" />
-                  </div>
-                  <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 8, lineHeight: 1.2, color: dark ? "#2dd4bf" : "#08796d" }}>
-                    {wantsCertificate
-                      ? (locale === "es" ? "Consulta por certificado médico" : "Medical certificate consultation")
-                      : wantsTeleconsulta
-                        ? (locale === "es" ? "Solicitá tu teleconsulta" : "Request a video consultation")
-                        : t.pedir.loginCardTitle}
-                  </h1>
-                  <p style={{ fontSize: 14, color: muted, lineHeight: 1.5 }}>
-                    {wantsTeleconsulta
-                      ? (locale === "es"
-                        ? "Ingresá o creá tu cuenta para continuar. Vas a poder revisar el importe antes de pagar."
-                        : "Sign in or create an account to continue. You can review the price before paying.")
-                      : t.pedir.loginCardDescription}
-                  </p>
-                </div>
-
-                {/* Google */}
-                <div style={{ background: "rgba(0,179,166,0.06)", border: "1px solid rgba(0,179,166,0.18)", borderRadius: 18, padding: "16px", marginBottom: 12 }}>
-                  <p style={{ fontSize: 11, fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase", letterSpacing: "1px", marginBottom: 12, textAlign: "center" }}>{t.pedir.continuarGoogle}</p>
-                  <div style={{ minHeight: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    {googleBusy ? (
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#2dd4bf", fontSize: 14 }}>
-                        <span style={{ width: 18, height: 18, border: "2px solid rgba(0,179,166,0.3)", borderTopColor: "#00b3a6", borderRadius: 999, display: "inline-block", animation: "spin 0.8s linear infinite" }} /> {t.pedir.verificando}
-                      </div>
-                    ) : (
-                      <div ref={googleRef} style={{ width: "100%" }} />
-                    )}
-                  </div>
-                </div>
-
-                {/* Divider */}
-                <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "16px 0" }}>
-                  <div style={{ flex: 1, height: 1, background: "rgba(0,179,166,0.15)" }} />
-                  <span style={{ fontSize: 12, color: muted, fontWeight: 600 }}>{t.pedir.o}</span>
-                  <div style={{ flex: 1, height: 1, background: "rgba(0,179,166,0.15)" }} />
-                </div>
-
-                {/* Apple */}
-                <button
-                  onClick={handleApple}
-                  disabled={appleBusy || !appleLoaded}
-                  style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "15px 20px", borderRadius: 16, background: "linear-gradient(135deg, #1a1a2e, #0d1b2a)", color: "#fff", border: "1.5px solid rgba(255,255,255,0.18)", fontSize: 15, fontWeight: 700, cursor: appleBusy ? "not-allowed" : "pointer", opacity: (appleBusy || !appleLoaded) ? 0.5 : 1, fontFamily: "inherit", boxShadow: "0 4px 16px rgba(0,0,0,0.3)", transition: "all 0.2s" }}
-                  onMouseEnter={e => !appleBusy && ((e.currentTarget as HTMLElement).style.borderColor = "rgba(0,179,166,0.5)")}
-                  onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = "rgba(255,255,255,0.18)")}
-                >
-                  <svg width="18" height="18" viewBox="0 0 814 1000" fill="currentColor">
+                <h1 tabIndex={-1} className="pedir-access-title">
+                  {emailView ? (locale === "es" ? "Ingresá con tu correo" : "Sign in with email")
+                    : wantsCertificate ? (locale === "es" ? "Consulta por certificado médico" : "Medical certificate consultation")
+                    : wantsTeleconsulta ? (locale === "es" ? "Solicitá tu teleconsulta" : "Request a video consultation")
+                    : (locale === "es" ? "Solicitá atención médica" : "Request medical care")}
+                </h1>
+                <p className="pedir-access-intro">
+                  {emailView ? (locale === "es" ? "Usá el correo y la contraseña de tu cuenta DocYa." : "Use the email and password for your DocYa account.")
+                    : wantsTeleconsulta ? (locale === "es" ? "Ingresá para continuar. Vas a poder revisar el importe antes de pagar." : "Sign in to continue. You can review the price before paying.")
+                    : (locale === "es" ? "Solicitá un médico las 24 horas, sin turno previo." : "Request a doctor 24 hours a day, without an appointment.")}
+                </p>
+                {!emailView ? (
+                  <div className="pedir-access-options">
+                    <div className="pedir-access-guide">
+                      <strong>{locale === "es" ? "¿Es tu primera vez en DocYa?" : "New to DocYa?"}</strong>
+                      <p>{locale === "es" ? "Ingresá con Google y crearemos tu cuenta automáticamente. No necesitás crear una contraseña." : "Sign in with Google and we’ll create your account. You don’t need a new password."}</p>
+                    </div>
+                    <div className="pedir-google">
+                      <div ref={googleRef} style={{ visibility: googleBusy ? "hidden" : "visible", width: "100%" }} />
+                      {googleBusy && <span role="status">{t.pedir.verificando}</span>}
+                      {googleUnavailable && <span role="status">{locale === "es" ? "Google no está disponible. Elegí otra opción." : "Google is unavailable. Choose another option."}</span>}
+                    </div>
+                    <button type="button" onClick={handleApple} disabled={appleBusy || !appleLoaded} className="pedir-access-button pedir-apple">
+                      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 814 1000" fill="currentColor">
                     <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-42.3-150.9-103.2c-46-60.9-85.5-159-85.5-252.9 0-73.4 13.1-145.8 41.1-207.8 40.2-91.5 105-150 165.9-150 62.5 0 101.6 39.5 165.9 39.5 62.5 0 100.2-39.5 165.9-39.5 62.5 0 126.2 58.4 165.9 150zm-114.3-258.8c27.6-31.7 47.6-75.7 47.6-119.8 0-6.1-.5-12.2-1.6-17.3-45.1 1.6-98.8 30.3-130.5 63.2-27.6 29.9-51.2 73.9-51.2 118.5 0 6.7 1.1 13.4 1.6 15.5 2.7.5 7.1 1.1 11.6 1.1 41.9 0 91.5-28.1 122.5-61.2z" />
-                  </svg>
-                  {appleBusy ? t.pedir.verificando : t.pedir.continuarApple}
-                </button>
-
-                <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "22px 0 16px" }}>
-                  <div style={{ flex: 1, height: 1, background: "rgba(0,179,166,0.15)" }} />
-                  <span style={{ fontSize: 12, color: muted, fontWeight: 600 }}>{locale === "es" ? "o ingresá con tu email" : "or sign in with email"}</span>
-                  <div style={{ flex: 1, height: 1, background: "rgba(0,179,166,0.15)" }} />
-                </div>
-
-                <form onSubmit={handleEmailLogin} style={{ display: "grid", gap: 12 }}>
-                  <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600, color: text }}>
-                    {locale === "es" ? "Email" : "Email"}
-                    <input
-                      type="email"
-                      autoComplete="username"
-                      required
-                      value={emailLogin}
-                      onChange={(event) => setEmailLogin(event.target.value)}
-                      placeholder="tu@email.com"
-                      style={{ width: "100%", minHeight: 46, boxSizing: "border-box", borderRadius: 12, border: `1px solid ${border}`, background: dark ? "rgba(5,20,26,0.7)" : "#fff", color: text, padding: "11px 13px", font: "inherit", fontSize: 14, outlineColor: "#00b3a6" }}
-                    />
-                  </label>
-                  <label style={{ display: "grid", gap: 6, fontSize: 13, fontWeight: 600, color: text }}>
-                    {locale === "es" ? "Contraseña" : "Password"}
-                    <input
-                      type="password"
-                      autoComplete="current-password"
-                      required
-                      value={passwordLogin}
-                      onChange={(event) => setPasswordLogin(event.target.value)}
-                      style={{ width: "100%", minHeight: 46, boxSizing: "border-box", borderRadius: 12, border: `1px solid ${border}`, background: dark ? "rgba(5,20,26,0.7)" : "#fff", color: text, padding: "11px 13px", font: "inherit", fontSize: 14, outlineColor: "#00b3a6" }}
-                    />
-                  </label>
-                  {emailLoginError && <p role="alert" style={{ margin: 0, padding: "9px 11px", borderRadius: 10, background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)", color: "#ef4444", fontSize: 12, lineHeight: 1.45 }}>{emailLoginError}</p>}
-                  <button
-                    type="submit"
-                    disabled={emailBusy}
-                    style={{ width: "100%", minHeight: 48, border: 0, borderRadius: 14, background: "linear-gradient(135deg, #00b3a6, #18c4bb)", color: "#fff", fontSize: 15, fontWeight: 800, cursor: emailBusy ? "wait" : "pointer", opacity: emailBusy ? 0.7 : 1, fontFamily: "inherit" }}
-                  >
-                    {emailBusy ? (locale === "es" ? "Ingresando…" : "Signing in…") : (locale === "es" ? "Iniciar sesión" : "Sign in")}
-                  </button>
-                </form>
-
-                <p style={{ margin: "14px 0 0", textAlign: "center", color: muted, fontSize: 13 }}>
-                  {locale === "es" ? "¿No tenés cuenta?" : "Don't have an account?"} {" "}
-                  <Link href={registerRoute} style={{ color: "#0e9f93", fontWeight: 700, textDecoration: "none" }}>
-                    {locale === "es" ? "Registrate con email" : "Sign up with email"}
-                  </Link>
-                </p>
-
-                <p style={{ fontSize: 11, color: muted, textAlign: "center", marginTop: 16, lineHeight: 1.5 }}>
-                  {t.pedir.terminosInicio}
-                  <Link href="/legal/pacientes/terminos" style={{ color: "#2dd4bf", textDecoration: "none", fontWeight: 600 }}>{t.pedir.terminos}</Link>
-                  {t.pedir.y}
-                  <Link href="/legal/pacientes/privacidad" style={{ color: "#2dd4bf", textDecoration: "none", fontWeight: 600 }}>{t.pedir.privacidad}</Link>.
-                </p>
-
-                {/* Descarga */}
-                <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid rgba(0,179,166,0.15)" }}>
-                  <p style={{ fontSize: 12, color: muted, textAlign: "center", marginBottom: 14, lineHeight: 1.5 }}>
-                    {t.pedir.prefiereApp}<strong style={{ color: "#2dd4bf" }}>{t.pedir.mejorExperiencia}</strong>.
-                  </p>
-                  <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-                    <a href="https://apps.apple.com/ar/app/docya/id6753604975" target="_blank" rel="noreferrer" style={{ display: "inline-block", transition: "transform 0.15s" }}
-                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"}
-                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.transform = ""}
-                    >
-                      <Image src="https://res.cloudinary.com/dqsacd9ez/image/upload/v1774467671/Download_on_the_App_Store_Badge_ES_RGB_blk_100217_p2sw34.svg"
-                        alt="App Store" width={130} height={40} style={{ height: 38, width: "auto", filter: "invert(1)" }} />
-                    </a>
-                    <a href="https://play.google.com/store/apps/details?id=com.docya.paciente" target="_blank" rel="noreferrer" style={{ display: "inline-block", transition: "transform 0.15s" }}
-                      onMouseEnter={e => (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"}
-                      onMouseLeave={e => (e.currentTarget as HTMLElement).style.transform = ""}
-                    >
-                      <Image src="https://res.cloudinary.com/dqsacd9ez/image/upload/v1774467963/GetItOnGooglePlay_Badge_Web_color_Spanish-LATAM_cbr148.svg"
-                        alt="Google Play" width={130} height={40} style={{ height: 38, width: "auto" }} />
-                    </a>
+                  </svg>{appleBusy ? t.pedir.verificando : (locale === "es" ? "Ingresar con Apple" : "Sign in with Apple")}
+                    </button>
+                    <p className="pedir-access-divider">{locale === "es" ? "O usá tu correo electrónico" : "Or use your email address"}</p>
+                    <Link href={registerRoute} className="pedir-access-button pedir-access-primary">
+                      {locale === "es" ? "Crear una cuenta nueva" : "Create a new account"}
+                    </Link>
+                    <button type="button" className="pedir-access-button" onClick={() => setEmailView(true)}>
+                      {locale === "es" ? "Ya tengo una cuenta · Ingresar" : "I already have an account · Sign in"}
+                    </button>
                   </div>
+                ) : (
+                  <form onSubmit={handleEmailLogin} className="pedir-access-options">
+                    <label className="pedir-access-field">
+                      {locale === "es" ? "Correo electrónico" : "Email address"}
+                      <input autoFocus type="email" autoComplete="username" required value={emailLogin} onChange={event => setEmailLogin(event.target.value)} />
+                    </label>
+                    <div className="pedir-access-field">
+                      <label htmlFor="pedir-login-password">{locale === "es" ? "Tu contraseña" : "Your password"}</label>
+                      <div className="pedir-password-field">
+                        <input id="pedir-login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={passwordLogin} onChange={event => setPasswordLogin(event.target.value)} />
+                        <button type="button" onClick={() => setShowPassword(value => !value)}
+                          aria-label={locale === "es" ? (showPassword ? "Ocultar contraseña" : "Mostrar contraseña") : (showPassword ? "Hide password" : "Show password")}>
+                          {showPassword ? <EyeOff size={22} aria-hidden="true" /> : <Eye size={22} aria-hidden="true" />}
+                        </button>
+                      </div>
+                    </div>
+                    {emailLoginError && <p role="alert" className="pedir-access-error">{emailLoginError}</p>}
+                    <button type="submit" className="pedir-access-button pedir-access-primary" disabled={emailBusy}>
+                      {emailBusy ? (locale === "es" ? "Ingresando…" : "Signing in…") : (locale === "es" ? "Ingresar" : "Sign in")}
+                    </button>
+                    <button type="button" className="pedir-access-button" disabled={emailBusy} onClick={() => {
+                      setPasswordLogin(""); setShowPassword(false); setEmailLoginError(""); setEmailView(false);
+                    }}>
+                      {locale === "es" ? "Volver a las opciones de acceso" : "Back to sign-in options"}
+                    </button>
+                  </form>
+                )}
+                <div className="pedir-access-support">
+                  <a href="https://wa.me/5491168700607" target="_blank" rel="noopener noreferrer">
+                    <FaWhatsapp aria-hidden="true" /> {locale === "es" ? "¿Necesitás ayuda para ingresar?" : "Need help signing in?"}
+                  </a>
+                  <p><ShieldCheck size={18} aria-hidden="true" /> {locale === "es" ? "Tus datos están protegidos" : "Your data is protected"}</p>
                 </div>
-              </div>
+              </section>
             </div>
           )}
           <InstitutionalSupport locale={locale} className="mt-8 rounded-2xl border border-white/10 bg-[#0c232b] p-6 text-center sm:p-8 md:text-left" />
@@ -642,6 +587,31 @@ export default function PedirHome() {
         .pedir-documents-copy { min-width: 0; flex: 1; }
         .pedir-documents-arrow { flex: 0 0 auto; }
         .pedir-login { display: grid; grid-template-columns: minmax(0, 460px); justify-content: center; padding: 32px 0 16px; }
+        .pedir-login-card { width: 100%; min-width: 0; border-radius: 24px; padding: clamp(18px, 5vw, 28px); }
+        .pedir-access-title { text-align: center; font-size: clamp(25px, 5vw, 32px); line-height: 1.2; font-weight: 800; margin: 0 0 10px; }
+        .pedir-access-intro { text-align: center; font-size: 16px; margin: 0 0 20px; }
+        @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
+        .pedir-access-options { display: grid; gap: 10px; }
+        .pedir-access-guide { padding: 13px; background: rgba(0,179,166,.12); border-radius: 12px; font-size: 16px; line-height: 1.45; }
+        .pedir-access-guide p { margin: 4px 0 0; }
+        .pedir-google { min-height: 52px; display: flex; position: relative; align-items: center; justify-content: center; }
+        .pedir-google > [role=status] { position: absolute; }
+        .pedir-access-button { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 1px solid rgba(0,150,137,.65); border-radius: 12px; color: inherit; text-align: center; text-decoration: none; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+        .pedir-access-primary { background: #28d2c4; color: #032523; }
+        .pedir-apple { background: #161f2c; color: #fff; border-color: #526276; }
+        .pedir-access-button:disabled { cursor: wait; opacity: .65; }
+        .pedir-access-divider { margin: 4px 0; text-align: center; font-size: 16px; }
+        .pedir-access-support { margin-top: 20px; padding-top: 10px; border-top: 1px solid rgba(0,150,137,.3); }
+        .pedir-access-support a, .pedir-access-support p { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; text-align: center; }
+        .pedir-access-support a { min-height: 48px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+        .pedir-access-support p { margin: 4px 0 0; }
+        .pedir-access-field { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
+        .pedir-access-field input { width: 100%; min-height: 54px; border: 1px solid rgba(0,150,137,.6); border-radius: 12px; background: transparent; color: inherit; padding: 10px 12px; font-size: 16px; }
+        .pedir-password-field { position: relative; }
+        .pedir-password-field input { padding-right: 58px; }
+        .pedir-password-field button { position: absolute; right: 2px; top: 2px; width: 50px; height: 50px; display: grid; place-items: center; color: inherit; cursor: pointer; }
+        .pedir-access-error { margin: 0; padding: 8px; background: rgba(239,68,68,.15); border-radius: 8px; }
+        .pedir-login-card :is(button,a,input):focus-visible { outline: 3px solid #00a998; outline-offset: 3px; }
         .wa-card { min-width: 220px; }
         .pedir-help-options { display: grid; gap: 12px; width: 340px; max-width: 100%; min-width: 0; }
         .pedir-whatsapp-support { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 78px; padding: 14px 16px; border: 1px solid #25a85c70; border-radius: 20px; text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }

@@ -18,6 +18,7 @@ export default function RegistroPacienteEmailForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [tipoDocumento, setTipoDocumento] = useState("dni");
   const [numeroDocumento, setNumeroDocumento] = useState("");
   const [paisPasaporte, setPaisPasaporte] = useState("");
@@ -36,7 +37,9 @@ export default function RegistroPacienteEmailForm() {
   const intent = searchParams.get("intencion");
   const hasCareIntent = intent === "certificado" || intent === "teleconsulta" || intent === "domicilio";
   const fromAds = hasCareIntent && searchParams.get("origen") === "ads";
-  const signInHref = hasCareIntent ? `/pedir?intencion=${intent}${searchParams.get("pediatria") === "1" ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}` : "/pedir";
+  const accessHref = hasCareIntent ? `/pedir?intencion=${intent}${searchParams.get("pediatria") === "1" ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}` : "/pedir";
+
+  const signInHref = `${accessHref}${accessHref.includes("?") ? "&" : "?"}acceso=email`;
 
   const paises = useMemo(() => {
     const names = new Intl.DisplayNames(["es"], { type: "region" });
@@ -45,8 +48,8 @@ export default function RegistroPacienteEmailForm() {
       .sort((a, b) => a.name.localeCompare(b.name, "es"));
   }, []);
 
-  const inputClass = "h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)] outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20";
-  const labelClass = "mb-1.5 block text-sm font-medium text-[var(--foreground)]";
+  const inputClass = "min-h-[54px] w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--foreground)] outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20";
+  const labelClass = "mb-1.5 block text-base font-medium text-[var(--foreground)]";
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -122,9 +125,12 @@ export default function RegistroPacienteEmailForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="sm:col-span-2"><span className={labelClass}>Nombre y apellido</span><input className={inputClass} autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} required /></label>
-        <label className="sm:col-span-2"><span className={labelClass}>Email</span><input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label><span className={labelClass}>Contraseña</span><input className={inputClass} type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-        <label><span className={labelClass}>Repetir contraseña</span><input className={inputClass} type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required /></label>
+        <label className="sm:col-span-2"><span className={labelClass}>Correo electrónico</span><input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+        <label><span className={labelClass}>Creá una contraseña nueva</span><input className={inputClass} type={showPasswords ? "text" : "password"} autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        <label><span className={labelClass}>Repetir contraseña</span><input className={inputClass} type={showPasswords ? "text" : "password"} autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required /></label>
+        <button type="button" className="min-h-[44px] text-left font-semibold underline sm:col-span-2" onClick={() => setShowPasswords(value => !value)}>
+          {showPasswords ? "Ocultar contraseñas" : "Mostrar contraseñas"}
+        </button>
         <label><span className={labelClass}>Tipo de documento</span><select className={inputClass} value={tipoDocumento} onChange={(e) => { setTipoDocumento(e.target.value); setPaisPasaporte(""); }}><option value="dni">DNI</option><option value="pasaporte">Pasaporte</option><option value="otro">Otro</option></select></label>
         <label><span className={labelClass}>Número de documento</span><input className={inputClass} autoComplete="off" value={numeroDocumento} onChange={(e) => setNumeroDocumento(e.target.value)} required /></label>
         {tipoDocumento === "pasaporte" && <label className="sm:col-span-2"><span className={labelClass}>País que emitió el pasaporte</span><select className={inputClass} value={paisPasaporte} onChange={(e) => setPaisPasaporte(e.target.value)} required><option value="">Seleccioná un país</option>{paises.map(({ code, name }) => <option key={code} value={name}>{name}</option>)}</select></label>}
@@ -144,7 +150,7 @@ export default function RegistroPacienteEmailForm() {
         {submitting ? "Creando cuenta…" : "Crear cuenta"}
       </button>
       <p className="text-center text-sm text-muted-foreground">¿Ya tenés cuenta? <Link href={signInHref} className="font-semibold text-teal-600 hover:underline">Iniciá sesión</Link></p>
-      <p className="text-center text-sm text-muted-foreground">¿Preferís Google o Apple? <Link href={hasCareIntent ? signInHref : "/registro/paciente"} className="font-semibold text-teal-600 hover:underline">Volver al registro social</Link></p>
+      <p className="text-center text-sm text-muted-foreground">¿Preferís Google o Apple? <Link href={hasCareIntent ? accessHref : "/registro/paciente"} className="font-semibold text-teal-600 hover:underline">Volver al registro social</Link></p>
     </form>
   );
 }
