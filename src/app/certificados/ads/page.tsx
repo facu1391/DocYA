@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default function CertificadosAdsPage() {
-  return <TeleconsultaAds certificados />;
+export default async function CertificadosAdsPage({ searchParams }: {
+  searchParams: Promise<{ tipo?: string | string[] }>;
+}) {
+  const { tipo } = await searchParams;
+  return <TeleconsultaAds certificados escolar={tipo === "escolar"} />;
 }

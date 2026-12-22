@@ -10,6 +10,8 @@ import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
 import TeleconsultaGuideVideo from "@/components/pedir/TeleconsultaGuideVideo";
 import { rememberAdsSignup, saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
 
+import { SchoolCampaignPhoto, SchoolCertificateDetails, schoolQuestions } from "../certificados/ads/SchoolCertificates";
+
 const benefits = [
   { icon: FileCheck, title: "Certificados médicos", description: "El profesional puede emitir un certificado digital, incluso con indicación de reposo, si corresponde.", href: "/certificado-medico-online" },
   { icon: ClipboardList, title: "Órdenes de estudios", description: "Si la evaluación lo requiere, el médico puede indicar estudios y emitir la orden." },
@@ -39,7 +41,7 @@ const questions = [
   { question: "¿Dónde quedan mis documentos?", answer: "Ingresá en Mis consultas. Ahí podés consultar el historial y abrir o descargar los documentos que te hayan emitido." },
 ];
 
-export default function TeleconsultaAds({ certificados = false, paid = true }: { certificados?: boolean; paid?: boolean }) {
+export default function TeleconsultaAds({ certificados = false, paid = true, escolar = false }: { certificados?: boolean; paid?: boolean; escolar?: boolean }) {
   const visit = useRef<{ id: string; sent: Promise<boolean> } | null>(null);
   const clickRecorded = useRef(false);
   const heroAction = useRef<HTMLDivElement>(null);
@@ -96,8 +98,9 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
     currencyDisplay: "code",
     minimumFractionDigits: 0,
   }).format(price);
-  const requestHref = `/pedir?intencion=${certificados ? "certificado" : "teleconsulta"}${paid ? "&origen=ads" : ""}`;
-  const requestLabel = certificados ? "Iniciar consulta por certificado" : "Solicitar teleconsulta";
+  const homeHref = `/pedir?intencion=domicilio&pediatria=1${paid ? "&origen=ads" : ""}`;
+  const requestHref = escolar ? homeHref : `/pedir?intencion=${certificados ? "certificado" : "teleconsulta"}${paid ? "&origen=ads" : ""}`;
+  const requestLabel = escolar ? "Solicitar médico a domicilio en CABA" : certificados ? "Iniciar consulta por certificado" : "Solicitar teleconsulta";
   const requestButton = (
     <Link href={requestHref} onClick={recordClick} className={certificados ? homeStyles.homeButton + " w-full sm:w-auto" : "btn-primary inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl px-6 font-semibold sm:w-auto"}>
       {requestLabel} <ArrowRight size={18} aria-hidden="true" />
@@ -106,17 +109,17 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
 
   return <div className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-5 pb-32 pt-8 sm:px-6 md:grid-cols-2 md:gap-12 md:py-16">
     <div className="order-1 md:col-start-1 md:row-start-1">
-      <p className="badge-trusted mb-6 w-fit"><Video size={17} aria-hidden="true" /> Teleconsulta DocYa</p>
+      <p className="badge-trusted mb-6 w-fit"><Video size={17} aria-hidden="true" /> {escolar ? "Vuelta a clases 2027" : "Teleconsulta DocYa"}</p>
       <h1 className={certificados ? "mb-5 text-[clamp(2.35rem,4.15vw,3.625rem)] font-semibold leading-[1.1] tracking-[-0.045em]" : "mb-4 text-4xl font-bold leading-tight tracking-tight md:text-5xl"}>
-        {certificados ? <>¿Necesitás un certificado médico?<br /><span className="text-[#36d6c2]">Consultá online sin turno.</span></> : <>Hablá con un médico online, <span className="highlight-text">sin turno.</span></>}
+        {escolar ? <>Certificados médicos <span className="text-[#36d6c2]">escolares</span></> : certificados ? <>¿Necesitás un certificado médico?<br /><span className="text-[#36d6c2]">Consultá online sin turno.</span></> : <>Hablá con un médico online, <span className="highlight-text">sin turno.</span></>}
       </h1>
       <p className="mb-3 text-lg font-semibold leading-relaxed">
-        {certificados ? "Hablá por videollamada con un médico matriculado. Si corresponde, puede emitir un certificado digital con QR." : "Solicitá una videollamada desde tu celular. DocYa busca un médico matriculado disponible en ese momento."}
+        {escolar ? "Evaluación pediátrica a domicilio en CABA para ingreso escolar, buena salud o apto físico. Sujeta a disponibilidad y criterio médico." : certificados ? "Hablá por videollamada con un médico matriculado. Si corresponde, puede emitir un certificado digital con QR." : "Solicitá una videollamada desde tu celular. DocYa busca un médico matriculado disponible en ese momento."}
       </p>
-      <p className="mb-4 min-h-7 text-lg font-semibold" aria-live="polite">{formattedPrice ? `${formattedPrice} por teleconsulta` : "Consultá la tarifa vigente al solicitar"}</p>
+      {!escolar && <p className="mb-4 min-h-7 text-lg font-semibold" aria-live="polite">{formattedPrice ? `${formattedPrice} por teleconsulta` : "Consultá la tarifa vigente al solicitar"}</p>}
       <div ref={heroAction}>{requestButton}</div>
       <p className="mt-3 text-sm text-text-muted">Ingresá o creá tu cuenta para continuar. Vas a poder revisar el importe antes de pagar.</p>
-      <p className="mt-3 text-sm text-text-muted">
+      {!escolar && <><p className="mt-3 text-sm text-text-muted">
         ¿Tenés dudas antes de pagar?{" "}
         <a className="font-semibold underline underline-offset-4" href="https://wa.me/5491168700607?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20teleconsulta%20que%20vi%20en%20Google." target="_blank" rel="noopener noreferrer">Hablá con nuestro equipo por WhatsApp</a>.
       </p>
@@ -127,10 +130,11 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
           </li>;
         })}
       </ul>
-      <p className="mt-4 text-sm text-text-muted">Si es una emergencia, llamá al 107 o al 911, o acudí a una guardia.</p>
+      <p className="mt-4 text-sm text-text-muted">Si es una emergencia, llamá al 107 o al 911, o acudí a una guardia.</p></>}
     </div>
+    {escolar && <SchoolCampaignPhoto priority className="order-1 md:col-start-2 md:row-start-1" />}
     {certificados ? (
-      <figure className={`${paid ? "order-1" : "order-4"} mx-auto grid w-full max-w-[480px] grid-cols-2 items-center gap-3 md:col-start-2 md:row-start-1`}>
+      <figure className={`${escolar ? "order-4 md:col-span-2" : paid ? "order-1 md:col-start-2 md:row-start-1" : "order-4 md:col-start-2 md:row-start-1"} mx-auto grid w-full max-w-[480px] grid-cols-2 items-center gap-3`}>
         {paid && (
           <article id="modelo-certificado" aria-labelledby="modelo-certificado-titulo" className="col-span-2 scroll-mt-24 rounded-xl bg-white p-4 text-slate-950 shadow-lg ring-1 ring-teal-700/20 sm:p-6">
             <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-teal-500 pb-3">
@@ -182,6 +186,9 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
         </ul>
       </section>
     )}
+    {certificados && paid && (
+      <SchoolCertificateDetails escolar={escolar} homeHref={homeHref} onRequest={recordClick} />
+    )}
     <section className="order-2 rounded-2xl border border-current/15 bg-current/5 p-5 md:col-span-2" aria-labelledby="cert-confianza">
       <h2 id="cert-confianza" className="mb-4 text-2xl font-semibold">Atención con médicos verificados</h2>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -206,7 +213,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
           </li>
         ))}
       </ul>
-      <div className="mt-5">{requestButton}</div>
+      <div className="mt-5">{!escolar && requestButton}</div>
     </section>
     <section className="order-3 md:order-4 md:col-span-2" aria-labelledby="ads-como-funciona">
       <h2 id="ads-como-funciona" className="mb-4 text-2xl font-semibold">Cómo funciona</h2>
@@ -216,7 +223,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
             <span aria-hidden="true" className="highlight-text font-semibold">{index + 1}.</span>
             <div>
               <h3 className="mb-1 font-semibold">{step.title}</h3>
-              <p className="text-sm leading-relaxed text-text-muted">{step.description}</p>
+              <p className="text-sm leading-relaxed text-text-muted">{escolar && index === 1 ? "Si hay un profesional habilitado disponible, coordina la evaluación presencial en el domicilio indicado." : step.description}</p>
             </div>
           </li>
         ))}
@@ -232,12 +239,14 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
       <h2 id="ads-preguntas" className="mb-4 text-2xl font-semibold">Preguntas frecuentes</h2>
       <div className="divide-y divide-current/10 rounded-xl border border-current/10 px-4 sm:px-6">
         {[
+          ...(escolar ? schoolQuestions : []),
           { question: "¿Cuánto cuesta la teleconsulta?", answer: formattedPrice ? `La tarifa vigente es de ${formattedPrice}. Podés revisar el importe antes de pagar.` : "Vas a ver la tarifa vigente en el flujo de solicitud antes de pagar." },
           ...(certificados ? [
             { question: "¿El certificado está garantizado?", answer: "La teleconsulta es una evaluación médica. El profesional decide si corresponde emitir un certificado y qué debe indicar." },
             { question: "¿Lo puedo presentar en el trabajo o en una institución?", answer: "Consultá qué requisitos pide quien lo recibe. Durante la videollamada contale al médico para qué necesitás el documento." },
           ] : []),
           ...questions,
+          ...(certificados && paid && !escolar ? schoolQuestions : []),
           { question: "¿Necesito obra social o prepaga?", answer: "No. Podés solicitar una teleconsulta particular sin obra social ni prepaga." },
           { question: "¿Puedo consultar desde cualquier provincia?", answer: "Sí, podés solicitar atención por videollamada desde cualquier lugar de Argentina, según disponibilidad." },
           { question: "¿Qué pasa si no hay un médico disponible?", answer: "DocYa te muestra el estado de la búsqueda. Si nadie acepta, podés volver a intentar o contactar a soporte si tenés dudas sobre tu solicitud." },
@@ -251,7 +260,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true }: {
     </section>
     <section className="order-7 rounded-2xl border border-current/10 p-5 sm:p-8 md:col-span-2" aria-labelledby="ads-solicitar">
       <h2 id="ads-solicitar" className="mb-2 text-2xl font-semibold">Solicitá atención cuando la necesites</h2>
-      <p className="mb-5 text-text-muted">DocYa busca un médico disponible en el momento. La atención es por videollamada.</p>
+      <p className="mb-5 text-text-muted">{escolar ? "Solicitá una evaluación presencial pediátrica en CABA según disponibilidad." : "DocYa busca un médico disponible en el momento. La atención es por videollamada."}</p>
       {requestButton}
     </section>
     {showDock && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-current/15 bg-background px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
