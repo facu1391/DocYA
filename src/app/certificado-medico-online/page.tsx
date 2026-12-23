@@ -163,6 +163,7 @@ export default function CertificadoMedicoOnlinePage() {
           { label: "Cómo verificar un certificado", href: "/centro-de-ayuda/certificados/como-verificar-un-certificado-medico-digital" },
           { label: "Certificado médico laboral", href: "/certificado-medico-laboral", description: "Para justificar una ausencia al trabajo" },
           { label: "Certificado médico escolar", href: "/certificado-medico-escolar", description: "Para justificar la inasistencia a clase" },
+          { label: "Certificado médico para el CUD", href: "/certificado-medico-para-cud", description: "Qué es, quién lo firma y qué debe incluir" },
           { label: "Receta médica online", href: "/receta-medica-online", description: "Si el profesional la indica" },
           { label: "Orden médica online", href: "/orden-medica-online", description: "Estudios indicados después de una consulta" },
           { label: "Teleconsulta particular", href: "/teleconsulta-particular", description: "Atención por videollamada, sin obra social" },

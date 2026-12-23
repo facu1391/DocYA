@@ -151,6 +151,7 @@ export default function MedicoADomicilioParticularPage() {
           { label: "Médico a domicilio en CABA", href: "/medico-a-domicilio-caba", description: "Elegí tu barrio" },
           { label: "Médico a domicilio urgente", href: "/medico-a-domicilio-urgente", description: "Atención prioritaria para cuadros agudos" },
           { label: "Teleconsulta particular", href: "/teleconsulta-particular", description: "Atención por videollamada, sin obra social" },
+          { label: "Documentación médica para CUD", href: "/medico-a-domicilio-para-cud", description: "Evaluación presencial para el Certificado Único de Discapacidad" },
           { label: "Receta médica online", href: "/receta-medica-online", description: "Recetas digitales válidas" },
           { label: "Certificado médico online", href: "/certificado-medico-online", description: "Laboral, escolar o de reposo" },
           { label: "Contacto", href: "/contacto", description: "¿Tenés otra duda? Escribinos" },

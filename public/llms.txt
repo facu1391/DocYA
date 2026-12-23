@@ -16,5 +16,13 @@ DocYa conecta pacientes con médicos y enfermeros/as verificados para consultas 
 - [Descargas](https://www.docya.com.ar/descargas): apps para pacientes y profesionales.
 - [Profesionales](https://www.docya.com.ar/profesionales): información para médicos y enfermeros que quieran sumarse.
 
+## Documentación médica para el CUD
+- [Médico a domicilio para CUD](https://www.docya.com.ar/medico-a-domicilio-para-cud): evaluación médica presencial en la Ciudad Autónoma de Buenos Aires para preparar, cuando corresponda, informes, certificados o resúmenes de historia clínica. Se pide desde la web, con el motivo ya cargado.
+- [Renovación del CUD](https://www.docya.com.ar/renovacion-cud): cuándo corresponde y pasos del trámite.
+- [Certificado médico para el CUD](https://www.docya.com.ar/certificado-medico-para-cud): qué debe indicar y quién lo firma.
+- [Resumen de historia clínica para el CUD](https://www.docya.com.ar/resumen-historia-clinica-para-cud): qué debe incluir.
+- [Informe médico y planillas para el CUD](https://www.docya.com.ar/informe-medico-para-cud): qué planilla corresponde a cada condición en CABA.
+- Límites: DocYa no emite el CUD ni garantiza su otorgamiento o renovación. Lo decide la Junta Evaluadora de cada jurisdicción y el trámite es gratuito. Las planillas de CABA deben ser completadas por un especialista.
+
 ## Notas
 - DocYa no reemplaza servicios de emergencia. Ante una urgencia, se recomienda llamar al 107 o 911.

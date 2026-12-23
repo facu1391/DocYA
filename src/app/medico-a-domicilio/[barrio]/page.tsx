@@ -204,6 +204,7 @@ export default async function NeighborhoodPage({
           { label: "Médico a domicilio particular", href: "/medico-a-domicilio-particular", description: "Sin obra social ni prepaga" },
           { label: "Receta médica online", href: "/receta-medica-online", description: "Recetas digitales válidas" },
           { label: "Certificado médico online", href: "/certificado-medico-online", description: "Laboral, escolar o de reposo" },
+          ...(neighborhood.linkCud ? [{ label: "Documentación médica para CUD", href: "/medico-a-domicilio-para-cud", description: "Evaluación en casa para adultos mayores y personas con movilidad reducida" }] : []),
           { label: "Cobertura y medios de pago", href: "/#cobertura", description: "Cómo funciona el pago" },
           { label: "Centro de Ayuda DocYa", href: "/centro-de-ayuda/medico-a-domicilio", description: "Cuándo llamar al médico, qué atiende y más" },
           { label: "Contacto", href: "/contacto", description: "¿Tenés otra duda? Escribinos" },

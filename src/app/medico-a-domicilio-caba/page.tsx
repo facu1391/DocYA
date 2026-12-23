@@ -177,6 +177,7 @@ export default function MedicoADomicilioCabaPage() {
           { label: "Médico a domicilio las 24 horas", href: "/medico-a-domicilio-24-horas", description: "Noche, madrugada, fines de semana y feriados" },
           { label: "Médico a domicilio urgente", href: "/medico-a-domicilio-urgente", description: "Atención prioritaria para cuadros agudos" },
           { label: "Médico clínico a domicilio", href: "/medico-clinico-a-domicilio", description: "Evaluación clínica general" },
+          { label: "Documentación médica para CUD", href: "/medico-a-domicilio-para-cud", description: "Evaluación en tu casa para tramitar o renovar el certificado" },
           { label: "Precio del médico a domicilio", href: "/medico-a-domicilio-precio", description: "Cuánto cuesta la consulta" },
           { label: "Médico a domicilio particular", href: "/medico-a-domicilio-particular", description: "Sin obra social ni prepaga" },
           { label: "Teleconsulta médica online", href: "/teleconsulta", description: "Atención por videollamada" },

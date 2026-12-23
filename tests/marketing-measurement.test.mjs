@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseConsent,landingEvidence,safeConversion,publicMarketingPath} from '../src/lib/marketing/measurement.ts';
+import {parseConsent,landingEvidence,safeConversion,publicMarketingPath,neutralMarketingPath} from '../src/lib/marketing/measurement.ts';
 
 test('denied, missing, malformed and expired consent never grant advertising',()=>{
   for(const raw of [null,'{}','bad',JSON.stringify({version:'old',advertising:true,updated_at:new Date().toISOString()})]) assert.equal(parseConsent(raw),null);
@@ -38,4 +38,15 @@ test('conversion payload requires opaque ID, positive finite amount and ARS',()=
  assert.equal(safeConversion({transaction_id:'2fd95b63-2c66-4775-a0a2-96688c10d67f',value:21000,currency:'ARS'}),true);
  for(const value of [0,-1,NaN,Infinity]) assert.equal(safeConversion({transaction_id:'2fd95b63-2c66-4775-a0a2-96688c10d67f',value,currency:'ARS'}),false);
  assert.equal(safeConversion({transaction_id:'patient123',value:21000,currency:'ARS'}),false);
+});
+
+test('CUD pages keep first-party attribution but expose only a neutral path to Google',async()=>{
+ const {CUD_PATHS}=await import('../src/lib/pedir/cudRequest.ts');
+ const neutral=CUD_PATHS.map(neutralMarketingPath);
+ assert.equal(new Set(neutral).size,5);
+ for(const path of CUD_PATHS)assert.equal(publicMarketingPath(path),true);
+ for(const path of neutral)assert.doesNotMatch(path,/cud|discapacidad|certificado|historia|informe|medic/i);
+ assert.equal(neutralMarketingPath('/medico-a-domicilio-caba'),undefined);
+ const evidence=landingEvidence('https://www.docya.com.ar/renovacion-cud?gclid=validClick_12345','https://www.google.com/');
+ assert.equal(evidence.gclid,'validClick_12345');assert.doesNotMatch(JSON.stringify(evidence),/cud/i);
 });

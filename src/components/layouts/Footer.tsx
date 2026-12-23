@@ -7,6 +7,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Instagram, Facebook, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import AdvertisingPreferencesButton from "@/components/marketing/AdvertisingPreferencesButton";
+import { CUD_PATHS } from "@/lib/pedir/cudRequest";
 
 const DOCYA_LOGO_URL = "https://res.cloudinary.com/dqsacd9ez/image/upload/v1788908618/docyanuevo_f1ukcy.png";
 
@@ -31,7 +32,8 @@ export default function Footer({ audience, locale }: { audience?: "public" | "pr
     pathname.startsWith("/teleconsulta") ||
     pathname.startsWith("/receta-medica-online") ||
     pathname.startsWith("/certificado-medico-online") ||
-    pathname.startsWith("/centro-de-ayuda");
+    pathname.startsWith("/centro-de-ayuda") ||
+    CUD_PATHS.includes(pathname);
   const legalBase = isPublicAudience ? "/legal/pacientes" : "/legal/pro";
 
   const publicCopy =
@@ -122,7 +124,16 @@ export default function Footer({ audience, locale }: { audience?: "public" | "pr
                 </div>
 
                 <div className="border-t border-white/10 pt-6 lg:pt-1">
-                  <div className="grid gap-8 sm:grid-cols-3">
+                  <div className={`grid gap-8 ${locale === "en" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+                    {locale !== "en" && <div className="text-center md:text-left">
+                      <h4 className={sectionTitleCls}>Servicios</h4>
+                      <ul className="mt-3 flex flex-wrap justify-center gap-2 text-sm md:block md:space-y-2">
+                        <li><Link href="/medico-a-domicilio-caba" className={chipLinkCls}>Médico a domicilio en CABA</Link></li>
+                        <li><Link href="/medico-a-domicilio-para-cud" className={chipLinkCls}>Documentación médica para CUD</Link></li>
+                        <li><Link href="/certificado-medico-online" className={chipLinkCls}>Certificados médicos</Link></li>
+                      </ul>
+                    </div>}
+
                     <div className="text-center md:text-left">
                       <h4 className={sectionTitleCls}>{t("Legal")}</h4>
                       <ul className="mt-3 flex flex-wrap justify-center gap-2 text-sm md:block md:space-y-2">

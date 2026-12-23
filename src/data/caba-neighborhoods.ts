@@ -23,6 +23,8 @@ export interface CabaNeighborhood {
   landmarks: string[];
   faqs: NeighborhoodFaq[];
   nearby: string[];
+  /** Solo donde el contenido del barrio ya habla de la atención de adultos mayores. */
+  linkCud?: boolean;
 }
 
 export const CABA_NEIGHBORHOODS: CabaNeighborhood[] = [
@@ -63,6 +65,7 @@ export const CABA_NEIGHBORHOODS: CabaNeighborhood[] = [
   },
   {
     slug: "belgrano",
+    linkCud: true,
     name: "Belgrano",
     zone: "Norte",
     seoDescription:
@@ -133,6 +136,7 @@ export const CABA_NEIGHBORHOODS: CabaNeighborhood[] = [
   },
   {
     slug: "recoleta",
+    linkCud: true,
     name: "Recoleta",
     zone: "Norte",
     seoDescription:
@@ -233,6 +237,7 @@ export const CABA_NEIGHBORHOODS: CabaNeighborhood[] = [
   },
   {
     slug: "boedo",
+    linkCud: true,
     name: "Boedo",
     zone: "Sur",
     seoDescription:
@@ -293,6 +298,7 @@ export const CABA_NEIGHBORHOODS: CabaNeighborhood[] = [
   },
   {
     slug: "villa-urquiza",
+    linkCud: true,
     name: "Villa Urquiza",
     zone: "Norte",
     seoDescription:

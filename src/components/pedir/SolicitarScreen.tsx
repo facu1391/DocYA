@@ -25,6 +25,8 @@ import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } fro
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 import { createPatientFamilyMember, getPatientFamily, familyMemberAge, type PatientFamilyMember } from "@/lib/pedir/patientFamily";
 import { takeDraft } from "@/lib/chat-draft";
+import CudRequestNotice from "./CudRequestNotice";
+import { CUD_REASON_PREFILL, cudQuery, isCudRequest } from "@/lib/pedir/cudRequest";
 import { paymentStatusMessage, RETRY_REQUEST_HANDOFF_KEY, saveRetryDraft, type RetryRequestDraft, type RetryRequestHandoff } from "@/lib/pedir/retryRequest";
 
 const API = process.env.NEXT_PUBLIC_API_BASE!;
@@ -171,7 +173,8 @@ export default function SolicitarScreen() {
   // AddressInput component maneja el autocomplete internamente
 
   const [user, setUser] = useState<PedirUser | null>(null);
-  const [motivo, setMotivo] = useState("");
+  const cudRequest = tipo === "medico" && isCudRequest(params) && !retrySourceId && !repeatSource;
+  const [motivo, setMotivo] = useState(cudRequest ? CUD_REASON_PREFILL : "");
   useEffect(() => {
     if (!user?.id) return;
     const text = takeDraft(String(user.id), tipo);
@@ -1034,19 +1037,22 @@ export default function SolicitarScreen() {
                 </div>
                 {pacienteMenorFechaNacimiento && familyMemberAge(pacienteMenorFechaNacimiento) < 18 && !esPediatria && <div role="alert" style={{ padding: 16, borderRadius: 16, background: "#f472b620", color: text }}>
                   <p>Para menores de 18 años, solicitá una consulta de Pediatría.</p>
-                  <button type="button" onClick={() => router.replace(`/pedir/solicitar?tipo=${tipo === "enfermero" ? "medico" : tipo}&pediatria=1&recipient=other`)} style={{ minHeight: 48, padding: 12, borderRadius: 12, background: "#ec4899", color: "#fff", border: 0, fontWeight: 700 }}>Solicitar Pediatría</button>
+                  <button type="button" onClick={() => router.replace(`/pedir/solicitar?tipo=${tipo === "enfermero" ? "medico" : tipo}&pediatria=1&recipient=other${tipo === "medico" ? cudQuery(params) : ""}`)} style={{ minHeight: 48, padding: 12, borderRadius: 12, background: "#ec4899", color: "#fff", border: 0, fontWeight: 700 }}>Solicitar Pediatría</button>
                 </div>}
-                {pacienteMenorFechaNacimiento && familyMemberAge(pacienteMenorFechaNacimiento) >= 18 && esPediatria && <div role="alert"><p>Esta persona necesita atención de adultos.</p><button type="button" onClick={() => router.replace(`/pedir/solicitar?tipo=${tipo}`)}>Solicitar atención de adultos</button></div>}
+                {pacienteMenorFechaNacimiento && familyMemberAge(pacienteMenorFechaNacimiento) >= 18 && esPediatria && <div role="alert"><p>Esta persona necesita atención de adultos.</p><button type="button" onClick={() => router.replace(`/pedir/solicitar?tipo=${tipo}${tipo === "medico" ? cudQuery(params) : ""}`)}>Solicitar atención de adultos</button></div>}
                 {pacienteMenorFechaNacimiento && familyMemberAge(pacienteMenorFechaNacimiento) >= 18 && <label style={{ display: "flex", gap: 12, padding: 16, border: `1px solid ${border}`, borderRadius: 16, lineHeight: 1.5 }}><input type="checkbox" checked={recipientAuthorized} onChange={e => setRecipientAuthorized(e.target.checked)} style={{ width: 22, height: 22, flexShrink: 0 }} />Confirmo que cuento con autorización del paciente para solicitar esta atención y gestionar desde mi cuenta la información y los documentos de esta consulta. El profesional confirmará el consentimiento para la atención.</label>}
               </>
             )}
             </>}
             {/* MOTIVO */}
             {!retryHandoff && <div style={{ background: "rgba(0,179,166,0.05)", border: "1.5px solid rgba(0,179,166,0.18)", borderRadius: 20, padding: "22px 20px" }}>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 12 }}>
+              {cudRequest && <CudRequestNotice id="aviso-cud" english={locale !== "es"} text={text} muted={muted} />}
+              <label htmlFor="motivo-consulta" style={{ display: "block", fontSize: 11, fontWeight: 800, color: "#2dd4bf", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 12 }}>
                 {t.solicitar.motivoLabel}
               </label>
               <textarea
+                id="motivo-consulta"
+                aria-describedby={cudRequest ? "aviso-cud" : undefined}
                 value={motivo}
                 onChange={e => setMotivo(e.target.value)}
                 rows={3}

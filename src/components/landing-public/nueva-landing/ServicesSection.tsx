@@ -23,6 +23,13 @@ export default function ServicesSection({ en }: { en: boolean }) {
           </div>
           <div className={styles.action}><Link className={homeStyles.homeButton} href="/pedir">{en ? "Request a doctor at home" : "Pedir médico a domicilio"}</Link></div>
         </article>
+        <article className={styles.careCard} aria-labelledby="cud-care-title">
+          <div>
+            <h3 id="cud-care-title">{en ? "Medical documents for the CUD" : "Documentación médica para CUD"}</h3>
+            <p>{en ? "Medical assessment at home to prepare documents related to applying for or renewing Argentina's Single Disability Certificate." : "Evaluación médica en tu domicilio para la preparación de documentación relacionada con la solicitud o renovación del Certificado Único de Discapacidad."}</p>
+          </div>
+          <Link className={homeStyles.videoButton} href="/medico-a-domicilio-para-cud" hrefLang="es-AR" aria-describedby="cud-care-title">{en ? "More information (Spanish)" : "Más información"}</Link>
+        </article>
         <article className={`${styles.service} ${styles.reverse}`} aria-labelledby="video-care-title">
           <div className={styles.copy}>
             <h3 id="video-care-title">{en ? "Get care wherever you are." : "Atendete desde donde estés."}</h3>

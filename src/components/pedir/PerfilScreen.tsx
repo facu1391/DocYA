@@ -13,6 +13,7 @@ import AddressInput from "./AddressInput";
 import WhatsappConsultationConsent from "./WhatsappConsultationConsent";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
+import { cudQuery } from "@/lib/pedir/cudRequest";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { WhatsappNoticeChoice, useWhatsappNoticeAvailability } from "./WhatsappNoticePreference";
 import InternationalPhoneInput, { normalizePhoneNumber } from "@/components/common/InternationalPhoneInput";
@@ -110,7 +111,7 @@ export default function PerfilScreen() {
       const params = new URLSearchParams(window.location.search);
       const intent = params.get("intencion");
       const ads = params.get("origen") === "ads" ? "&origen=ads" : "";
-      router.push(intent === "teleconsulta" || intent === "certificado" || intent === "domicilio" ? `/pedir?intencion=${intent}${params.get("pediatria") === "1" ? "&pediatria=1" : ""}${ads}` : "/pedir");
+      router.push(intent === "teleconsulta" || intent === "certificado" || intent === "domicilio" ? `/pedir?intencion=${intent}${params.get("pediatria") === "1" ? "&pediatria=1" : ""}${ads}${intent === "domicilio" ? cudQuery(params) : ""}` : "/pedir");
     } catch (e) {
       notify(e instanceof Error ? e.message : t.perfil.errorGeneral, false);
     } finally {
