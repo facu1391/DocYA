@@ -19,6 +19,7 @@ import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
 import { leerPagoPendienteLocal, recuperarConsultaPendienteGlobal } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, type PatientReferralSummary } from "@/lib/pedir/patientReferrals";
+import PatientCredential from "./PatientCredential";
 import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import WhatsappNoticePreference from "./WhatsappNoticePreference";
@@ -450,6 +451,8 @@ export default function PedirHome() {
                 }}
                 onReferral={() => referralSummary && referralSummary.available_rewards_count > 0 ? startTeleconsulta() : router.push("/pedir/invitar")}
                 help={whatsappSupport}
+                credential={isPatientTokenUsable(user.access_token)
+                  ? <PatientCredential key={user.id} token={user.access_token} locale={locale} dark={dark} /> : null}
                 assistant={
                   <PedirAsistente apiUrl={API} locale={locale} dark={dark} muted={muted} text={text} border={border}
                     onRequest={(service, _, child) => {

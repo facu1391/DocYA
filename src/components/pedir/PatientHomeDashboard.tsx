@@ -20,11 +20,12 @@ type Props = {
   referralSummary: PatientReferralSummary | null;
   onService: (service: Service, pediatrics?: boolean) => void;
   onReferral: () => void;
+  credential: ReactNode;
   assistant: ReactNode;
   help: ReactNode;
 };
 
-export default function PatientHomeDashboard({ name, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, assistant, help }: Props) {
+export default function PatientHomeDashboard({ name, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, assistant, help }: Props) {
   const es = locale === "es";
   const [pediatricsOpen, setPediatricsOpen] = useState(false);
   const money = (amount?: number) => amount ? `$${amount.toLocaleString("es-AR")}` : pricesLoading ? (es ? "Consultando…" : "Loading…") : (es ? "Ver tarifa al solicitar" : "Check price when requesting");
@@ -47,9 +48,12 @@ export default function PatientHomeDashboard({ name, dark, locale, prices, price
   } as CSSProperties;
 
   return <div className={styles.dashboard} style={vars}>
-    <section className={styles.welcome} aria-labelledby="patient-welcome">
-      <h1 id="patient-welcome">{es ? `Hola, ${name}` : `Hi, ${name}`}</h1>
-      <p>{es ? "¿Qué necesitás hoy?" : "What do you need today?"}</p>
+    <section className={styles.intro} aria-labelledby="patient-welcome">
+      <div className={styles.welcome}>
+        <h1 id="patient-welcome">{es ? `Hola, ${name}` : `Hi, ${name}`}</h1>
+        <p>{es ? "¿Qué necesitás hoy?" : "What do you need today?"}</p>
+      </div>
+      {credential}
     </section>
 
     {assistant}
