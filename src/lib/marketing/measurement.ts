@@ -29,7 +29,21 @@ export function readProof(): Proof | null {
     return p?.visit_id && p?.visit_token && Date.parse(p.expires_at)>Date.now() ? p : null;
   } catch { return null; }
 }
+// The address of these public pages reveals a health-related interest. Google
+// only receives the neutral path below, never the real URL, title or links.
+// The equivalence is documented in docs/medicion-cud.md.
+const NEUTRAL_PATHS: Record<string, string> = {
+  "/medico-a-domicilio-para-cud": "/servicios/documentacion",
+  "/renovacion-cud": "/servicios/documentacion/guia-1",
+  "/certificado-medico-para-cud": "/servicios/documentacion/guia-2",
+  "/resumen-historia-clinica-para-cud": "/servicios/documentacion/guia-3",
+  "/informe-medico-para-cud": "/servicios/documentacion/guia-4",
+};
+export function neutralMarketingPath(path: string): string | undefined {
+  return NEUTRAL_PATHS[path];
+}
 export function publicMarketingPath(path: string) {
+  if (neutralMarketingPath(path)) return true;
   // An allowlist, not a blacklist of clinical pages.
   return ["/", "/teleconsulta-ads", "/medico-a-domicilio-ads", "/certificados", "/certificados/ads", "/medico-online", "/teleconsulta-particular", "/medico-a-domicilio-particular",
     "/medico-a-domicilio", "/medico-a-domicilio-caba", "/teleconsulta", "/telemedicina",

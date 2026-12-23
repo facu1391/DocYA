@@ -8,6 +8,7 @@ import { Send, Stethoscope } from "lucide-react";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import { proGateCopy } from "@/components/common/confirmCopy";
 import LoadingSplash from "@/components/common/LoadingSplash";
+import { CUD_PATHS } from "@/lib/pedir/cudRequest";
 
 export default function FloatingCTA() {
   const pathname = usePathname() ?? "";
@@ -27,7 +28,7 @@ export default function FloatingCTA() {
 
   // Reglas de visibilidad
   const HIDDEN_ROUTES = ["/registro", "/gracias"];
-  const shouldHide = ["/teleconsulta-ads", "/certificados"].includes(pathname) || HIDDEN_ROUTES.some((p) => pathname.startsWith(p));
+  const shouldHide = ["/teleconsulta-ads", "/certificados", ...CUD_PATHS].includes(pathname) || HIDDEN_ROUTES.some((p) => pathname.startsWith(p));
   const isPublicAudience = pathname === "/" || pathname.startsWith("/legal/pacientes");
 
   // Si debe ocultarse, no se renderiza NADA (pero los hooks ya corrieron)

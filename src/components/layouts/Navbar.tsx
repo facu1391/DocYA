@@ -9,6 +9,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Sun, Moon, Menu, X, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/context";
+import { CUD_PATHS } from "@/lib/pedir/cudRequest";
 import { en } from "@/lib/i18n/translations/en";
 import { es } from "@/lib/i18n/translations/es";
 
@@ -22,7 +23,7 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname() ?? "";
   const isVision = pathname === "/vision";
-  const homeAnchor = isVision || pathname === "/precios" || pathname === "/teleconsulta/video" ? "/" : "";
+  const homeAnchor = isVision || pathname === "/precios" || pathname === "/teleconsulta/video" || CUD_PATHS.includes(pathname) ? "/" : "";
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -60,6 +61,7 @@ export default function Navbar() {
     "/certificados",
     "/centro-de-ayuda",
     "/como-funciona",
+    ...CUD_PATHS,
   ];
 
   const aud = (searchParams?.get("aud") || "").toLowerCase();

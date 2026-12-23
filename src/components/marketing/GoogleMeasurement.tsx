@@ -3,11 +3,11 @@
 import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { analyticsConsent } from "@/lib/marketing/analyticsConsent";
-import { ADS_ID, CONSENT_EVENT, permitted, publicMarketingPath } from "@/lib/marketing/measurement";
+import { ADS_ID, CONSENT_EVENT, neutralMarketingPath, permitted, publicMarketingPath } from "@/lib/marketing/measurement";
 
-const ANALYTICS_ID = "G-4XHELG8M9X";
+export const ANALYTICS_ID = "G-4XHELG8M9X";
 type GoogleWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
-const denied = {
+export const denied = {
   analytics_storage: "denied",
   ad_storage: "denied",
   ad_user_data: "denied",
@@ -21,11 +21,12 @@ const publicTagParams = new Set([
 ]);
 
 function eligibleUrl(url: URL) {
-  return publicMarketingPath(url.pathname) && /^([#][a-z0-9-]*)?$/i.test(url.hash)
+  // Neutral pages never run Google here: see NeutralMeasurement.
+  return publicMarketingPath(url.pathname) && !neutralMarketingPath(url.pathname) && /^([#][a-z0-9-]*)?$/i.test(url.hash)
     && [...url.searchParams].every(([key, value]) => publicTagParams.has(key) && /^[a-z0-9_.-]{1,160}$/i.test(value));
 }
 
-function referralOrigin() {
+export function referralOrigin() {
   try {
     const referrer = new URL(document.referrer);
     return /^https?:$/.test(referrer.protocol) && referrer.origin !== location.origin

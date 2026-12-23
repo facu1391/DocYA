@@ -145,6 +145,7 @@ export default function MedicoClinicoADomicilioPage() {
         links={[
           { label: "Médico a domicilio urgente", href: "/medico-a-domicilio-urgente", description: "Para cuadros agudos que necesitan atención prioritaria" },
           { label: "Médico a domicilio en CABA", href: "/medico-a-domicilio-caba", description: "Elegí tu barrio" },
+          { label: "Documentación médica para CUD", href: "/medico-a-domicilio-para-cud", description: "Para adultos mayores y personas con movilidad reducida" },
           { label: "Receta médica online", href: "/receta-medica-online", description: "Recetas digitales válidas" },
           { label: "Certificado médico online", href: "/certificado-medico-online", description: "Laboral, escolar o de reposo" },
           { label: "Contacto", href: "/contacto", description: "¿Tenés otra duda? Escribinos" },

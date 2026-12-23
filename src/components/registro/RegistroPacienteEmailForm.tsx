@@ -8,6 +8,7 @@ import { getCountries, type CountryCode } from "libphonenumber-js";
 import InternationalPhoneInput, { normalizePhoneNumber } from "@/components/common/InternationalPhoneInput";
 import AddressInput from "@/components/pedir/AddressInput";
 import { hasAdsSignup } from "@/lib/marketing/adsLanding";
+import { cudQuery } from "@/lib/pedir/cudRequest";
 import TermsPaciente from "@/components/registro/TermsPaciente";
 
 const API = process.env.NEXT_PUBLIC_API_BASE!;
@@ -37,7 +38,7 @@ export default function RegistroPacienteEmailForm() {
   const intent = searchParams.get("intencion");
   const hasCareIntent = intent === "certificado" || intent === "teleconsulta" || intent === "domicilio";
   const fromAds = hasCareIntent && searchParams.get("origen") === "ads";
-  const accessHref = hasCareIntent ? `/pedir?intencion=${intent}${searchParams.get("pediatria") === "1" ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}` : "/pedir";
+  const accessHref = hasCareIntent ? `/pedir?intencion=${intent}${searchParams.get("pediatria") === "1" ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}${intent === "domicilio" ? cudQuery(searchParams) : ""}` : "/pedir";
 
   const signInHref = `${accessHref}${accessHref.includes("?") ? "&" : "?"}acceso=email`;
 

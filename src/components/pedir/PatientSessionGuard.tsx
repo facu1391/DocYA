@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { CUD_REQUEST_HREF, isCudRequest } from "@/lib/pedir/cudRequest";
 import { PATIENT_LOGIN_RETURN_KEY, PATIENT_SESSION_INVALID, PATIENT_SESSION_MESSAGE, isPatientTokenUsable, patientFetch, paymentLoginReturnPath } from "@/lib/pedir/session";
 
 const requireProfile = new Set(["/pedir/filtro", "/pedir/solicitar", "/pedir/pago", "/pedir/qr", "/pedir/paypal", "/pedir/transferencia"]);
@@ -32,7 +33,7 @@ export default function PatientSessionGuard({ children }: { children: React.Reac
         const query = new URLSearchParams(window.location.search);
         const intent = query.get("intencion") || (query.get("tipo") === "teleconsulta" ? "teleconsulta" : query.get("tipo") === "medico" ? "domicilio" : "");
         if (intent) query.set("intencion", intent);
-        const profileQuery = new URLSearchParams([...query].filter(([key]) => ["intencion", "origen", "pediatria"].includes(key)));
+        const profileQuery = new URLSearchParams([...query].filter(([key]) => ["intencion", "origen", "pediatria", "servicio"].includes(key)));
         localStorage.setItem("pedir_user", JSON.stringify({ ...user, perfil_completo: false }));
         router.replace(`/pedir/perfil${profileQuery.size ? "?" + profileQuery : ""}`);
       };
@@ -91,7 +92,7 @@ export default function PatientSessionGuard({ children }: { children: React.Reac
     } catch { /* Volver a ingresar sigue disponible sin recuperación local. */ }
     localStorage.removeItem("pedir_user");
     sessionStorage.removeItem("pedir_user");
-    window.location.assign("/pedir");
+    window.location.assign(isCudRequest(new URLSearchParams(window.location.search)) ? CUD_REQUEST_HREF : "/pedir");
   };
 
   return <>

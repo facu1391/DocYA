@@ -2,6 +2,7 @@
 
 import { isPatientTokenUsable, PATIENT_LOGIN_RETURN_KEY, paymentLoginReturnPath, requestPatientLogin } from "@/lib/pedir/session";
 import { hasAdsSignup } from "@/lib/marketing/adsLanding";
+import { cudQuery } from "@/lib/pedir/cudRequest";
 import TeleconsultaDeviceModal from "./TeleconsultaDeviceModal";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -71,7 +72,8 @@ export default function PedirHome() {
   const wantsHome = intent === "domicilio";
   const childIntent = params.get("pediatria") === "1";
   const fromAds = wantsTeleconsulta && params.get("origen") === "ads";
-  const intentQuery = wantsTeleconsulta || wantsHome ? `?intencion=${intent}${childIntent ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}` : "";
+  const reasonQuery = wantsHome ? cudQuery(params) : "";
+  const intentQuery = wantsTeleconsulta || wantsHome ? `?intencion=${intent}${childIntent ? "&pediatria=1" : ""}${fromAds ? "&origen=ads" : ""}${reasonQuery}` : "";
   const profileRoute = `/pedir/perfil${intentQuery}`;
   const registerRoute = `/registro/paciente/email${intentQuery}`;
   const [deviceModalOpen, setDeviceModalOpen] = useState(false);
@@ -158,11 +160,11 @@ export default function PedirHome() {
         setTelePediatricaPendiente(childIntent);
         setDeviceModalOpen(true);
       } else if (wantsHome && user.perfil_completo && isPatientTokenUsable(user.access_token)) {
-        router.replace("/pedir/filtro?tipo=medico" + (childIntent ? "&pediatria=1" : ""));
+        router.replace("/pedir/filtro?tipo=medico" + (childIntent ? "&pediatria=1" : "") + reasonQuery);
       }
     });
     return () => { cancelado = true; };
-  }, [user, router, wantsTeleconsulta, wantsHome, childIntent]);
+  }, [user, router, wantsTeleconsulta, wantsHome, childIntent, reasonQuery]);
 
   useEffect(() => {
     if (!PATIENT_REFERRALS_ENABLED || !user?.access_token) { setReferralSummary(null); return; }

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
+import { cudQuery } from "@/lib/pedir/cudRequest";
 
 const PREGUNTA_ICONS = [
   { id: 0, icon: Wind,     color: "#38D7D2" },
@@ -148,7 +149,7 @@ export default function FiltroScreen() {
           )}
 
           <button
-            onClick={() => todasNo && router.push(`/pedir/solicitar?tipo=${tipo}${pediatria ? "&pediatria=1" : ""}${params.get("recipient") === "other" ? "&recipient=other" : ""}`)}
+            onClick={() => todasNo && router.push(`/pedir/solicitar?tipo=${tipo}${pediatria ? "&pediatria=1" : ""}${params.get("recipient") === "other" ? "&recipient=other" : ""}${tipo === "medico" ? cudQuery(params) : ""}`)}
             disabled={!todasNo}
             style={{
               width: "100%", padding: "17px", borderRadius: 18, border: "none",

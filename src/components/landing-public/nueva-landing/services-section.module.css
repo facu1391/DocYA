@@ -10,6 +10,10 @@
 .action { grid-area: action; align-self: start; }
 .reverse { grid-template-areas: "phone copy" "phone action"; }
 .documents { grid-template-areas: "copy phone"; grid-template-rows: auto; }
+.careCard { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 28px 32px; border: 1px solid #18494c26; border-radius: 16px; background: #fff; }
+.careCard h3 { font-size: 22px; line-height: 1.3; margin: 0; }
+.careCard p { max-width: 620px; color: #4b666d; font-size: 15px; line-height: 1.7; margin: 10px 0 0; }
+.careCard a { flex-shrink: 0; }
 .documents .copy { align-self: center; }
 .documentLinks { list-style: none; display: grid; gap: 10px; margin: 24px 0 0; padding: 0; }
 .documentLinks a { display: inline-flex; gap: 12px; align-items: center; color: #087c72; font-size: 14px; font-weight: 500; text-decoration: none; }
@@ -28,4 +32,5 @@
   .copy p { font-size: 14px; line-height: 1.7; margin-top: 14px; }
   .phone img { height: 390px; max-width: 100%; }
   .documentLinks { margin-top: 20px; }
+  .careCard { flex-direction: column; align-items: stretch; gap: 20px; padding: 22px 20px; }
 }
