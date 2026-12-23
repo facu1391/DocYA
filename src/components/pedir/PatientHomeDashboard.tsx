@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Baby, ChevronRight, ClipboardPlus, FileText, Gift, HeartPulse, Home, Stethoscope, UserRound, Video } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { PatientReferralSummary } from "@/lib/pedir/patientReferrals";
+import PatientAvatar from "./PatientAvatar";
 import PatientServiceGuide from "./PatientServiceGuide";
 import styles from "./PatientHomeDashboard.module.css";
 import shimmer from "./TextShimmer.module.css";
@@ -12,6 +13,7 @@ import shimmer from "./TextShimmer.module.css";
 type Service = "medico" | "enfermero" | "teleconsulta";
 type Props = {
   name: string;
+  photo?: string;
   dark: boolean;
   locale: "es" | "en";
   prices: Partial<Record<Service, { monto: number }>>;
@@ -25,7 +27,7 @@ type Props = {
   help: ReactNode;
 };
 
-export default function PatientHomeDashboard({ name, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, assistant, help }: Props) {
+export default function PatientHomeDashboard({ name, photo, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, assistant, help }: Props) {
   const es = locale === "es";
   const [pediatricsOpen, setPediatricsOpen] = useState(false);
   const money = (amount?: number) => amount ? `$${amount.toLocaleString("es-AR")}` : pricesLoading ? (es ? "Consultando…" : "Loading…") : (es ? "Ver tarifa al solicitar" : "Check price when requesting");
@@ -49,9 +51,12 @@ export default function PatientHomeDashboard({ name, dark, locale, prices, price
 
   return <div className={styles.dashboard} style={vars}>
     <section className={styles.intro} aria-labelledby="patient-welcome">
-      <div className={styles.welcome}>
-        <h1 id="patient-welcome">{es ? `Hola, ${name}` : `Hi, ${name}`}</h1>
-        <p>{es ? "¿Qué necesitás hoy?" : "What do you need today?"}</p>
+      <div className={styles.greeting}>
+        <PatientAvatar name={name} photo={photo} label={es ? "Ver mi perfil" : "View my profile"} />
+        <div className={styles.welcome}>
+          <h1 id="patient-welcome">{es ? `Hola, ${name}` : `Hi, ${name}`}</h1>
+          <p>{es ? "¿Qué necesitás hoy?" : "What do you need today?"}</p>
+        </div>
       </div>
       {credential}
     </section>

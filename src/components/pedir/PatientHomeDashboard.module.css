@@ -1,6 +1,7 @@
 .dashboard { display: grid; gap: 24px; padding: 28px 0 30px; color: var(--home-text); }
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .intro > :nth-child(2) { flex: 0 1 372px; }
+.greeting { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .welcome { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .welcome h1 { margin: 0; color: var(--home-accent); font-size: clamp(27px, 3vw, 36px); line-height: 1.2; letter-spacing: -.7px; font-weight: 750; }
 .welcome > p:last-child { margin: 0; font-size: 17px; color: var(--home-muted); }
@@ -50,6 +51,7 @@
   .dashboard { gap: 20px; padding-top: 24px; }
   .intro { flex-direction: column; align-items: stretch; gap: 14px; }
   .intro > :nth-child(2) { flex: none; }
+  .greeting { gap: 13px; }
   .sectionHeading { gap: 5px; margin-bottom: 12px; }
   .sectionHeading h2 { font-size: 18px; }
   .sectionHeading > span { font-size: 11px; }

@@ -20,6 +20,7 @@ import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
 import { leerPagoPendienteLocal, recuperarConsultaPendienteGlobal } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, type PatientReferralSummary } from "@/lib/pedir/patientReferrals";
+import { patientPhotoUrl } from "@/lib/pedir/patientPhoto";
 import PatientCredential from "./PatientCredential";
 import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
@@ -36,7 +37,7 @@ const APPLE_SERVICE_ID = process.env.NEXT_PUBLIC_APPLE_SERVICE_ID || "com.docya.
 const CHRISTMAS_LOGO_START = Date.parse("2026-12-01T00:00:00-03:00");
 const CHRISTMAS_LOGO_END = Date.parse("2027-01-01T00:00:00-03:00");
 
-type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean; access_token?: string };
+type PedirUser = { id: string; full_name: string; email: string; perfil_completo: boolean; access_token?: string; foto_url?: string };
 type AppleWin = Window & { AppleID?: { auth?: { init: (c: object) => void; signIn: () => Promise<{ authorization: { id_token: string }; user?: { name?: { firstName?: string; lastName?: string }; email?: string } }> } } };
 type GoogleWin = Window & { google?: { accounts?: { id?: { initialize: (c: object) => void; renderButton: (el: HTMLElement, opts: object) => void } } } };
 type ServicioId = "medico" | "teleconsulta" | "enfermero";
@@ -244,7 +245,7 @@ export default function PedirHome() {
       const u: PedirUser = {
         id: String(data.user?.id ?? ""), full_name: data.user?.full_name ?? "Usuario",
         email: data.user?.email ?? "", perfil_completo: data.perfil_completo ?? data.user?.perfil_completo ?? false,
-        access_token: data.access_token,
+        access_token: data.access_token, foto_url: patientPhotoUrl(data.user?.foto_url),
       };
       if (saveUser(u)) return;
       notify(t.pedir.bienvenido);
@@ -272,7 +273,7 @@ export default function PedirHome() {
         full_name: data.user?.full_name ?? data.full_name ?? "Usuario",
         email: data.user?.email ?? emailLogin.trim(),
         perfil_completo: data.perfil_completo ?? data.user?.perfil_completo ?? false,
-        access_token: data.access_token,
+        access_token: data.access_token, foto_url: patientPhotoUrl(data.user?.foto_url),
       };
       if (!u.id || !u.access_token) throw new Error(locale === "es" ? "La respuesta de acceso no fue válida." : "The sign-in response was invalid.");
       setPasswordLogin("");
@@ -341,7 +342,7 @@ export default function PedirHome() {
       const u: PedirUser = {
         id: String(data.user?.id ?? ""), full_name: data.user?.full_name ?? fullName ?? "Usuario",
         email: data.user?.email ?? "", perfil_completo: data.perfil_completo ?? data.user?.perfil_completo ?? false,
-        access_token: data.access_token,
+        access_token: data.access_token, foto_url: patientPhotoUrl(data.user?.foto_url),
       };
       if (saveUser(u)) return;
       notify(t.pedir.bienvenido);
@@ -440,6 +441,7 @@ export default function PedirHome() {
               <WhatsappNoticePreference token={user.perfil_completo ? user.access_token : undefined} />
               <PatientHomeDashboard
                 name={user.full_name.split(" ")[0]}
+                photo={user.foto_url}
                 dark={dark}
                 locale={locale}
                 prices={precios}
