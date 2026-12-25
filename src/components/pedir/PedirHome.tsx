@@ -21,6 +21,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { leerPagoPendienteLocal, recuperarConsultaPendienteGlobal } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, type PatientReferralSummary } from "@/lib/pedir/patientReferrals";
 import { patientPhotoUrl } from "@/lib/pedir/patientPhoto";
+import { AppStoreBadges } from "./PatientAppCard";
 import PatientCredential from "./PatientCredential";
 import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
@@ -549,6 +550,10 @@ export default function PedirHome() {
                     <button type="button" className="pedir-access-button" onClick={() => setEmailView(true)}>
                       {locale === "es" ? "Ya tengo cuenta" : "I already have an account"}
                     </button>
+                    <div className="pedir-access-app">
+                      <p>{locale === "es" ? "O pedilo desde la app DocYa" : "Or request it from the DocYa app"}</p>
+                      <AppStoreBadges download={locale === "es" ? "Descargar DocYa en" : "Download DocYa on"} />
+                    </div>
                     {offersWhatsapp && whatsappUrl && (
                       <a className="pedir-whatsapp-order" target="_blank" rel="noopener noreferrer"
                         href={`${whatsappUrl}?text=${encodeURIComponent(locale === "es" ? "Hola, quiero hacer una consulta con un médico." : "Hello, I would like to see a doctor.")}`}>
@@ -641,6 +646,8 @@ export default function PedirHome() {
         .pedir-whatsapp-order span { display: grid; gap: 3px; }
         .pedir-whatsapp-order strong { font-size: 20px; line-height: 1.25; }
         .pedir-whatsapp-order small { font-size: 16px; line-height: 1.35; }
+        .pedir-access-app { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }
+        .pedir-access-app p { margin: 0; font-size: 18px; font-weight: 700; text-align: center; }
         .pedir-access-note { margin: -2px 0 6px; text-align: center; font-size: 17px; line-height: 1.4; }
         .pedir-google { min-height: 52px; display: flex; position: relative; align-items: center; justify-content: center; }
         .pedir-google > [role=status] { position: absolute; }

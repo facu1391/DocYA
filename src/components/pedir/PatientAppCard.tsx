@@ -21,6 +21,19 @@ const STORES = [
   },
 ];
 
+export function AppStoreBadges({ download }: { download: string }) {
+  return (
+    <div className={styles.stores}>
+      {STORES.map(store => (
+        <a key={store.name} href={store.url} target="_blank" rel="noopener noreferrer"
+          aria-label={`${download} ${store.name}`}>
+          <Image src={store.badge} alt={store.name} width={store.width} height={44} unoptimized />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export default function PatientAppCard({
   variant,
   nursing = false,
@@ -70,14 +83,7 @@ export default function PatientAppCard({
         </div>
       </div>
       <p className={styles.description} style={{ color: muted }}>{copy.description}</p>
-      <div className={styles.stores}>
-        {STORES.map(store => (
-          <a key={store.name} href={store.url} target="_blank" rel="noopener noreferrer"
-            aria-label={`${copy.download} ${store.name}`}>
-            <Image src={store.badge} alt={store.name} width={store.width} height={44} unoptimized />
-          </a>
-        ))}
-      </div>
+      <AppStoreBadges download={copy.download} />
       <p className={styles.account} style={{ color: muted }}>{copy.account}</p>
     </section>
   );
