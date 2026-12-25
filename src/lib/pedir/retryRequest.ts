@@ -27,7 +27,7 @@ export type RetryRequestDraft = {
 };
 
 export type RetryRequestHandoff = RetryRequestDraft & {
-  targetType: RetryService;
+  targetType: RetryRequestDraft["tipo"];
   previousPaymentStatus: string;
 };
 
@@ -53,6 +53,9 @@ export function clearRetryDraft(): void {
 
 export function paymentStatusMessage(status: string, method: string): string {
   const normalized = status.trim().toLowerCase();
+  if (normalized === "qr_unpaid") {
+    return "Cancelamos el pago con Mercado Pago y no se te cobró nada. Tus datos quedaron guardados.";
+  }
   if (normalized === "refunded") {
     return "El pago de tu consulta anterior fue reintegrado. La acreditación puede demorar según tu medio de pago. Para iniciar una nueva búsqueda, deberás realizar un nuevo pago.";
   }

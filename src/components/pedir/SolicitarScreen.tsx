@@ -156,16 +156,20 @@ export default function SolicitarScreen() {
     enfermero:    { label: t.solicitar.tipos.enfermeria,  ...TIPO_ICONS.enfermero },
   };
 
+  // Cobrar con dinero en cuenta o débito cuesta mucho menos que con tarjeta en la web.
+  const priorizarQr = tipo === "teleconsulta" && locale === "es" && qrEnabled;
+
   const METODOS: { id: MetodoPago; icon: typeof CreditCard; label: string; sub: string }[] = [
     { id: "transferencia", icon: Landmark, label: "Transferencia bancaria", sub: "Pago rápido y seguro" },
-    { id: "tarjeta", icon: CreditCard, label: "Tarjeta de crédito/débito", sub: t.solicitar.metodos.tarjetaSub },
-    ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "Mercado Pago", sub: locale === "es" ? "Continuá al botón de pago" : "Continue to the payment button" }] : []),
+    { id: "tarjeta", icon: CreditCard, label: "Tarjeta de crédito/débito", sub: priorizarQr ? "Si no usás Mercado Pago" : t.solicitar.metodos.tarjetaSub },
+    ...(qrEnabled ? [{ id: "qr_mp" as const, icon: QrCode, label: "Mercado Pago", sub: locale === "es" ? "Con tu dinero en cuenta o tarjeta de débito" : "Continue to the payment button" }] : []),
     ...(paypalEnabled && tipo === "teleconsulta" ? [{ id: "paypal" as const, icon: Wallet, label: t.paypalCheckout.label, sub: t.paypalCheckout.option }] : []),
     { id: "efectivo", icon: Banknote,   label: t.solicitar.metodos.efectivoTitle, sub: t.solicitar.metodos.efectivoSub },
   ];
 
   const METODOS_ONLINE = METODOS.filter(m => m.id !== "efectivo");
-  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta" || m.id === "paypal");
+  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta" || m.id === "paypal")
+    .sort((a, b) => priorizarQr ? Number(b.id === "qr_mp") - Number(a.id === "qr_mp") : 0);
   const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "transferencia");
 
   const cfg = TIPO_CONFIG[tipo] ?? TIPO_CONFIG.medico;
@@ -197,6 +201,7 @@ export default function SolicitarScreen() {
   const [nuevoFamiliar, setNuevoFamiliar] = useState(familiarVacio);
   const [guardandoFamiliar, setGuardandoFamiliar] = useState(false);
   const [metodoPago, setMetodoPago] = useState<MetodoPago>(tipo === "teleconsulta" ? "tarjeta" : "efectivo");
+  const metodoElegido = useRef(false);
   const [otrosMediosAbiertos, setOtrosMediosAbiertos] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
@@ -268,6 +273,7 @@ export default function SolicitarScreen() {
       setPacienteMenorSexo(handoff.pacienteMenorSexo ?? "");
       setResponsableVinculo(handoff.responsableVinculo ?? "");
       const previousMethod = handoff.metodoPago;
+      metodoElegido.current = previousMethod === "tarjeta";
       setMetodoPago(previousMethod === "transferencia" || previousMethod === "transfer_credit_available"
         ? "transferencia"
         : previousMethod === "efectivo" && tipo !== "teleconsulta" ? "efectivo" : "tarjeta");
@@ -408,6 +414,12 @@ export default function SolicitarScreen() {
   useEffect(() => {
     if (!permiteEfectivo && metodoPago === "efectivo") setMetodoPago("tarjeta");
   }, [permiteEfectivo, metodoPago]);
+
+  useEffect(() => {
+    if (tipo !== "teleconsulta" || metodoElegido.current || qrAttempt.current) return;
+    const preferido = priorizarQr ? "qr_mp" : "tarjeta";
+    setMetodoPago(actual => actual === "tarjeta" || actual === "qr_mp" ? preferido : actual);
+  }, [tipo, priorizarQr, retryReady]);
 
   useEffect(() => {
     let alive = true;
@@ -863,13 +875,14 @@ export default function SolicitarScreen() {
       return;
     }
     setPaymentIssue(null);
+    metodoElegido.current = true;
     setMetodoPago(metodo);
     if (metodo === "saldo_mp" || metodo === "transferencia") setOtrosMediosAbiertos(true);
   };
 
   const renderMetodoOnline = (m: typeof METODOS_ONLINE[number]) => {
     const selected = metodoPago === m.id;
-    const recommended = m.id === "qr_mp" && !permiteEfectivo;
+    const recommended = m.id === "qr_mp" && priorizarQr;
     const IconPago = m.icon;
 
     return (
@@ -1231,7 +1244,7 @@ export default function SolicitarScreen() {
                   {paymentIssue.action === "card" && <button type="button" className="underline underline-offset-4" onClick={() => seleccionarMetodoPago("tarjeta")}>Elegir tarjeta</button>}
                 </div>
               )}
-              {metodoPago === "qr_mp" && <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg, lineHeight: 1.5 }}>Se prepara un cobro por {formatPesos(checkoutAmount)}. El pago se confirma antes de buscar un profesional. Si nadie acepta, te devolvemos el importe.</div>}
+              {metodoPago === "qr_mp" && <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg, lineHeight: 1.5 }}>Se prepara un cobro por {formatPesos(checkoutAmount)}. El pago se confirma antes de buscar un profesional. Si nadie acepta, te devolvemos el importe.{priorizarQr && <><br /><strong>¿No tenés Mercado Pago?</strong> Elegí la opción de tarjeta.</>}</div>}
               {metodoPago === "paypal" && <p style={{ color: muted, lineHeight: 1.6 }}>{t.paypalCheckout.before}</p>}
               {metodoPago !== "efectivo" && metodoPago !== "transferencia" && metodoPago !== "referral_voucher" && metodoPago !== "qr_mp" && metodoPago !== "paypal" && (
                 <div style={{ borderRadius: 18, border: `1px solid ${border}`, background: inputBg, padding: "18px 16px", display: "flex", flexDirection: "column", gap: 14 }}>
