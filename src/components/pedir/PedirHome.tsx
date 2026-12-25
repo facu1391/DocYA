@@ -198,6 +198,14 @@ export default function PedirHome() {
     return () => { alive = false; };
   }, []);
 
+  // Fondo claro para quien entra por primera vez; el botón de tema sigue mandando.
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem("theme") && !localStorage.getItem("pedir_user")) setTheme("light");
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // El asistente solo toma teleconsultas para la persona adulta que escribe.
   const offersWhatsapp = !wantsHome && !childIntent;
   useEffect(() => {
@@ -633,7 +641,7 @@ export default function PedirHome() {
         @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
         .pedir-access-options { display: grid; gap: 10px; }
         .pedir-whatsapp-order { min-height: 92px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
-        .pedir-whatsapp-order > :global(svg) { flex-shrink: 0; }
+        .pedir-whatsapp-order > svg { flex-shrink: 0; }
         .pedir-whatsapp-order span { display: grid; gap: 3px; }
         .pedir-whatsapp-order strong { font-size: 21px; line-height: 1.25; }
         .pedir-whatsapp-order small { font-size: 16px; line-height: 1.35; }
