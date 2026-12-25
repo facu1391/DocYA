@@ -95,8 +95,8 @@ export default function PedirHome() {
   };
   const googleRef = useRef<HTMLDivElement | null>(null);
   const googleInitialized = useRef(false);
-  // undefined: consultando. null: el asistente no está abierto y no se ofrece.
-  const [whatsappUrl, setWhatsappUrl] = useState<string | null | undefined>(undefined);
+  // Sin enlace, el asistente no está abierto y no se ofrece.
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [appleDevice, setAppleDevice] = useState(false);
   const [emailView, setEmailView] = useState(params.get("acceso") === "email");
   const [showPassword, setShowPassword] = useState(false);
@@ -536,20 +536,6 @@ export default function PedirHome() {
                 </p>
                 {!emailView ? (
                   <div className="pedir-access-options">
-                    {offersWhatsapp && whatsappUrl === undefined && <div className="pedir-whatsapp-order" aria-hidden="true" style={{ visibility: "hidden" }} />}
-                    {offersWhatsapp && whatsappUrl && (
-                      <>
-                        <a className="pedir-whatsapp-order" target="_blank" rel="noopener noreferrer"
-                          href={`${whatsappUrl}?text=${encodeURIComponent(locale === "es" ? "Hola, quiero hacer una consulta con un médico." : "Hello, I would like to see a doctor.")}`}>
-                          <FaWhatsapp size={32} aria-hidden="true" />
-                          <span>
-                            <strong>{locale === "es" ? "Pedir por WhatsApp" : "Request on WhatsApp"}</strong>
-                            <small>{locale === "es" ? "Videollamada con un médico. Escribí o mandá un audio, sin crear una cuenta." : "Video call with a doctor. Send a text or voice message, no account needed."}</small>
-                          </span>
-                        </a>
-                        <p className="pedir-access-divider">{locale === "es" ? "O pedilo desde acá" : "Or request it here"}</p>
-                      </>
-                    )}
                     <div className="pedir-google">
                       <div ref={googleRef} style={{ visibility: googleBusy ? "hidden" : "visible", width: "100%", colorScheme: "light" }} />
                       {googleBusy && <span role="status">{t.pedir.verificando}</span>}
@@ -563,6 +549,16 @@ export default function PedirHome() {
                     <button type="button" className="pedir-access-button" onClick={() => setEmailView(true)}>
                       {locale === "es" ? "Ya tengo cuenta" : "I already have an account"}
                     </button>
+                    {offersWhatsapp && whatsappUrl && (
+                      <a className="pedir-whatsapp-order" target="_blank" rel="noopener noreferrer"
+                        href={`${whatsappUrl}?text=${encodeURIComponent(locale === "es" ? "Hola, quiero hacer una consulta con un médico." : "Hello, I would like to see a doctor.")}`}>
+                        <FaWhatsapp size={32} aria-hidden="true" />
+                        <span>
+                          <strong>{locale === "es" ? "¿Te resulta difícil? Pedilo por WhatsApp" : "Finding it hard? Request on WhatsApp"}</strong>
+                          <small>{locale === "es" ? "Videollamada con un médico. Escribí o mandá un audio, sin crear una cuenta." : "Video call with a doctor. Send a text or voice message, no account needed."}</small>
+                        </span>
+                      </a>
+                    )}
                   </div>
                 ) : (
                   <form onSubmit={handleEmailLogin} className="pedir-access-options">
@@ -594,7 +590,7 @@ export default function PedirHome() {
                 )}
                 <div className="pedir-access-support">
                   <a href="https://wa.me/5491168700607" target="_blank" rel="noopener noreferrer">
-                    <FaWhatsapp aria-hidden="true" /> {locale === "es" ? "¿Te ayudamos? Hablá con una persona" : "Need help? Talk to a person"}
+                    <FaWhatsapp aria-hidden="true" /> {locale === "es" ? "Hablá con una persona" : "Talk to a person"}
                   </a>
                   <p><ShieldCheck size={18} aria-hidden="true" /> {locale === "es" ? "Tus datos están protegidos" : "Your data is protected"}</p>
                 </div>
@@ -640,10 +636,10 @@ export default function PedirHome() {
         .pedir-access-intro { text-align: center; font-size: 19px; margin: 0 0 20px; }
         @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
         .pedir-access-options { display: grid; gap: 10px; }
-        .pedir-whatsapp-order { min-height: 92px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
+        .pedir-whatsapp-order { min-height: 92px; margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
         .pedir-whatsapp-order > svg { flex-shrink: 0; }
         .pedir-whatsapp-order span { display: grid; gap: 3px; }
-        .pedir-whatsapp-order strong { font-size: 21px; line-height: 1.25; }
+        .pedir-whatsapp-order strong { font-size: 20px; line-height: 1.25; }
         .pedir-whatsapp-order small { font-size: 16px; line-height: 1.35; }
         .pedir-access-note { margin: -2px 0 6px; text-align: center; font-size: 17px; line-height: 1.4; }
         .pedir-google { min-height: 52px; display: flex; position: relative; align-items: center; justify-content: center; }
@@ -652,10 +648,9 @@ export default function PedirHome() {
         .pedir-access-primary { background: #28d2c4; color: #032523; }
         .pedir-apple { background: #161f2c; color: #fff; border-color: #526276; }
         .pedir-access-button:disabled { cursor: wait; opacity: .65; }
-        .pedir-access-divider { margin: 4px 0; text-align: center; font-size: 17px; }
         .pedir-access-support { margin-top: 20px; padding-top: 10px; border-top: 1px solid rgba(0,150,137,.3); }
         .pedir-access-support a, .pedir-access-support p { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; text-align: center; }
-        .pedir-access-support a { min-height: 54px; padding: 8px 12px; border: 1px solid #25a85c; border-radius: 12px; color: inherit; font-size: 18px; font-weight: 700; text-decoration: none; }
+        .pedir-access-support a { min-height: 48px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
         .pedir-access-support p { margin: 4px 0 0; }
         .pedir-access-field { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
         .pedir-access-field input { width: 100%; min-height: 54px; border: 1px solid rgba(0,150,137,.6); border-radius: 12px; background: transparent; color: inherit; padding: 10px 12px; font-size: 16px; }
