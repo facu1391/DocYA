@@ -29,6 +29,7 @@ export default function Footer({ audience, locale }: { audience?: "public" | "pr
     pathname.startsWith("/cobertura") ||
     pathname.startsWith("/medico-a-domicilio") ||
     pathname.startsWith("/medico-online") ||
+    pathname === "/medico-por-whatsapp" ||
     pathname.startsWith("/teleconsulta") ||
     pathname.startsWith("/receta-medica-online") ||
     pathname.startsWith("/certificado-medico-online") ||
@@ -129,6 +130,7 @@ export default function Footer({ audience, locale }: { audience?: "public" | "pr
                       <h4 className={sectionTitleCls}>Servicios</h4>
                       <ul className="mt-3 flex flex-wrap justify-center gap-2 text-sm md:block md:space-y-2">
                         <li><Link href="/medico-a-domicilio-caba" className={chipLinkCls}>Médico a domicilio en CABA</Link></li>
+                        <li><Link href="/medico-por-whatsapp" className={chipLinkCls}>Médico por WhatsApp</Link></li>
                         <li><Link href="/medico-a-domicilio-para-cud" className={chipLinkCls}>Documentación médica para CUD</Link></li>
                         <li><Link href="/certificado-medico-online" className={chipLinkCls}>Certificados médicos</Link></li>
                       </ul>

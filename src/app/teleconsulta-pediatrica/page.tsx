@@ -192,6 +192,7 @@ export default function TeleconsultaPediatricaPage() {
       <RelatedLinks
         title="Otras formas de atención e información útil"
         links={[
+          { label: "Médico por WhatsApp", href: "/medico-por-whatsapp", description: "Pedí la videollamada desde un chat" },
           {
             label: "Pediatra a domicilio",
             href: "/pediatra-a-domicilio",

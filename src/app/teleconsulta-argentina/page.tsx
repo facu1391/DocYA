@@ -174,6 +174,7 @@ export default function TeleconsultaArgentinaPage() {
           { label: "Médico online antes de viajar", href: "/teleconsulta-aeropuerto", description: "Ezeiza, Aeroparque o en escala" },
           { label: "Teleconsulta médica online", href: "/teleconsulta", description: "Cómo funciona el servicio" },
           { label: "Teleconsulta las 24 horas", href: "/teleconsulta-24-horas", description: "Disponible a cualquier hora" },
+          { label: "Médico por WhatsApp", href: "/medico-por-whatsapp", description: "Pedí la videollamada desde un chat" },
           { label: "Receta médica online", href: "/receta-medica-online", description: "Recetas digitales válidas" },
           { label: "Certificado médico online", href: "/certificado-medico-online", description: "Laboral, escolar o de reposo" },
           { label: "Contacto", href: "/contacto", description: "¿Tenés otra duda? Escribinos" },

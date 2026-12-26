@@ -11,6 +11,7 @@ DocYa conecta pacientes con médicos y enfermeros/as verificados para consultas 
 
 ## Páginas principales
 - [Inicio](https://www.docya.com.ar/): qué es DocYa, cómo funciona, cobertura y precios.
+- [Médico por WhatsApp](https://www.docya.com.ar/medico-por-whatsapp): pedido por chat con la asistente virtual de DocYa; la consulta es por videollamada con un médico matriculado, en toda Argentina.
 - [Preguntas frecuentes](https://www.docya.com.ar/faqs): dudas sobre pagos y disponibilidad para profesionales.
 - [Contacto](https://www.docya.com.ar/contacto): canales de contacto directo.
 - [Descargas](https://www.docya.com.ar/descargas): apps para pacientes y profesionales.

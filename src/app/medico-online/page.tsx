@@ -159,6 +159,7 @@ export default function MedicoOnlinePage() {
         title="Elegí la opción que necesitás"
         links={[
           { label: "Teleconsulta particular", href: "/teleconsulta-particular", description: "Pago particular, sin obra social" },
+          { label: "Médico por WhatsApp", href: "/medico-por-whatsapp", description: "Pedí la videollamada desde un chat" },
           { label: "Atención online según disponibilidad", href: "/teleconsulta-24-horas", description: "Consultas nocturnas, fines de semana y feriados" },
           { label: "Cobertura nacional", href: "/teleconsulta-argentina", description: "Médico online en todas las provincias" },
           { label: "Consulta por videollamada", href: "/teleconsulta", description: "Cómo funciona la modalidad" },

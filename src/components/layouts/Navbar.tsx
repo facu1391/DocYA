@@ -23,7 +23,7 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname() ?? "";
   const isVision = pathname === "/vision";
-  const homeAnchor = isVision || pathname === "/precios" || pathname === "/teleconsulta/video" || CUD_PATHS.includes(pathname) ? "/" : "";
+  const homeAnchor = isVision || pathname === "/precios" || pathname === "/medico-por-whatsapp" || pathname === "/teleconsulta/video" || CUD_PATHS.includes(pathname) ? "/" : "";
   const searchParams = useSearchParams();
   const router = useRouter();
 
