@@ -237,6 +237,10 @@ export default function MisGanancias() {
                 <div className={styles.what}>
                   <strong>{item.tipo === "teleconsulta" ? "Teleconsulta" : "A domicilio"}{item.hibrida && (covered ? " híbrida" : " híbrida extra")}</strong>
                   <small>{date(item.fecha)} · Consulta #{item.consulta_id} · {methods[item.metodo_pago] || item.metodo_pago}</small>
+                  {item.paciente && <span className={styles.patient}><b>{item.paciente}</b>{item.edad != null && `, ${item.edad} ${item.edad === 1 ? "año" : "años"}`}{item.tipo === "domicilio" && item.localidad && ` · ${item.localidad}`}</span>}
+                  {item.motivo && (item.motivo.length > 160
+                    ? <details className={styles.reason}><summary><span>Motivo: {item.motivo}</span><u>Ver completo</u></summary></details>
+                    : <span className={styles.reason}>Motivo: {item.motivo}</span>)}
                   {item.estado !== "en_revision" && plain && <small>El paciente pagó {amount(item.pagado_paciente)} · DocYa {amount(Number(item.comision) + Number(item.cargo_gestion))}
                     {Number(item.cargo_gestion) > 0 && ` (comisión ${amount(item.comision)} + gestión ${amount(item.cargo_gestion)})`}</small>}
                   {item.estado === "comision_a_descontar" && <small>Se descuentan {amount(Math.abs(Number(item.pendiente)))} de tu saldo</small>}

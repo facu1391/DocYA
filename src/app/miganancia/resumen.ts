@@ -15,6 +15,10 @@ export type Movement = {
   pendiente: number | string;
   estado: "por_cobrar" | "pago_en_proceso" | "pagada" | "incluida_en_fijo" | "cobrada_efectivo" | "comision_a_descontar" | "saldada_antes" | "en_revision";
   pagado_el: string | null;
+  paciente?: string | null;
+  edad?: number | null;
+  motivo?: string | null;
+  localidad?: string | null;
 };
 export type Period = "semana" | "mes" | "todo";
 export type StatusFilter = "todas" | "por_cobrar" | "teleconsultas" | "hibridas" | "domicilio" | "efectivo";
