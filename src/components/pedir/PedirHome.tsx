@@ -27,7 +27,7 @@ import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import WhatsappNoticePreference from "./WhatsappNoticePreference";
 import WhatsappAccountOrder from "./WhatsappAccountOrder";
-import PedirAsistente from "./PedirAsistente";
+import { useWhatsappAssistant, whatsappOrderLink } from "@/lib/whatsapp-assistant";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
 const API = (process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
@@ -97,8 +97,6 @@ export default function PedirHome() {
   };
   const googleRef = useRef<HTMLDivElement | null>(null);
   const googleInitialized = useRef(false);
-  // Sin enlace, el asistente no está abierto y no se ofrece.
-  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [appleDevice, setAppleDevice] = useState(false);
   const [emailView, setEmailView] = useState(params.get("acceso") === "email");
   const [showPassword, setShowPassword] = useState(false);
@@ -210,18 +208,11 @@ export default function PedirHome() {
 
   // El asistente solo toma teleconsultas para la persona adulta que escribe.
   const offersWhatsapp = !wantsHome && !childIntent;
+  // Sin enlace, el asistente no está abierto y no se ofrece.
+  const whatsappUrl = useWhatsappAssistant(offersWhatsapp);
   useEffect(() => {
     setAppleDevice(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));
-    if (!offersWhatsapp) return;
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 5000);
-    fetch(`${API}/whatsapp/pedir`, { signal: controller.signal })
-      .then(res => (res.ok ? res.json() : null))
-      .then(data => setWhatsappUrl(typeof data?.url === "string" && data.url.startsWith("https://wa.me/") ? data.url : null))
-      .catch(() => setWhatsappUrl(null))
-      .finally(() => window.clearTimeout(timer));
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [offersWhatsapp]);
+  }, []);
 
   const saveUser = (u: PedirUser) => {
     localStorage.setItem("pedir_user", JSON.stringify(u));
@@ -493,19 +484,12 @@ export default function PedirHome() {
                 help={whatsappSupport}
                 credential={isPatientTokenUsable(user.access_token)
                   ? <PatientCredential key={user.id} token={user.access_token} locale={locale} dark={dark} /> : null}
-                whatsapp={whatsappUrl && isPatientTokenUsable(user.access_token)
+                whatsapp={offersWhatsapp && whatsappUrl && isPatientTokenUsable(user.access_token)
                   ? <WhatsappAccountOrder api={API} token={user.access_token} english={locale === "en"} canOrder={() => {
                       if (!checkAccess()) return false;
                       if (!user.perfil_completo) router.push("/pedir/perfil");
                       return user.perfil_completo;
                     }} /> : null}
-                assistant={
-                  <PedirAsistente apiUrl={API} locale={locale} dark={dark} muted={muted} text={text} border={border}
-                    onRequest={(service, _, child) => {
-                      if (service === "teleconsulta") startTeleconsulta(child);
-                      else if (checkAccess()) router.push("/pedir/filtro?tipo=medico" + (child ? "&pediatria=1" : ""));
-                    }} />
-                }
               />
 
               <p className="mb-6 text-center text-xs leading-relaxed" style={{ color: muted }}>{t.pedir.trustSummary}</p>
@@ -563,7 +547,7 @@ export default function PedirHome() {
                     </div>
                     {offersWhatsapp && whatsappUrl && (
                       <a className="pedir-whatsapp-order" target="_blank" rel="noopener noreferrer"
-                        href={`${whatsappUrl}?text=${encodeURIComponent(locale === "es" ? "Hola, quiero hacer una consulta con un médico." : "Hello, I would like to see a doctor.")}`}>
+                        href={whatsappOrderLink(whatsappUrl, locale === "en")}>
                         <FaWhatsapp size={32} aria-hidden="true" />
                         <span>
                           <strong>{locale === "es" ? "¿Te resulta difícil? Pedilo por WhatsApp" : "Finding it hard? Request on WhatsApp"}</strong>
@@ -705,7 +689,6 @@ export default function PedirHome() {
           .pedir-hero { grid-template-columns: 1fr; gap: 16px; padding: 24px 0 28px; }
           .wa-card { min-width: auto; width: 100%; }
           .pedir-help-options { width: 100%; }
-          .pedir-help-options :global(.pedir-ai-launcher) { width: 100%; }
           .pedir-documents-banner { min-height: 0; gap: 12px; padding: 16px; margin: -20px 0 28px; align-items: flex-start; }
           .pedir-documents-icon { width: 42px; height: 42px; border-radius: 13px; }
           .pedir-documents-banner p:first-child { font-size: 15px !important; }

@@ -23,12 +23,11 @@ type Props = {
   onService: (service: Service, pediatrics?: boolean) => void;
   onReferral: () => void;
   credential: ReactNode;
-  assistant: ReactNode;
   whatsapp: ReactNode;
   help: ReactNode;
 };
 
-export default function PatientHomeDashboard({ name, photo, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, assistant, whatsapp, help }: Props) {
+export default function PatientHomeDashboard({ name, photo, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, whatsapp, help }: Props) {
   const es = locale === "es";
   const [pediatricsOpen, setPediatricsOpen] = useState(false);
   const money = (amount?: number) => amount ? `$${amount.toLocaleString("es-AR")}` : pricesLoading ? (es ? "Consultando…" : "Loading…") : (es ? "Ver tarifa al solicitar" : "Check price when requesting");
@@ -62,7 +61,6 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
       {credential}
     </section>
 
-    {assistant}
     <section aria-labelledby="patient-services" id="servicios" className={styles.services}>
       <div className={styles.sectionHeading}><h2 id="patient-services">{es ? "Pedí atención" : "Request care"}</h2><span>{es ? "Tarifas en pesos argentinos" : "Prices in Argentine pesos"}</span></div>
       <div className={styles.grid}>

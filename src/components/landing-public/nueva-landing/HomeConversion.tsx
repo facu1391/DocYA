@@ -5,7 +5,7 @@ import Link from "next/link";
 import HomeVisitVideo from "./HomeVisitVideo";
 
 import PreciosSection from "./PreciosSection";
-import PublicAIChat from "./PublicAIChat";
+import WhatsAppOrderSection from "./WhatsAppOrderSection";
 import ServicesSection from "./ServicesSection";
 import { useI18n } from "@/lib/i18n/context";
 import styles from "./home-conversion.module.css";
@@ -60,7 +60,7 @@ export default function HomeConversion() {
         </video>
       </div>
     </section>
-    <PublicAIChat />
+    <WhatsAppOrderSection en={en} />
     <ServicesSection en={en} />
     <PreciosSection />
     <section id="cobertura" className={`${styles.section} ${styles.trustSection}`}>

@@ -24,7 +24,6 @@ import { guardarPagoPendiente, limpiarPagoPendiente, solicitarConsulta } from "@
 import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } from "@/lib/pedir/patientReferrals";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 import { createPatientFamilyMember, getPatientFamily, familyMemberAge, type PatientFamilyMember } from "@/lib/pedir/patientFamily";
-import { takeDraft } from "@/lib/chat-draft";
 import CudRequestNotice from "./CudRequestNotice";
 import { CUD_REASON_PREFILL, cudQuery, isCudRequest } from "@/lib/pedir/cudRequest";
 import { paymentStatusMessage, RETRY_REQUEST_HANDOFF_KEY, saveRetryDraft, type RetryRequestDraft, type RetryRequestHandoff } from "@/lib/pedir/retryRequest";
@@ -179,11 +178,6 @@ export default function SolicitarScreen() {
   const [user, setUser] = useState<PedirUser | null>(null);
   const cudRequest = tipo === "medico" && isCudRequest(params) && !retrySourceId && !repeatSource;
   const [motivo, setMotivo] = useState(cudRequest ? CUD_REASON_PREFILL : "");
-  useEffect(() => {
-    if (!user?.id) return;
-    const text = takeDraft(String(user.id), tipo);
-    if (text && !retrySourceId && !repetirConsultaId) setMotivo(current => current || text);
-  }, [user?.id, tipo, retrySourceId, repetirConsultaId]);
   const [direccion, setDireccion] = useState("");
   const [indicacionesDomicilio, setIndicacionesDomicilio] = useState("");
   const [lat, setLat] = useState<number | null>(null);
