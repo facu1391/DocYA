@@ -25,7 +25,7 @@ export default function WhatsAppOrderSection({ en }: { en: boolean }) {
             <h2 id="whatsapp-order-heading">{en ? "Feeling unwell and not sure what to do?" : "¿Te sentís mal y no sabés qué hacer?"}</h2>
             <p className={styles.orderDescription}>{closed
               ? (en ? "Request care and speak with a doctor by video call or at home." : "Pedí atención y hablá con un médico por videollamada o en tu casa.")
-              : (en ? "Send us a WhatsApp message and tell us what's wrong. We'll guide you step by step to a video call with a doctor, for you or your child." : "Escribinos por WhatsApp y contanos qué te pasa. Te ayudamos paso a paso a pedir una videollamada con un médico, para vos o para tus hijos.")}</p>
+              : (en ? "Send us a WhatsApp message and tell us what's wrong. We'll guide you step by step to a video call with a doctor, for you or someone in your family." : "Escribinos por WhatsApp y contanos qué te pasa. Te ayudamos paso a paso a pedir una videollamada con un médico, para vos o para alguien de tu familia.")}</p>
           </div>
           <div>
             {closed
