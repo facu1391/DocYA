@@ -81,7 +81,6 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
         })}
       </div>
       <p className={styles.priceNote}>{es ? "Confirmás la tarifa vigente antes de pagar o solicitar la atención." : "You confirm the current price before paying or requesting care."}</p>
-      {whatsapp}
     </section>
 
     <Link href="/pedir/consultas" className={styles.history}>
@@ -104,6 +103,7 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
         <small>{referralSummary ? referralSummary.available_rewards_count > 0 ? (es ? "Usala al solicitar tu próxima teleconsulta" : "Use it for your next online consultation") : (es ? `${referralSummary.progress_in_cycle} de ${referralSummary.referrals_per_reward} · Conocé tus beneficios` : `${referralSummary.progress_in_cycle} of ${referralSummary.referrals_per_reward} · View your benefits`) : (es ? "Conocé el programa de referidos de DocYa" : "Explore DocYa’s referral program")}</small></span><ChevronRight size={20} aria-hidden="true" />
     </button>}
 
+    {whatsapp}
     <nav className={styles.bottomNav} aria-label={es ? "Navegación de pacientes" : "Patient navigation"}>
       <Link href="/pedir" aria-current="page"><Home size={23} aria-hidden="true" /><span>{es ? "Inicio" : "Home"}</span></Link>
       <Link href="/pedir/consultas"><ClipboardPlus size={23} aria-hidden="true" /><span>{es ? "Mis consultas" : "My consultations"}</span></Link>

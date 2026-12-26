@@ -1,0 +1,13 @@
+.float { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 39; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 16px 7px 13px; border: 0; border-radius: 999px; background: #0f7a3d; color: #fff; font: inherit; text-align: left; box-shadow: 0 4px 14px #0005; cursor: pointer; transition: background-color .18s ease; }
+.float:hover { background: #0c6532; }
+.float:disabled { cursor: wait; opacity: .65; }
+.float:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.float svg { flex-shrink: 0; }
+.float span { display: grid; }
+.float strong { font-size: 14px; line-height: 1.3; }
+.float small { font-size: 12px; line-height: 1.3; }
+.error { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 39; max-width: 280px; margin: 0; padding: 10px 14px; border-radius: 10px; background: #7f1d1d; color: #fff; font-size: 14px; line-height: 1.45; }
+@media (min-width: 641px) {
+  .float { right: 24px; bottom: 24px; }
+  .error { right: 24px; bottom: 84px; }
+}

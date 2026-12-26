@@ -551,7 +551,7 @@ export default function PedirHome() {
                         <FaWhatsapp size={32} aria-hidden="true" />
                         <span>
                           <strong>{locale === "es" ? "¿Te resulta difícil? Pedilo por WhatsApp" : "Finding it hard? Request on WhatsApp"}</strong>
-                          <small>{locale === "es" ? "Videollamada con un médico. Escribí o mandá un audio, sin crear una cuenta." : "Video call with a doctor. Send a text or voice message, no account needed."}</small>
+                          <small>{locale === "es" ? "Te guía DocYa IA, nuestra asistente virtual, y la videollamada es con un médico. Escribí o mandá un audio, sin crear una cuenta." : "DocYa AI, our virtual assistant, guides you, and the video call is with a doctor. Text or voice message, no account needed."}</small>
                         </span>
                       </a>
                     )}
@@ -633,8 +633,6 @@ export default function PedirHome() {
         @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
         .pedir-access-options { display: grid; gap: 10px; }
         .pedir-whatsapp-order { min-height: 92px; margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
-        .pedir-whatsapp-account { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
-        .pedir-whatsapp-account:disabled { cursor: wait; opacity: .65; }
         .pedir-whatsapp-order > svg { flex-shrink: 0; }
         .pedir-whatsapp-order span { display: grid; gap: 3px; }
         .pedir-whatsapp-order strong { font-size: 20px; line-height: 1.25; }

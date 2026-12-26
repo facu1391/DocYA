@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
+import styles from "./WhatsappAccountOrder.module.css";
 
 /** Pide por WhatsApp con la cuenta abierta: el asistente ya sabe quién es. */
 export default function WhatsappAccountOrder({ api, token, english, canOrder }: {
@@ -34,14 +35,14 @@ export default function WhatsappAccountOrder({ api, token, english, canOrder }: 
 
   return (
     <>
-      <button type="button" className="pedir-whatsapp-order pedir-whatsapp-account" disabled={busy} onClick={() => void open()}>
-        <FaWhatsapp size={32} aria-hidden="true" />
+      <button type="button" className={styles.float} disabled={busy} onClick={() => void open()}>
+        <FaWhatsapp size={24} aria-hidden="true" />
         <span>
-          <strong>{english ? "Prefer WhatsApp? Request your video visit there" : "¿Preferís WhatsApp? Pedí tu teleconsulta por ahí"}</strong>
-          <small>{english ? "We already have your details, no need to type them again." : "Ya tenemos tus datos: no hace falta que los vuelvas a cargar."}</small>
+          <strong>{english ? "Request on WhatsApp" : "Pedir por WhatsApp"}</strong>
+          <small>{english ? "With DocYa AI, virtual assistant" : "Con DocYa IA, asistente virtual"}</small>
         </span>
       </button>
-      {error && <p role="alert" className="pedir-access-error">{english ? "We couldn't open WhatsApp. Please try again." : "No pudimos abrir WhatsApp. Probá de nuevo."}</p>}
+      {error && <p role="alert" className={styles.error}>{english ? "We couldn't open WhatsApp. Please try again." : "No pudimos abrir WhatsApp. Probá de nuevo."}</p>}
     </>
   );
 }

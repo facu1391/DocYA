@@ -32,6 +32,7 @@ export default function WhatsAppOrderSection({ en }: { en: boolean }) {
               ? <Link className={styles.homeButton} href="/pedir">{en ? "Request care" : "Solicitar atención"}</Link>
               : <>
                 <a className={styles.whatsappOrder} {...link}><FaWhatsapp size={26} aria-hidden="true" />{label}</a>
+                <p className={styles.orderNote}>{en ? "DocYa AI, our virtual assistant, will reply. Your visit is with a licensed doctor." : "Te responde DocYa IA, nuestra asistente virtual. La consulta es con un médico matriculado."}</p>
                 <p className={styles.small}>{en ? "Text or voice message · No account needed · 24 hours a day" : "Escribí o mandá un audio · Sin crear una cuenta · Las 24 horas"}</p>
                 <p className={styles.orderNote}>{en ? "Need a home visit, or care for a child? " : "¿Necesitás un médico a domicilio o es para un menor? "}<Link href="/pedir">{en ? "Request it on the website" : "Pedilo desde la web"}</Link></p>
               </>}
