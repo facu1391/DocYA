@@ -206,8 +206,8 @@ export default function PedirHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // El asistente solo toma teleconsultas para la persona adulta que escribe.
-  const offersWhatsapp = !wantsHome && !childIntent;
+  // El asistente solo toma teleconsultas, no visitas a domicilio.
+  const offersWhatsapp = !wantsHome;
   // Sin enlace, el asistente no está abierto y no se ofrece.
   const whatsappUrl = useWhatsappAssistant(offersWhatsapp);
   useEffect(() => {
