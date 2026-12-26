@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { Baby, ChevronRight, ClipboardPlus, FileText, Gift, HeartPulse, Home, Stethoscope, UserRound, Video } from "lucide-react";
+import { Baby, ChevronRight, ClipboardPlus, FileText, Gift, HeartPulse, Home, Stethoscope, Video } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { PatientReferralSummary } from "@/lib/pedir/patientReferrals";
 import PatientAvatar from "./PatientAvatar";
@@ -45,7 +45,6 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
     "--home-muted": dark ? "#a5b9bd" : "#586e76",
     "--home-accent": dark ? "#4fc8b8" : "#08796d",
     "--home-hover": dark ? "#14313a" : "#f4f9f8",
-    "--home-nav": dark ? "#081b23" : "#ffffff",
     "--home-glow-strength": dark ? "32%" : "15%",
   } as CSSProperties;
 
@@ -104,11 +103,6 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
     </button>}
 
     {whatsapp}
-    <nav className={styles.bottomNav} aria-label={es ? "Navegación de pacientes" : "Patient navigation"}>
-      <Link href="/pedir" aria-current="page"><Home size={23} aria-hidden="true" /><span>{es ? "Inicio" : "Home"}</span></Link>
-      <Link href="/pedir/consultas"><ClipboardPlus size={23} aria-hidden="true" /><span>{es ? "Mis consultas" : "My consultations"}</span></Link>
-      <Link href="/pedir/perfil"><UserRound size={23} aria-hidden="true" /><span>{es ? "Perfil" : "Profile"}</span></Link>
-    </nav>
 
     <Dialog open={pediatricsOpen} onOpenChange={setPediatricsOpen}>
       <DialogContent style={{ background: dark ? "#0c232b" : "#ffffff", color: dark ? "#e9f2f2" : "#142e35", borderColor: dark ? "#28414a" : "#d6e2e5", borderRadius: 22 }}>
