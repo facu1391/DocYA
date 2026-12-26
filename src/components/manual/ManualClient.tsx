@@ -385,7 +385,7 @@ export default function ManualClient() {
         <div className="flex flex-col items-center gap-3 pt-2">
           <p className="text-white/60 text-sm">¿Te quedó alguna duda?</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <a href="/faqs" className="btn-outline-primary h-10 px-4">
+            <a href="/faqs#profesionales" className="btn-outline-primary h-10 px-4">
               Ver FAQs
             </a>
             <a href="/contacto" className="btn-primary h-10 px-4">

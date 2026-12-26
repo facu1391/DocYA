@@ -4,9 +4,9 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import RelatedLinks from "@/components/seo/RelatedLinks";
 import WhatsAppCta from "@/components/seo/WhatsAppCta";
 import { buildFaqJsonLd, buildServiceJsonLd, SOCIAL_IMAGE, type FaqItem } from "@/lib/seo/schema";
+import { teleconsultaPrice } from "@/lib/seo/price";
 
 const PATH = "/medico-por-whatsapp";
-const API = (process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
 const DESCRIPTION =
   "Pedí un médico por WhatsApp y atendete por videollamada con un profesional matriculado. Escribí o mandá un audio, sin crear una cuenta, desde toda Argentina.";
 
@@ -17,24 +17,6 @@ export const metadata: Metadata = {
   openGraph: { title: "Médico por WhatsApp en Argentina | DocYa", description: DESCRIPTION, url: PATH, type: "website", images: [SOCIAL_IMAGE] },
   twitter: { card: "summary_large_image", title: "Médico por WhatsApp | DocYa", description: DESCRIPTION, images: [SOCIAL_IMAGE] },
 };
-
-async function quote(turno: "diurna" | "nocturna"): Promise<number | null> {
-  try {
-    const response = await fetch(`${API}/tarifas/teleconsulta?turno=${turno}`, { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
-    const amount = response.ok ? (await response.json()).monto : null;
-    return typeof amount === "number" && Number.isFinite(amount) && amount > 0 ? amount : null;
-  } catch {
-    return null;
-  }
-}
-
-/** "$21.000", o los dos importes si de noche cambia. Sin tarifa confirmada no se muestra ninguno. */
-async function currentPrice(): Promise<string | null> {
-  const [day, night] = await Promise.all([quote("diurna"), quote("nocturna")]);
-  if (!day || !night) return null;
-  const money = (amount: number) => `$${amount.toLocaleString("es-AR", { maximumFractionDigits: 0 })}`;
-  return day === night ? money(day) : `${money(day)} de día y ${money(night)} de noche`;
-}
 
 const STEPS = [
   ["Escribí o mandá un audio", "Contá qué te pasa con tus palabras. Te responde DocYa IA, nuestra asistente virtual."],
@@ -83,7 +65,7 @@ function faqs(price: string | null): FaqItem[] {
 }
 
 export default async function MedicoPorWhatsappPage() {
-  const price = await currentPrice();
+  const price = await teleconsultaPrice();
   const questions = faqs(price);
   const jsonLd = [
     buildServiceJsonLd({

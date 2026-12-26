@@ -1,9 +1,9 @@
 // src/components/sections/FAQs.tsx
 import { Plus, Minus } from "lucide-react";
 import Link from "next/link";
-import { faqs } from "./faqs-data";
+import { professionalFaqs, type FAQ } from "./faqs-data";
 
-export default function FAQs() {
+export default function FAQs({ patients }: { patients: FAQ[] }) {
   return (
     <section className="relative overflow-hidden bg-[var(--hero-bg)] dark:bg-[var(--hero-bg-dark)]">
       <div className="absolute inset-0 pointer-events-none brand-glow" />
@@ -20,13 +20,18 @@ export default function FAQs() {
             </h1>
 
             <p className="mt-3 text-sm text-muted-foreground md:text-base">
-              Respuestas rápidas sobre pagos, disponibilidad y requisitos para usar
-              DocYa Pro como profesional.
+              Precio, documentos y cómo pedir una consulta. Más abajo, las dudas de los{" "}
+              <a href="#profesionales" className="link-primary">profesionales</a>.
             </p>
           </header>
 
           <div className="mx-auto mt-10 max-w-4xl space-y-4 md:mt-12 md:space-y-5">
-            <div className="space-y-4 md:space-y-5">
+            {[
+              { id: "pacientes", title: "Para pacientes", faqs: patients },
+              { id: "profesionales", title: "Para médicos y enfermeros", faqs: professionalFaqs },
+            ].map(({ id, title, faqs }) => (
+            <section key={id} id={id} aria-labelledby={`${id}-titulo`} className="scroll-mt-24 space-y-4 pb-6 md:space-y-5">
+              <h2 id={`${id}-titulo`} className="text-xl font-semibold md:text-2xl">{title}</h2>
               {faqs.map((f, i) => {
                 const num = String(i + 1).padStart(2, "0");
 
@@ -75,7 +80,8 @@ export default function FAQs() {
                   </details>
                 );
               })}
-            </div>
+            </section>
+            ))}
 
             <div className="pt-4 text-center">
               <div className="surface rounded-2xl border p-5">

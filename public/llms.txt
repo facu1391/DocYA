@@ -4,6 +4,14 @@
 
 DocYa (DocYa SAS) está inscripta en el ReNaPDiS, el registro de plataformas digitales sanitarias del Ministerio de Salud de la Nación, con el ID 0259. La matrícula de los profesionales se verifica en SISA.
 
+## Datos clave
+- Precio: se paga por consulta. La tarifa vigente de la teleconsulta está en https://www.docya.com.ar/precios y se ve antes de confirmar.
+- Qué incluye: la consulta y, si el médico los indica, la receta, el certificado y las órdenes para estudios. No se pagan aparte. No incluye medicamentos ni la realización de estudios.
+- Horario: se puede pedir las 24 horas, todos los días. La espera depende de los médicos disponibles.
+- Si ningún médico acepta la consulta, se devuelve el pago.
+- Certificados: llevan firma digital y un código QR para verificarlos.
+- [Preguntas frecuentes](https://www.docya.com.ar/faqs)
+
 ## Cómo pedir una consulta
 - Desde la web: https://www.docya.com.ar/pedir
 - Desde la app DocYa: iPhone (https://apps.apple.com/ar/app/docya/id6753604975) y Android (https://play.google.com/store/apps/details?id=com.docya.paciente)
@@ -20,6 +28,8 @@ DocYa (DocYa SAS) está inscripta en el ReNaPDiS, el registro de plataformas dig
 - [Receta médica online](https://www.docya.com.ar/receta-medica-online)
 - [Orden médica online](https://www.docya.com.ar/orden-medica-online)
 - [Certificado médico online](https://www.docya.com.ar/certificado-medico-online)
+- [Certificado médico para trabajo](https://www.docya.com.ar/certificado-medico-laboral)
+- [Certificado de salud](https://www.docya.com.ar/certificado-de-salud): cuándo alcanza una videollamada y cuándo hace falta un examen presencial.
 - Los emite un médico después de atender al paciente y solo si corresponde. No se venden ni se garantizan de antemano.
 
 ## Turistas / Visitors

@@ -145,8 +145,6 @@
 <url><loc>https://www.docya.com.ar/teleconsulta/villa-carlos-paz</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/teleconsulta/villa-gesell</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/teleconsulta/villa-la-angostura</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://www.docya.com.ar/registro/paciente/email</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-<url><loc>https://www.docya.com.ar/teleconsulta/video</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/pedir/documento</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/pedir/mis-documentos</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/pedir</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -156,4 +154,6 @@
 <url><loc>https://www.docya.com.ar/software/politica-de-privacidad</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/software</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://www.docya.com.ar/certificados</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.docya.com.ar/certificado-de-salud</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+<url><loc>https://www.docya.com.ar/medico-por-whatsapp</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

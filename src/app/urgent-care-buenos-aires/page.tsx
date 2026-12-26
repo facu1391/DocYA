@@ -3,8 +3,8 @@ import MedicalIntentPage, { medicalIntentMetadata, type MedicalIntent } from "@/
 const page = {
   "path": "/urgent-care-buenos-aires",
   "language": "en",
-  "title": "Urgent care options in Buenos Aires",
-  "description": "Need to speak with a doctor today? Request a same-day medical consultation for a non-emergency concern, by video or through a visit in Buenos Aires City, subject to availability.",
+  "title": "Urgent care in Buenos Aires: doctor online or at your door",
+  "description": "Not feeling well in Buenos Aires? Request a licensed doctor by video, or at your home or hotel. No appointment or insurance needed. Subject to availability.",
   "services": [
     "teleconsulta",
     "medico"

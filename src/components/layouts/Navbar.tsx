@@ -191,7 +191,7 @@ export default function Navbar() {
                 <Link href="/ingresos" className={linkCls("/ingresos")}>
                   Ingresos
                 </Link>
-                <Link href="/faqs" className={linkCls("/faqs")}>
+                <Link href="/faqs#profesionales" className={linkCls("/faqs")}>
                   FAQs
                 </Link>
                 <Link href="/manual" className={linkCls("/manual")}>
@@ -284,7 +284,7 @@ export default function Navbar() {
               <Link href="/ingresos" className={mobileLinkCls("/ingresos")}>
                 Ingresos
               </Link>
-              <Link href="/faqs" className={mobileLinkCls("/faqs")}>
+              <Link href="/faqs#profesionales" className={mobileLinkCls("/faqs")}>
                 FAQs
               </Link>
               <Link href="/manual" className={mobileLinkCls("/manual")}>

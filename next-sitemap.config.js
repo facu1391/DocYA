@@ -41,6 +41,8 @@ module.exports = {
     "/pedir/paypal",
     "/pedir/qr",
     "/teleconsulta/acceso",
+    "/teleconsulta/video",
+    "/registro/paciente/email",
     "/pedir/pago",
     "/pedir/consultas",
     "/pedir/buscando",

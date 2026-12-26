@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Cómo entrar a una teleconsulta | Guía en video",
   description: "Mirá cómo solicitar una teleconsulta en DocYa, abrir la videollamada y preparar tu cámara y micrófono.",
   alternates: { canonical: "/teleconsulta/video" },
+  robots: { index: false, follow: true },
 };
 
 export default function TeleconsultaVideoPage() {

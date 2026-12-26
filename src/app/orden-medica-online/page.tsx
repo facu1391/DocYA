@@ -14,8 +14,8 @@ import { buildServiceJsonLd } from "@/lib/seo/schema";
 const PATH = "/orden-medica-online";
 
 export const metadata: Metadata = {
-  title: "Orden médica online después de una consulta",
-  description: "Consultá con un médico online. Si la evaluación lo justifica, el profesional puede indicar estudios y emitir una orden médica digital.",
+  title: "Orden médica online para análisis y estudios",
+  description: "¿Necesitás un pedido médico para análisis o estudios? Hablá con un médico por videollamada. Si corresponde, te da la orden digital, ya incluida.",
   alternates: { canonical: PATH },
   openGraph: { images: [SOCIAL_IMAGE], title: "Orden médica online con evaluación profesional | DocYa", description: "El médico evalúa tu caso y decide si corresponde indicar estudios o emitir una orden.", url: PATH, type: "website" },
   twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title: "Orden médica online | DocYa", description: "Consulta médica y orden digital únicamente cuando está clínicamente indicada." },
@@ -43,7 +43,7 @@ export default function OrdenMedicaOnlinePage() {
     <SeoHero
       badge="Indicación sujeta a criterio médico"
       title="Orden médica online"
-      titleHighlight="después de una consulta"
+      titleHighlight="para análisis y estudios"
       description="Hablá con un médico por videollamada. Si la evaluación lo justifica, el profesional puede indicar estudios y emitir una orden digital."
       primaryCta={{ label: "Pedir consulta médica", href: "/pedir" }}
       secondaryCta={{ label: "Conocer la teleconsulta", href: "/medico-online" }}

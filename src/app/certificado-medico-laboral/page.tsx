@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Briefcase, FileCheck2, Clock3, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
+import { teleconsultaPrice } from "@/lib/seo/price";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoHero from "@/components/seo/SeoHero";
 import DifferentiatorBanner from "@/components/seo/DifferentiatorBanner";
@@ -20,14 +21,12 @@ import SeoFinalCta from "@/components/seo/SeoFinalCta";
 
 const PATH = "/certificado-medico-laboral";
 
-export const metadata: Metadata = {
-  title: "Certificado médico laboral",
-  description:
-    "Certificado médico laboral para justificar una ausencia al trabajo, con firma digital de un médico matriculado. Por teleconsulta o a domicilio.",
+const metadata: Metadata = {
+  title: "Certificado médico para trabajo, online con firma digital",
   alternates: { canonical: PATH },
   openGraph: {
     images: [SOCIAL_IMAGE],
-    title: "Certificado médico laboral | DocYa",
+    title: "Certificado médico para trabajo | DocYa",
     description:
       "Certificado médico laboral con firma digital, emitido tras una consulta real por teleconsulta o a domicilio.",
     url: PATH,
@@ -40,6 +39,14 @@ export const metadata: Metadata = {
     description: "Para justificar una ausencia al trabajo, con firma digital.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const price = await teleconsultaPrice();
+  return {
+    ...metadata,
+    description: `¿Faltaste por enfermedad? Hablá con un médico por videollamada, sin turno.${price ? ` ${price}, todo incluido.` : ""} Si corresponde, te da el certificado con firma digital.`,
+  };
+}
 
 const FAQS = [
   {
@@ -105,7 +112,7 @@ export default function CertificadoMedicoLaboralPage() {
       <SeoHero
         badge="Válido para presentar ante tu empleador"
         title="Certificado médico"
-        titleHighlight="laboral"
+        titleHighlight="para el trabajo"
         description="Solicitá una consulta por una ausencia laboral. El médico evalúa tu caso y puede emitir un certificado con firma digital si corresponde."
         primaryCta={{ label: "Pedir consulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Ver otros certificados", href: "/certificado-medico-online" }}
@@ -115,8 +122,9 @@ export default function CertificadoMedicoLaboralPage() {
       <DifferentiatorBanner ctaLabel="Pedir consulta médica" />
 
       <SeoContentSection
-        heading="Cómo conseguir un certificado médico laboral"
+        heading="Cómo conseguir un certificado médico para el trabajo"
         paragraphs={[
+          "Para conseguir un certificado médico para el trabajo tenés que atenderte con un médico. Con DocYa podés hacerlo por videollamada: pedís la consulta, contás qué te pasa y desde cuándo y, si el médico considera que corresponde, emite el certificado laboral con firma digital y código QR.",
           "El certificado laboral se emite después de que un médico matriculado evalúa tu situación, ya sea por teleconsulta o en una visita a domicilio. No es un documento automático: siempre hay una consulta real de por medio en la que el profesional determina si corresponde reposo o justificación de la ausencia.",
           "Si el médico decide emitirlo, el certificado queda disponible en Mis consultas > Documentos > Certificados. Podés abrirlo desde la app y consultar con tu empleador cómo presentarlo.",
         ]}
@@ -158,6 +166,7 @@ export default function CertificadoMedicoLaboralPage() {
         title="Servicios relacionados"
         links={[
           { label: "Certificado médico de reposo", href: "/certificado-medico-de-reposo" },
+          { label: "Certificado de salud para el trabajo", href: "/certificado-de-salud" },
           { label: "Constancia de atención", href: "/constancia-de-atencion-medica" },
           { label: "Certificado médico online", href: "/certificado-medico-online", description: "Laboral, escolar o de reposo" },
           { label: "Certificado médico escolar", href: "/certificado-medico-escolar", description: "Para justificar la inasistencia a clase" },

@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { FileCheck2, Briefcase, GraduationCap, Home } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
+import { teleconsultaPrice } from "@/lib/seo/price";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoHero from "@/components/seo/SeoHero";
 import DifferentiatorBanner from "@/components/seo/DifferentiatorBanner";
@@ -19,10 +20,8 @@ import SeoFinalCta from "@/components/seo/SeoFinalCta";
 
 const PATH = "/certificado-medico-online";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Certificado médico digital online con médico matriculado",
-  description:
-    "Solicitá una evaluación médica online o a domicilio. Si corresponde, el médico emite un certificado digital con QR que podés consultar en tu historial de DocYa.",
   alternates: { canonical: PATH },
   openGraph: {
     images: [SOCIAL_IMAGE],
@@ -39,6 +38,14 @@ export const metadata: Metadata = {
     description: "Consulta médica con evaluación profesional y certificado digital si corresponde.",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const price = await teleconsultaPrice();
+  return {
+    ...metadata,
+    description: `Hablá con un médico por videollamada, sin turno.${price ? ` ${price}, todo incluido.` : ""} Si corresponde, te da el certificado con firma digital y QR.`,
+  };
+}
 
 const FAQS = [
   {
@@ -60,6 +67,16 @@ const FAQS = [
     question: "¿Necesito que un médico me revise antes de emitir el certificado?",
     answer:
       "Sí. El certificado se emite después de una consulta real, por teleconsulta o a domicilio, en la que el médico evalúa tu situación y determina si corresponde reposo o justificación.",
+  },
+  {
+    question: "¿Se puede comprar un certificado médico?",
+    answer:
+      "No. Un certificado es válido cuando lo emite un médico después de atenderte. En DocYa pagás la consulta y el médico decide si corresponde emitirlo.",
+  },
+  {
+    question: "¿Es lo mismo un certificado digital, electrónico o virtual?",
+    answer:
+      "Se suele llamar así al certificado que se entrega en formato digital en lugar de papel. El de DocYa lleva los datos y la firma digital del médico, y un código QR para verificarlo.",
   },
   {
     question: "¿Puedo pedirlo sin obra social?",
@@ -119,6 +136,7 @@ export default function CertificadoMedicoOnlinePage() {
       <SeoContentSection
         heading="Cómo conseguir un certificado médico online"
         paragraphs={[
+          "Para conseguir un certificado médico online: 1) pedí una teleconsulta y contá el motivo; 2) hablá con un médico matriculado por videollamada; 3) si el médico considera que corresponde, emite el certificado con firma digital y código QR; 4) lo abrís o descargás desde tu historial de DocYa y lo presentás donde te lo pidan.",
           "El certificado médico se emite después de una consulta real: un médico matriculado evalúa tu situación por teleconsulta o en una visita a domicilio y, si corresponde, genera el certificado con firma digital desde la app. No es un trámite automático, siempre hay una evaluación médica de por medio.",
           "Un certificado médico es un documento emitido por un profesional tras evaluar a un paciente. Podés pedir una consulta particular desde DocYa, indicar el motivo y elegir teleconsulta o visita a domicilio según tu necesidad. El médico decide si corresponde documentar una ausencia laboral, escolar o un reposo.",
         ]}
@@ -168,6 +186,7 @@ export default function CertificadoMedicoOnlinePage() {
         links={[
           { label: "Certificado médico de reposo", href: "/certificado-medico-de-reposo" },
           { label: "Constancia de atención", href: "/constancia-de-atencion-medica" },
+          { label: "Certificado de salud para el trabajo", href: "/certificado-de-salud" },
           { label: "Cómo verificar un certificado", href: "/centro-de-ayuda/certificados/como-verificar-un-certificado-medico-digital" },
           { label: "Certificado médico laboral", href: "/certificado-medico-laboral", description: "Para justificar una ausencia al trabajo" },
           { label: "Certificado médico escolar", href: "/certificado-medico-escolar", description: "Para justificar la inasistencia a clase" },

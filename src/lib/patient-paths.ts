@@ -5,7 +5,7 @@ import { CUD_PATHS } from "@/lib/pedir/cudRequest";
 const PREFIXES = [
   "/medico-a-domicilio", "/medico-clinico-a-domicilio", "/medico-online", "/medico-por-whatsapp", "/pediatra-a-domicilio",
   "/teleconsulta", "/telemedicina", "/guardia-medica-online",
-  "/receta-medica-online", "/orden-medica-online", "/certificado-medico", "/certificados", "/constancia-de-atencion-medica",
+  "/receta-medica-online", "/orden-medica-online", "/certificado-medico", "/certificados", "/certificado-de-salud", "/faqs", "/constancia-de-atencion-medica",
   "/doctor-at-hotel-buenos-aires", "/doctor-in-buenos-aires", "/english-speaking-doctor-buenos-aires",
   "/medical-care-tourists-argentina", "/online-doctor-argentina", "/urgent-care-buenos-aires", "/pt-br/",
   "/precios", "/cobertura", "/como-funciona", "/centro-de-ayuda", "/vision",
