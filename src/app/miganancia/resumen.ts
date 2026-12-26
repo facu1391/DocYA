@@ -13,7 +13,7 @@ export type Movement = {
   comision: number | string;
   ganancia: number | string;
   pendiente: number | string;
-  estado: "por_cobrar" | "pago_en_proceso" | "pagada" | "incluida_en_fijo" | "cobrada_efectivo" | "comision_a_descontar" | "en_revision";
+  estado: "por_cobrar" | "pago_en_proceso" | "pagada" | "incluida_en_fijo" | "cobrada_efectivo" | "comision_a_descontar" | "saldada_antes" | "en_revision";
   pagado_el: string | null;
 };
 export type Period = "semana" | "mes" | "todo";

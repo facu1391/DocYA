@@ -53,6 +53,7 @@ const states: Record<Movement["estado"], [string, string]> = {
   incluida_en_fijo: ["Incluida en tu fijo", styles.fixed],
   cobrada_efectivo: ["La cobraste en efectivo", styles.paid],
   comision_a_descontar: ["La cobraste en efectivo", styles.paid],
+  saldada_antes: ["Saldada antes", styles.paid],
   en_revision: ["En revisión", styles.review],
 };
 const filters: [StatusFilter, string][] = [
