@@ -330,6 +330,10 @@ export interface MedicamentoItem {
   presentacion?: string;
   cantidad: number;
   indicaciones: string;
+  regNo?: string;
+  nombreProducto?: string;
+  nombreDroga?: string;
+  forzarDuplicado?: boolean;
 }
 
 export interface RecetaIn {

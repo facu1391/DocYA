@@ -198,7 +198,7 @@ export default function NuevaRecetaPage() {
   const [lineas, setLineas]               = useState<LineaReceta[]>([]);
   const [generando, setGenerando]         = useState(false);
   const [emitiendo, setEmitiendo]         = useState(false);
-  const [success, setSuccess]             = useState<{ receta_id: number; url_html: string } | null>(null);
+  const [success, setSuccess]             = useState<{ receta_id: number; url_html: string; pendiente: boolean } | null>(null);
   const [error, setError]                 = useState("");
 
   useEffect(() => {
@@ -239,6 +239,12 @@ export default function NuevaRecetaPage() {
         presentacion: l.presentacion || undefined,
         cantidad: l.cantidad,
         indicaciones: l.indicaciones,
+        // El código identifica producto y presentación: si el médico cambió la
+        // presentación a mano, no corresponde mandar el código del catálogo.
+        regNo: l.presentacion === (l.medicamento.presentacion ?? "") ? l.medicamento.regNo || undefined : undefined,
+        nombreProducto: l.medicamento.nombreProducto || undefined,
+        nombreDroga: l.medicamento.nombreDroga || undefined,
+        forzarDuplicado: l.medicamento.requiereDuplicado || undefined,
       }));
       const res = await emitirReceta({
         paciente_id: pacienteId!,
@@ -248,7 +254,7 @@ export default function NuevaRecetaPage() {
         diagnostico: extras.diagnostico || undefined,
         medicamentos: meds,
       }, token);
-      setSuccess({ receta_id: res.receta_id, url_html: res.url_html });
+      setSuccess({ receta_id: res.receta_id, url_html: res.url_html, pendiente: res.status !== "generated" });
     } catch (e: unknown) {
       if (handleSessionExpired(e, router)) return;
       setError(e instanceof Error ? e.message : "Error al emitir");
@@ -268,10 +274,11 @@ export default function NuevaRecetaPage() {
   if (success) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-16 animate-fade-up">
-        <div style={{ fontSize: "4rem" }}>✅</div>
+        <div style={{ fontSize: "4rem" }}>{success.pendiente ? "⏳" : "✅"}</div>
         <div style={{ textAlign: "center" }}>
-          <h2 style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--primary)", marginBottom: "0.5rem" }}>Receta emitida</h2>
+          <h2 style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--primary)", marginBottom: "0.5rem" }}>{success.pendiente ? "Receta guardada, falta el número" : "Receta emitida"}</h2>
           <p style={{ color: "var(--text-muted)" }}>ID #{success.receta_id} — guardada en tu historial</p>
+          {success.pendiente && <p role="status" style={{ color: "var(--text-muted)", marginTop: 8, maxWidth: 420 }}>Todavía no tiene número oficial, así que la farmacia no la puede tomar. Avisá a soporte de DocYa antes de volver a emitirla.</p>}
         </div>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center" }}>
           <a href={success.url_html} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ textDecoration: "none" }}>
