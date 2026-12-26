@@ -458,6 +458,7 @@ export const en = {
     precioServicio: "Service price",
     noDisponible: "Not available",
     montoActualizado: "Amount updated from DocYa.",
+    todoIncluido: "Includes prescription, medical certificate and test orders, if the doctor considers them necessary. No extra charge.",
     traduccionTitulo: "Do you need translation during the consultation?",
     sinTraduccion: "No translation",
     idiomaIngles: "English",

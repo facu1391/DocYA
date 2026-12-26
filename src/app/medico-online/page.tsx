@@ -58,7 +58,7 @@ const FAQS = [
   {
     question: "¿Puede emitir receta, certificado u orden médica?",
     answer:
-      "Sí, cuando corresponda según la evaluación médica. Los documentos no son automáticos: el profesional decide si están clínicamente indicados después de la consulta.",
+      "Sí, cuando corresponda según la evaluación médica. Los documentos no son automáticos: el profesional decide si están clínicamente indicados después de la consulta. Si los emite, están incluidos en el precio y no se pagan aparte.",
   },
   {
     question: "¿Un médico online reemplaza una emergencia?",

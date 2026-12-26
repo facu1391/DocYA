@@ -47,6 +47,7 @@ export default async function PricesPage() {
             </div>
           ))}
         </dl>
+        <p className="mt-5"><strong>Todo incluido:</strong> si el médico indica receta, certificado u órdenes para estudios, no se pagan aparte. Los medicamentos y los estudios se pagan en la farmacia o el laboratorio.</p>
         <p className="mt-4 text-sm text-text-muted">Horarios de Argentina. La tarifa en pesos argentinos incluye el cargo de gestión aplicable. Podés revisar el total y cualquier adicional antes de confirmar.</p>
         <Link href="/pedir?intencion=teleconsulta" className="btn-primary mt-5 inline-flex min-h-12 items-center rounded-xl px-5 font-semibold">Solicitar teleconsulta</Link>
       </section>

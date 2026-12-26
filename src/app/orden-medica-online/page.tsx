@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const FAQS = [
   { question: "¿Puedo comprar una orden médica?", answer: "No. DocYa permite solicitar una consulta médica. El profesional evalúa tu caso y solo emite una orden cuando considera que un estudio o una derivación están indicados." },
   { question: "¿La orden está garantizada al pagar?", answer: "No. El pago corresponde a la consulta y no garantiza la emisión de documentos. La indicación depende exclusivamente del criterio médico." },
+  { question: "¿La orden se paga aparte de la teleconsulta?", answer: "No. Si el médico indica estudios, la orden está incluida en el precio de la teleconsulta. Los estudios se hacen y se pagan en el laboratorio o centro que elijas." },
   { question: "¿Qué tipo de estudios puede indicar el médico?", answer: "Según el caso, el profesional puede indicar análisis de laboratorio, estudios por imágenes o una derivación. También puede considerar necesaria una evaluación presencial antes de indicar estudios." },
   { question: "¿Puedo pedirla sin obra social?", answer: "Sí, podés solicitar una consulta particular sin obra social ni prepaga. La cobertura o autorización posterior del estudio depende de cada prestador y financiador." },
   { question: "¿Una institución está obligada a aceptar la orden?", answer: "Cada laboratorio, centro de diagnóstico u obra social puede tener requisitos propios. Verificá con la institución receptora la documentación y autorizaciones necesarias." },

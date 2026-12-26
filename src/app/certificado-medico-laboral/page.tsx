@@ -48,6 +48,11 @@ const FAQS = [
       "Si el profesional lo emite, incluye sus datos y firma digital. Consultá con tu empleador los requisitos de presentación y aceptación.",
   },
   {
+    question: "¿El certificado se paga aparte de la teleconsulta?",
+    answer:
+      "No. Si el médico indica un certificado, está incluido en el precio de la teleconsulta. El pago corresponde a la consulta y no garantiza que se emita.",
+  },
+  {
     question: "¿Sirve para trabajadores autónomos o monotributistas?",
     answer:
       "Sí, cualquier persona que necesite un respaldo médico de su ausencia, sea en relación de dependencia o autónomo, puede solicitar el certificado tras la consulta.",

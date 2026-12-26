@@ -61,7 +61,7 @@ function faqs(price: string | null): FaqItem[] {
     },
     {
       question: "¿Me pueden dar una receta o un certificado?",
-      answer: "Sí, si el médico lo considera necesario después de atenderte. En ese caso los emite en formato digital y te avisamos por WhatsApp cuando están listos. No se entregan sin una consulta.",
+      answer: "Sí, si el médico lo considera necesario después de atenderte. En ese caso los emite en formato digital y te avisamos por WhatsApp cuando están listos. Están incluidos en el precio de la consulta: no se pagan aparte. No se entregan sin una consulta.",
     },
     {
       question: "¿Puedo pedir un médico para mi hijo o para otra persona?",
@@ -114,6 +114,9 @@ export default async function MedicoPorWhatsappPage() {
           <WhatsAppCta />
           <p className="mt-5 text-base leading-relaxed">
             {price && <><strong>Consulta: {price}.</strong>{" "}</>}Sin obra social y sin crear una cuenta.
+          </p>
+          <p className="mt-2 max-w-xl text-base leading-relaxed">
+            Incluye receta, certificado y órdenes para estudios, si el médico los indica. No se pagan aparte.
           </p>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted">
             Si es una emergencia, no esperes una respuesta: llamá al 107 o al 911.

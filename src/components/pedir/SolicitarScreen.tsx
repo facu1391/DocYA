@@ -1140,6 +1140,9 @@ export default function SolicitarScreen() {
                 <p style={{ fontSize: 12, color: muted, margin: "6px 0 0", lineHeight: 1.4 }}>
                   {tarifaError || tarifa?.descripcion || t.solicitar.montoActualizado}
                 </p>
+                {tipo === "teleconsulta" && !tarifaError && (
+                  <p style={{ fontSize: 13.5, color: text, margin: "8px 0 0", lineHeight: 1.45 }}>{t.solicitar.todoIncluido}</p>
+                )}
               </div>
             </div>
 

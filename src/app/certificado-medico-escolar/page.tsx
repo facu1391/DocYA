@@ -47,6 +47,11 @@ const FAQS = [
       "Si el profesional emite un certificado, incluye sus datos y firma digital. Consultá con el colegio los requisitos para presentarlo.",
   },
   {
+    question: "¿El certificado se paga aparte de la teleconsulta?",
+    answer:
+      "No. Si el médico indica un certificado, está incluido en el precio de la teleconsulta. El pago corresponde a la consulta y no garantiza que se emita.",
+  },
+  {
     question: "¿Necesito llevar a mi hijo a una consulta presencial?",
     answer:
       "No necesariamente. Podés elegir una visita a domicilio si preferís una evaluación presencial, o una teleconsulta si el cuadro no requiere examen físico.",

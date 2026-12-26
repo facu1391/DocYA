@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 
 const FAQS = [
   { question: "¿La receta se emite automáticamente al pagar la consulta?", answer: "No. El pago corresponde a la consulta médica. El profesional evalúa tu situación y decide si corresponde indicar un medicamento y emitir una receta." },
+  { question: "¿La receta se paga aparte de la teleconsulta?", answer: "No. Si el médico indica una receta, está incluida en el precio de la teleconsulta. Los medicamentos se pagan en la farmacia." },
   { question: "¿Puedo consultar para renovar una medicación habitual?", answer: "Sí, podés explicar qué medicación utilizás y por qué necesitás renovarla. El médico revisará tus antecedentes y tu situación actual antes de decidir si corresponde continuarla, modificarla o indicar otra evaluación." },
   { question: "¿Necesito obra social o prepaga?", answer: "No. Podés solicitar una consulta particular. El importe se informa en el flujo de solicitud y la eventual emisión de la receta depende del criterio profesional." },
   { question: "¿Dónde veo la receta si el médico la emite?", answer: "Los documentos emitidos quedan asociados a la consulta dentro de DocYa, desde donde podés abrir el archivo disponible." },

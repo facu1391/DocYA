@@ -458,6 +458,7 @@ export const es = {
     precioServicio: "Precio del servicio",
     noDisponible: "No disponible",
     montoActualizado: "Monto actualizado desde DocYa.",
+    todoIncluido: "Incluye receta, certificado y órdenes para estudios, si el médico los indica. No se pagan aparte.",
     traduccionTitulo: "¿Necesitás traducción durante la consulta?",
     sinTraduccion: "Sin traducción",
     idiomaIngles: "Inglés",

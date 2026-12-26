@@ -52,6 +52,11 @@ const FAQS = [
       "Podés solicitar una consulta por ese motivo. El profesional evalúa al paciente y decide si corresponde emitir un certificado escolar.",
   },
   {
+    question: "¿El certificado se paga aparte de la teleconsulta?",
+    answer:
+      "No. Si el médico indica un certificado, está incluido en el precio de la teleconsulta, igual que la receta y las órdenes para estudios. El pago corresponde a la consulta y no garantiza que se emitan.",
+  },
+  {
     question: "¿Necesito que un médico me revise antes de emitir el certificado?",
     answer:
       "Sí. El certificado se emite después de una consulta real, por teleconsulta o a domicilio, en la que el médico evalúa tu situación y determina si corresponde reposo o justificación.",
