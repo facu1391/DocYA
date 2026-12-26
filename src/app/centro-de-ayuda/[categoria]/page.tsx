@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 // src/app/centro-de-ayuda/[categoria]/page.tsx
 //
 // Listado de articulos de una categoria del Centro de Ayuda. El contenido
@@ -5,7 +6,6 @@
 // con agregarla a HELP_CATEGORIES y sumarle articulos con ese "category".
 
 import type { Metadata } from "next";
-import Script from "next/script";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -47,8 +47,8 @@ export async function generateMetadata({
     title,
     description: category.description,
     alternates: { canonical: path },
-    openGraph: { title, description: category.description, url: path, type: "website" },
-    twitter: { card: "summary_large_image", title, description: category.description },
+    openGraph: { images: [SOCIAL_IMAGE], title, description: category.description, url: path, type: "website" },
+    twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title, description: category.description },
   };
 }
 
@@ -144,7 +144,7 @@ export default async function CentroDeAyudaCategoriaPage({
       />
 
       {articles.length > 0 && (
-        <Script
+        <script
           id={`ld-itemlist-${category.slug}`}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}

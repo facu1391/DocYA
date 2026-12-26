@@ -1,4 +1,3 @@
-import Script from "next/script";
 import type { ReactNode } from "react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoHero from "@/components/seo/SeoHero";
@@ -87,7 +86,7 @@ export default function TouristCareLanding(props: TouristCareLandingProps) {
       />
       <RelatedLinks title="Medical care options for visitors" links={props.links} />
       <SeoFinalCta heading={props.finalHeading} subtitle={props.finalSubtitle} ctaLabel="Request medical care" />
-      <Script
+      <script
         id={`ld-service-${props.path.slice(1)}`}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

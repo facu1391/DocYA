@@ -1,7 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
 import { Poppins, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { I18nProvider } from "@/lib/i18n/context";
@@ -115,12 +114,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     "https://www.linkedin.com/company/docya",
     "https://instagram.com/docya.argentina",
     "https://facebook.com/docya",
+    "https://apps.apple.com/ar/app/docya/id6753604975",
+    "https://play.google.com/store/apps/details?id=com.docya.paciente",
   ];
 
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "MedicalOrganization",
+    "@id": `${SITE_URL}/#organization`,
     name: "DocYa",
+    legalName: "DocYa SAS",
+    description: "Plataforma argentina de atención médica: teleconsulta por videollamada en todo el país, que también se puede pedir por WhatsApp, y médico y enfermería a domicilio en zonas de cobertura. Sin obra social ni suscripción.",
+    identifier: { "@type": "PropertyValue", name: "ReNaPDiS, Ministerio de Salud de la Nación", value: "0259" },
+    contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "soporte@docya.com.ar", url: `${SITE_URL}/contacto` },
     url: SITE_URL,
     logo: DOCYA_LOGO_URL,
     sameAs,
@@ -151,12 +157,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </I18nProvider>
         </ThemeProvider>
 
-        <Script
+        <script
           id="ld-org"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
-        <Script
+        <script
           id="ld-website"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}

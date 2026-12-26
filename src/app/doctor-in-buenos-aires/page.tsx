@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { careAlternates } from "@/lib/seo/localized-care";
 import type { Metadata } from "next";
 import { Building2, Languages, MapPin, Video } from "lucide-react";
@@ -10,8 +11,8 @@ export const metadata: Metadata = {
   description: "Request a licensed doctor at your hotel or apartment in Buenos Aires City. Private house calls are subject to availability. Video consultations are also available.",
   keywords: ["doctor in Buenos Aires", "medical assistance Buenos Aires", "doctor for tourists Buenos Aires", "tourist doctor Argentina"],
   alternates: careAlternates(PATH),
-  openGraph: { title: "Doctor in Buenos Aires for Tourists | DocYa", description: "House calls and online medical consultations for visitors in Buenos Aires.", url: PATH, type: "website", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Doctor in Buenos Aires for Tourists | DocYa", description: "Request medical care from your hotel or accommodation." },
+  openGraph: { images: [SOCIAL_IMAGE], title: "Doctor in Buenos Aires for Tourists | DocYa", description: "House calls and online medical consultations for visitors in Buenos Aires.", url: PATH, type: "website", locale: "en_US" },
+  twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title: "Doctor in Buenos Aires for Tourists | DocYa", description: "Request medical care from your hotel or accommodation." },
 };
 
 const FAQS = [

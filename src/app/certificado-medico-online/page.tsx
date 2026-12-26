@@ -5,7 +5,7 @@
 // colegio o institucion, no medicacion.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { FileCheck2, Briefcase, GraduationCap, Home } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     "Solicitá una evaluación médica online o a domicilio. Si corresponde, el médico emite un certificado digital con QR que podés consultar en tu historial de DocYa.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Certificado médico online | DocYa",
     description:
       "Solicitá una consulta médica. Un profesional evalúa tu caso y puede emitir un certificado si corresponde.",
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Certificado médico online | DocYa",
     description: "Consulta médica con evaluación profesional y certificado digital si corresponde.",
@@ -180,7 +182,7 @@ export default function CertificadoMedicoOnlinePage() {
         ctaLabel="Pedir consulta"
       />
 
-      <Script
+      <script
         id="ld-service-certificado-online"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

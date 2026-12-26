@@ -3,21 +3,19 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import RelatedLinks from "@/components/seo/RelatedLinks";
 import WhatsAppCta from "@/components/seo/WhatsAppCta";
-import { buildFaqJsonLd, buildServiceJsonLd, type FaqItem } from "@/lib/seo/schema";
+import { buildFaqJsonLd, buildServiceJsonLd, SOCIAL_IMAGE, type FaqItem } from "@/lib/seo/schema";
 
 const PATH = "/medico-por-whatsapp";
 const API = (process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
 const DESCRIPTION =
   "Pedí un médico por WhatsApp y atendete por videollamada con un profesional matriculado. Escribí o mandá un audio, sin crear una cuenta, desde toda Argentina.";
 
-const IMAGE = { url: "/og/docya-atencion-medica-v2.png", width: 1200, height: 630, alt: "DocYa. Tu médico, estés donde estés" };
-
 export const metadata: Metadata = {
   title: "Médico por WhatsApp en Argentina",
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  openGraph: { title: "Médico por WhatsApp en Argentina | DocYa", description: DESCRIPTION, url: PATH, type: "website", images: [IMAGE] },
-  twitter: { card: "summary_large_image", title: "Médico por WhatsApp | DocYa", description: DESCRIPTION, images: [IMAGE] },
+  openGraph: { title: "Médico por WhatsApp en Argentina | DocYa", description: DESCRIPTION, url: PATH, type: "website", images: [SOCIAL_IMAGE] },
+  twitter: { card: "summary_large_image", title: "Médico por WhatsApp | DocYa", description: DESCRIPTION, images: [SOCIAL_IMAGE] },
 };
 
 async function quote(turno: "diurna" | "nocturna"): Promise<number | null> {

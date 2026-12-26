@@ -1,5 +1,5 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import type { Metadata } from "next";
-import Script from "next/script";
 import { ClipboardList, FileCheck2, ScanLine, Stethoscope } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import BenefitsGrid from "@/components/seo/BenefitsGrid";
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   title: "Orden médica online después de una consulta",
   description: "Consultá con un médico online. Si la evaluación lo justifica, el profesional puede indicar estudios y emitir una orden médica digital.",
   alternates: { canonical: PATH },
-  openGraph: { title: "Orden médica online con evaluación profesional | DocYa", description: "El médico evalúa tu caso y decide si corresponde indicar estudios o emitir una orden.", url: PATH, type: "website" },
-  twitter: { card: "summary_large_image", title: "Orden médica online | DocYa", description: "Consulta médica y orden digital únicamente cuando está clínicamente indicada." },
+  openGraph: { images: [SOCIAL_IMAGE], title: "Orden médica online con evaluación profesional | DocYa", description: "El médico evalúa tu caso y decide si corresponde indicar estudios o emitir una orden.", url: PATH, type: "website" },
+  twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title: "Orden médica online | DocYa", description: "Consulta médica y orden digital únicamente cuando está clínicamente indicada." },
 };
 
 const FAQS = [
@@ -72,6 +72,6 @@ export default function OrdenMedicaOnlinePage() {
       { label: "Médico a domicilio en CABA", href: "/medico-a-domicilio-caba", description: "Para situaciones que requieren evaluación presencial" },
     ]} />
     <SeoFinalCta heading="Solicitá una consulta médica" subtitle="El profesional evaluará tu caso y determinará si necesitás estudios, una derivación o atención presencial." ctaLabel="Pedir consulta" />
-    <Script id="ld-service-orden-medica" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+    <script id="ld-service-orden-medica" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
   </>;
 }

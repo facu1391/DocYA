@@ -7,7 +7,7 @@
 // de emergencias, no pedir un domicilio.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { AlertTriangle, Clock3, Stethoscope, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     "Médico a domicilio urgente para cuadros agudos: fiebre alta, dolores intensos, golpes o alergias. Atención prioritaria, sin turno previo, en CABA.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico a domicilio urgente | DocYa",
     description:
       "Atención médica prioritaria a domicilio para cuadros agudos que no pueden esperar un turno.",
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico a domicilio urgente | DocYa",
     description: "Atención prioritaria para cuadros agudos, sin turno previo.",
@@ -158,7 +160,7 @@ export default function MedicoADomicilioUrgentePage() {
         ctaLabel="Pedir médico urgente"
       />
 
-      <Script
+      <script
         id="ld-service-medico-urgente"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

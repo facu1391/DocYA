@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Check, FileHeart, MapPin, Network, Video } from "lucide-react";
@@ -34,6 +35,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     description: t('Construido en Argentina, pensado para Latinoamérica. DocYa conecta pacientes con médicos disponibles para atención a domicilio y teleconsulta.'),
     alternates: { canonical: url, languages: { es: '/inversores', en: '/inversores?lang=en' } },
     openGraph: {
+      images: [SOCIAL_IMAGE],
       title: t('DocYa | La salud, bajo demanda'),
       description: t('Producto real, tracción y un marketplace de atención médica. Conocé la oportunidad de inversión en DocYa.'),
       url, type: 'website', locale: locale === 'en' ? 'en_US' : 'es_AR',

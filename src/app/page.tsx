@@ -1,6 +1,5 @@
 // src/app/page.tsx
 import type { Metadata } from "next";
-import Script from "next/script";
 import Hero from "@/components/landing-public/nueva-landing/Hero";
 
 import HomeConversion from "@/components/landing-public/nueva-landing/HomeConversion";
@@ -56,7 +55,7 @@ export default function Home() {
 
   return (
     <>
-      <Script
+      <script
         id="ld-home-medical-service"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(medicalServiceJsonLd) }}

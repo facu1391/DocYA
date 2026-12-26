@@ -5,7 +5,7 @@
 // presencial). Util para quien no tiene guardia medica cerca a la noche.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Clock3, Video, CalendarDays, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     "Teleconsulta médica disponible las 24 horas, todos los días del año, en toda Argentina. Hablá con un médico matriculado por videollamada a cualquier hora.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Teleconsulta las 24 horas | DocYa",
     description:
       "Teleconsulta médica disponible las 24 horas, todos los días del año, en toda Argentina.",
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Teleconsulta las 24 horas | DocYa",
     description: "De madrugada, fines de semana y feriados, desde cualquier provincia.",
@@ -159,7 +161,7 @@ export default function Teleconsulta24HorasPage() {
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta-24-horas"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

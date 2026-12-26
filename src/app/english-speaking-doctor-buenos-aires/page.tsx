@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import type { Metadata } from "next";
 import { BadgeCheck, Languages, Smartphone, Video } from "lucide-react";
 import TouristCareLanding from "@/components/seo/TouristCareLanding";
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
   description: "Medical help in English while visiting Buenos Aires. Use an English patient flow and request an online consultation with optional AI translation when available.",
   keywords: ["English speaking doctor Buenos Aires", "English doctor Buenos Aires", "medical help in English Buenos Aires", "online doctor Buenos Aires English"],
   alternates: { canonical: PATH },
-  openGraph: { title: "Medical Care in English in Buenos Aires | DocYa", description: "English patient journey and optional real-time AI translation for eligible video consultations.", url: PATH, type: "website", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Medical Care in English in Buenos Aires", description: "Online medical care with optional real-time AI translation." },
+  openGraph: { images: [SOCIAL_IMAGE], title: "Medical Care in English in Buenos Aires | DocYa", description: "English patient journey and optional real-time AI translation for eligible video consultations.", url: PATH, type: "website", locale: "en_US" },
+  twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title: "Medical Care in English in Buenos Aires", description: "Online medical care with optional real-time AI translation." },
 };
 
 const FAQS = [

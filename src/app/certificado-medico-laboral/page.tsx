@@ -6,7 +6,7 @@
 // de crear una pagina aparte para ese sinonimo.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Briefcase, FileCheck2, Clock3, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "Certificado médico laboral para justificar una ausencia al trabajo, con firma digital de un médico matriculado. Por teleconsulta o a domicilio.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Certificado médico laboral | DocYa",
     description:
       "Certificado médico laboral con firma digital, emitido tras una consulta real por teleconsulta o a domicilio.",
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Certificado médico laboral | DocYa",
     description: "Para justificar una ausencia al trabajo, con firma digital.",
@@ -167,7 +169,7 @@ export default function CertificadoMedicoLaboralPage() {
         ctaLabel="Solicitar consulta"
       />
 
-      <Script
+      <script
         id="ld-service-certificado-laboral"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

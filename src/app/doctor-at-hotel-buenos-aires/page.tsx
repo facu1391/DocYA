@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { careAlternates } from "@/lib/seo/localized-care";
 import type { Metadata } from "next";
 import { BedDouble, FileText, Hotel, Stethoscope } from "lucide-react";
@@ -10,8 +11,8 @@ export const metadata: Metadata = {
   description: "Request a private doctor at your hotel, Airbnb or temporary accommodation in Buenos Aires City. No Argentine health insurance required; subject to availability.",
   keywords: ["doctor at hotel Buenos Aires", "doctor at home Buenos Aires", "hotel doctor Buenos Aires", "house call doctor Buenos Aires"],
   alternates: careAlternates(PATH),
-  openGraph: { title: "Doctor at Your Hotel in Buenos Aires | DocYa", description: "Private medical house calls for hotels, apartments and temporary accommodation in Buenos Aires City.", url: PATH, type: "website", locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Doctor at Your Hotel in Buenos Aires", description: "Request an in-person house call at your accommodation." },
+  openGraph: { images: [SOCIAL_IMAGE], title: "Doctor at Your Hotel in Buenos Aires | DocYa", description: "Private medical house calls for hotels, apartments and temporary accommodation in Buenos Aires City.", url: PATH, type: "website", locale: "en_US" },
+  twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title: "Doctor at Your Hotel in Buenos Aires", description: "Request an in-person house call at your accommodation." },
 };
 
 const FAQS = [

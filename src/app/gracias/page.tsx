@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import Link from "next/link";
 import { PartyPopper, MailCheck, Clock, ArrowRight, Smartphone, Stethoscope } from "lucide-react";
 import DownloadAppPublic from "@/components/landing-public/DownloadAppPublic";
@@ -8,7 +9,7 @@ export const metadata = {
   description: "Registro enviado. Revisá tu correo para activar tu cuenta.",
   alternates: { canonical: "/gracias" },
   robots: { index: false, follow: false, nocache: true },
-  openGraph: { title: "¡Gracias!", description: "Registro enviado.", url: "/gracias" },
+  openGraph: { images: [SOCIAL_IMAGE], title: "¡Gracias!", description: "Registro enviado.", url: "/gracias" },
 };
 
 type SP = Record<string, string | string[] | undefined>;

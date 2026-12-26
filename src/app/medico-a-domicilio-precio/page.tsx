@@ -6,7 +6,7 @@
 // general, no puntualmente del precio).
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Wallet, CreditCard, ReceiptText, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "Cuánto cuesta un médico a domicilio en CABA: precio visible antes de confirmar el pedido, pago con tarjeta desde la app y comprobante para reembolso.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Precio del médico a domicilio | DocYa",
     description:
       "Precio visible antes de confirmar el pedido, pago con tarjeta desde la app y comprobante para reembolso.",
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Precio del médico a domicilio | DocYa",
     description: "Sabé cuánto vas a pagar antes de confirmar el pedido.",
@@ -156,7 +158,7 @@ export default function MedicoADomicilioPrecioPage() {
         subtitle="Precio claro desde el primer momento, pagás con tarjeta desde la app."
       />
 
-      <Script
+      <script
         id="ld-service-medico-precio"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

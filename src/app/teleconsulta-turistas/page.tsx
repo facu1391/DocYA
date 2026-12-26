@@ -9,7 +9,7 @@
 // "estoy de viaje, necesito un medico ya", sin importar en que provincia.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Video, Globe, Wallet, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import { getLocationsByType } from "@/data/teleconsulta-locations";
@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Doctor para turistas en Argentina | DocYa",
     description:
       "Teleconsulta médica para turistas en cualquier provincia de Argentina. Médico matriculado por videollamada, pago particular.",
@@ -43,6 +44,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Doctor para turistas en Argentina | DocYa",
     description: "Teleconsulta médica para turistas, en cualquier provincia del país.",
@@ -203,7 +205,7 @@ export default function TeleconsultaTuristasPage() {
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta-turistas"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

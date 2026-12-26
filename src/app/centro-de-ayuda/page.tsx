@@ -6,8 +6,8 @@
 // (src/data/help-articles.ts), aparecen solos aca sin tocar este archivo.
 
 import type { Metadata } from "next";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import type { ReactNode } from "react";
-import Script from "next/script";
 import Link from "next/link";
 import { House, Video, Thermometer, FileText, Info, ArrowRight } from "lucide-react";
 import {
@@ -41,6 +41,7 @@ export const metadata: Metadata = {
     "Guía de salud de DocYa: respuestas claras sobre cuándo pedir un médico a domicilio, cuándo alcanza una teleconsulta, síntomas frecuentes y certificados médicos.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Centro de Ayuda DocYa",
     description:
       "Respuestas claras sobre médico a domicilio, teleconsulta, síntomas frecuentes y certificados médicos.",
@@ -48,6 +49,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Centro de Ayuda DocYa",
     description: "Guía de salud con respuestas claras a las dudas más frecuentes.",
@@ -144,7 +146,7 @@ export default function CentroDeAyudaPage() {
         ctaLabel="Pedir consulta"
       />
 
-      <Script
+      <script
         id="ld-itemlist-centro-de-ayuda"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}

@@ -7,7 +7,7 @@ import { careAlternates } from "@/lib/seo/localized-care";
 // no el funcionamiento general del servicio.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Globe, Video, ShieldCheck, Wallet } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import { getLocationsByType } from "@/data/teleconsulta-locations";
@@ -28,6 +28,7 @@ export const metadata: Metadata = {
     "Teleconsulta médica disponible en todas las provincias de Argentina. Mismo precio y misma calidad de atención, vivas donde vivas.",
   alternates: careAlternates(PATH),
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Teleconsulta en toda Argentina | DocYa",
     description:
       "Teleconsulta médica disponible en todas las provincias de Argentina, con médicos matriculados.",
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Teleconsulta en toda Argentina | DocYa",
     description: "Mismo precio y misma calidad de atención en cualquier provincia.",
@@ -188,7 +190,7 @@ export default function TeleconsultaArgentinaPage() {
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta-argentina"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

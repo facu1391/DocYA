@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeDollarSign, CalendarDays, ClipboardList, ClipboardPlus, Clock3, FileCheck2, IdCard, MapPin, Pill, Plus, Power, ShieldCheck, Smartphone, Stethoscope, Syringe, UserRoundPlus } from "lucide-react";
@@ -11,7 +12,7 @@ export const metadata = {
   title: "Profesionales",
   description: "Sumate como médico o enfermero. Elegí horarios y zonas. Ingresos semanales.",
   alternates: { canonical: "/profesionales" },
-  openGraph: { title: "Profesionales", description: "Elegí horarios y zonas. Ingresos semanales.", url: "/profesionales" },
+  openGraph: { images: [SOCIAL_IMAGE], title: "Profesionales", description: "Elegí horarios y zonas. Ingresos semanales.", url: "/profesionales" },
 };
 const registration = "/registro";
 const steps = [

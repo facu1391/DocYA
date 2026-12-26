@@ -5,7 +5,7 @@
 // de /certificado-medico-laboral.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { GraduationCap, Stethoscope, Clock3, FileCheck2 } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     "Certificado médico escolar para justificar la inasistencia de tu hijo a clase, con firma digital de un médico matriculado. Por teleconsulta o a domicilio.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Certificado médico escolar | DocYa",
     description:
       "Certificado médico escolar con firma digital, emitido tras una consulta pediátrica real.",
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Certificado médico escolar | DocYa",
     description: "Para justificar la inasistencia a clase, con firma digital.",
@@ -159,7 +161,7 @@ export default function CertificadoMedicoEscolarPage() {
         ctaLabel="Solicitar consulta"
       />
 
-      <Script
+      <script
         id="ld-service-certificado-escolar"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

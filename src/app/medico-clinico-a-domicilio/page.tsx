@@ -6,7 +6,6 @@
 // busca puntualmente un clinico y no, por ejemplo, un pediatra.
 
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Stethoscope, Users, FileText, Pill } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -157,7 +156,7 @@ export default function MedicoClinicoADomicilioPage() {
         subtitle="Pedilo desde la app y un profesional matriculado te atiende en tu casa, sin turno previo."
       />
 
-      <Script
+      <script
         id="ld-service-medico-clinico"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

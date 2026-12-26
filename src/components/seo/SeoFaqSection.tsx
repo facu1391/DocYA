@@ -1,14 +1,6 @@
 // src/components/seo/SeoFaqSection.tsx
-"use client";
-
-import Script from "next/script";
-import { Plus, Minus } from "lucide-react";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
+// Con <details> las respuestas viajan en el HTML: las leen buscadores e IA que no ejecutan JavaScript.
+import { Plus } from "lucide-react";
 import { buildFaqJsonLd, type FaqItem } from "@/lib/seo/schema";
 
 interface SeoFaqSectionProps {
@@ -24,8 +16,6 @@ export default function SeoFaqSection({
   title = "Preguntas frecuentes",
   subtitle,
 }: SeoFaqSectionProps) {
-  const jsonLd = jsonLdId ? buildFaqJsonLd(items) : null;
-
   return (
     <section className="py-16 md:py-20">
       <div className="mx-auto w-full max-w-4xl px-6">
@@ -34,39 +24,30 @@ export default function SeoFaqSection({
           <p className="text-text-muted text-center max-w-2xl mx-auto mb-10">{subtitle}</p>
         )}
 
-        <Accordion type="single" collapsible className="space-y-4">
-          {items.map((item, i) => {
-            const num = String(i + 1).padStart(2, "0");
-            return (
-              <AccordionItem
-                key={item.question}
-                value={item.question}
-                className="surface overflow-hidden rounded-2xl border px-2 data-[state=open]:border-[color-mix(in_srgb,var(--brand)_45%,transparent)]"
-              >
-                <AccordionTrigger className="group flex w-full items-start gap-4 p-5 text-left [&>svg]:hidden">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold text-[var(--brand)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--brand)_30%,transparent)]">
-                    {num}
-                  </span>
-                  <span className="pr-8 text-base font-medium md:text-lg">{item.question}</span>
-                  <span className="ml-auto mt-0.5">
-                    <Plus className="h-5 w-5 text-[var(--brand)] group-data-[state=open]:hidden" />
-                    <Minus className="hidden h-5 w-5 text-[var(--brand)] group-data-[state=open]:block" />
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="px-6 pb-6 pt-0 text-sm leading-relaxed text-text-muted md:text-base">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
+        <div className="space-y-4">
+          {items.map((item, i) => (
+            <details
+              key={item.question}
+              className="group surface overflow-hidden rounded-2xl border px-2 open:border-[color-mix(in_srgb,var(--brand)_45%,transparent)]"
+            >
+              <summary className="flex cursor-pointer list-none items-start gap-4 rounded-xl p-5 [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold text-[var(--brand)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--brand)_30%,transparent)]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-base font-medium md:text-lg">{item.question}</span>
+                <Plus aria-hidden="true" className="ml-auto mt-0.5 h-5 w-5 shrink-0 text-[var(--brand)] transition-transform group-open:rotate-45" />
+              </summary>
+              <p className="px-6 pb-6 text-sm leading-relaxed text-text-muted md:text-base">{item.answer}</p>
+            </details>
+          ))}
+        </div>
       </div>
 
-      {jsonLdId && jsonLd && (
-        <Script
+      {jsonLdId && (
+        <script
           id={jsonLdId}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildFaqJsonLd(items)).replace(/</g, "\\u003c") }}
         />
       )}
     </section>

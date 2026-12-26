@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 // src/app/contacto/page.tsx
 import ContactHero from "@/components/contact/ContactHero";
 import ContactSidebar from "@/components/contact/ContactSidebar";
@@ -8,6 +9,7 @@ export const metadata = {
   description: "Escribinos para soporte, alianzas o prensa. Respondemos rápido.",
   alternates: { canonical: "/contacto" },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Contacto",
     description: "Soporte, alianzas o prensa. Respondemos rápido.",
     url: "/contacto",

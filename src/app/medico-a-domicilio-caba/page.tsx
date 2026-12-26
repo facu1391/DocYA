@@ -6,7 +6,7 @@
 // (/medico-a-domicilio-[barrio]) son paginas relacionadas de este tema.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { MapPin, Stethoscope, FileText, Pill } from "lucide-react";
 import { CABA_NEIGHBORHOODS } from "@/data/caba-neighborhoods";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     "Solicitá un médico a domicilio en CABA desde el celular, sin turno previo. Seguimiento del pedido y atención según disponibilidad profesional.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico a domicilio en CABA | DocYa",
     description:
       "Médico a domicilio en toda la Ciudad de Buenos Aires. Profesionales matriculados, sin obra social ni prepaga.",
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico a domicilio en CABA | DocYa",
     description: "Médico a domicilio en toda la Ciudad de Buenos Aires, sin obra social ni prepaga.",
@@ -194,7 +196,7 @@ export default function MedicoADomicilioCabaPage() {
         subtitle="Pedilo desde la app y un profesional matriculado te atiende en tu casa, sin turno previo."
       />
 
-      <Script
+      <script
         id="ld-service-caba"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 // src/app/registro/page.tsx
 import { Suspense } from "react";
 import RegistroHero from "@/components/registro/RegistroHero";
@@ -8,6 +9,7 @@ export const metadata = {
   description: "Postulate como médico/a o enfermero/a y empezá a recibir consultas a domicilio.",
   alternates: { canonical: "/registro" },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Registro de profesionales",
     description: "Médicos/as y enfermeros/as: empezá a atender con DocYa.",
     url: "/registro",

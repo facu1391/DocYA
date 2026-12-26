@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import {
   ClipboardList,
   FileCheck2,
@@ -27,12 +27,14 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: TITLE,
     description: DESCRIPTION,
     url: PATH,
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
@@ -228,7 +230,7 @@ export default function TelemedicinaPage() {
         ctaLabel="Solicitar atención online"
       />
 
-      <Script
+      <script
         id="ld-service-telemedicina"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

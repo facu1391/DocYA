@@ -8,7 +8,7 @@
 // especificamente el angulo de pago sin obra social ni prepaga.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Video, Clock3, ShieldCheck, Pill } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     "Teleconsulta médica online en toda Argentina. Hablá con un médico matriculado por videollamada en minutos, obtené receta o certificado si corresponde.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Teleconsulta médica online | DocYa",
     description:
       "Teleconsulta médica online en toda Argentina, con médicos matriculados por videollamada.",
@@ -37,6 +38,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Teleconsulta médica online | DocYa",
     description: "Hablá con un médico matriculado por videollamada, en cualquier provincia.",
@@ -184,7 +186,7 @@ export default function TeleconsultaPage() {
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

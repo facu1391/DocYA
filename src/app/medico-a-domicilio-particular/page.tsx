@@ -6,7 +6,7 @@
 // pagina por variante para no canibalizar keywords).
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Wallet, Clock3, ShieldCheck, ReceiptText } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "Pedí un médico a domicilio particular en CABA, sin obra social ni prepaga. Pagás la consulta con tarjeta desde la app, solo cuando la necesitás.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico a domicilio particular, sin obra social ni prepaga | DocYa",
     description:
       "Pedí un médico a domicilio particular en CABA, sin obra social ni prepaga. Pagás la consulta con tarjeta desde la app.",
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico a domicilio particular | DocYa",
     description: "Sin obra social ni prepaga. Pagás la consulta solo cuando la necesitás.",
@@ -163,7 +165,7 @@ export default function MedicoADomicilioParticularPage() {
         subtitle="Sin obra social ni prepaga. Pagás solo cuando lo necesitás, con el precio claro desde el primer momento."
       />
 
-      <Script
+      <script
         id="ld-service-medico-particular"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

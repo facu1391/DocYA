@@ -4,6 +4,8 @@
 
 export const SITE_URL = "https://www.docya.com.ar";
 
+export const SOCIAL_IMAGE = { url: "/og/docya-atencion-medica-v2.png", width: 1200, height: 630, alt: "DocYa. Tu médico, estés donde estés" };
+
 export interface FaqItem {
   question: string;
   answer: string;

@@ -1,21 +1,31 @@
 # DocYa
 
-> Atención médica y de enfermería a domicilio en Argentina. Profesionales verificados, disponibilidad 24/7 y pagos electrónicos seguros. También ofrece teleconsulta por videollamada cuando no es necesaria una visita presencial.
+> Plataforma argentina de atención médica. Consulta con un médico matriculado por videollamada desde cualquier lugar de Argentina, y médico o enfermería a domicilio en la Ciudad de Buenos Aires, según zona y disponibilidad. Se paga por consulta, sin obra social, prepaga ni suscripción.
 
-DocYa conecta pacientes con médicos y enfermeros/as verificados para consultas a domicilio, en todo el país. La solicitud se hace desde el navegador o la app, sin necesidad de turno previo, con geolocalización para asignar al profesional disponible más cercano.
+DocYa (DocYa SAS) está inscripta en el ReNaPDiS, el registro de plataformas digitales sanitarias del Ministerio de Salud de la Nación, con el ID 0259. La matrícula de los profesionales se verifica en SISA.
+
+## Cómo pedir una consulta
+- Desde la web: https://www.docya.com.ar/pedir
+- Desde la app DocYa: iPhone (https://apps.apple.com/ar/app/docya/id6753604975) y Android (https://play.google.com/store/apps/details?id=com.docya.paciente)
+- Por WhatsApp, sin crear una cuenta: https://www.docya.com.ar/medico-por-whatsapp. Una asistente virtual toma el pedido, por texto o audio. La consulta es por videollamada con un médico.
 
 ## Servicios
-- Médico a domicilio
-- Enfermería a domicilio
-- Teleconsulta médica por videollamada
+- [Teleconsulta](https://www.docya.com.ar/teleconsulta): consulta médica por videollamada, sin turno, en toda Argentina.
+- [Médico online](https://www.docya.com.ar/medico-online): qué puede resolver un médico por videollamada.
+- [Teleconsulta pediátrica](https://www.docya.com.ar/teleconsulta-pediatrica): para menores, con un adulto responsable presente.
+- [Médico a domicilio en CABA](https://www.docya.com.ar/medico-a-domicilio-caba): visita presencial, según zona y disponibilidad.
+- [Precios](https://www.docya.com.ar/precios): tarifas vigentes de teleconsulta, diurna y nocturna. El total se ve antes de confirmar.
 
-## Páginas principales
-- [Inicio](https://www.docya.com.ar/): qué es DocYa, cómo funciona, cobertura y precios.
-- [Médico por WhatsApp](https://www.docya.com.ar/medico-por-whatsapp): pedido por chat con la asistente virtual de DocYa; la consulta es por videollamada con un médico matriculado, en toda Argentina.
-- [Preguntas frecuentes](https://www.docya.com.ar/faqs): dudas sobre pagos y disponibilidad para profesionales.
-- [Contacto](https://www.docya.com.ar/contacto): canales de contacto directo.
-- [Descargas](https://www.docya.com.ar/descargas): apps para pacientes y profesionales.
-- [Profesionales](https://www.docya.com.ar/profesionales): información para médicos y enfermeros que quieran sumarse.
+## Recetas, órdenes y certificados
+- [Receta médica online](https://www.docya.com.ar/receta-medica-online)
+- [Orden médica online](https://www.docya.com.ar/orden-medica-online)
+- [Certificado médico online](https://www.docya.com.ar/certificado-medico-online)
+- Los emite un médico después de atender al paciente y solo si corresponde. No se venden ni se garantizan de antemano.
+
+## Turistas / Visitors
+- [Doctor in Buenos Aires](https://www.docya.com.ar/doctor-in-buenos-aires)
+- [Online doctor in Argentina](https://www.docya.com.ar/online-doctor-argentina)
+- [Médico em Buenos Aires](https://www.docya.com.ar/pt-br/medico-em-buenos-aires)
 
 ## Documentación médica para el CUD
 - [Médico a domicilio para CUD](https://www.docya.com.ar/medico-a-domicilio-para-cud): evaluación médica presencial en la Ciudad Autónoma de Buenos Aires para preparar, cuando corresponda, informes, certificados o resúmenes de historia clínica. Se pide desde la web, con el motivo ya cargado.
@@ -25,5 +35,10 @@ DocYa conecta pacientes con médicos y enfermeros/as verificados para consultas 
 - [Informe médico y planillas para el CUD](https://www.docya.com.ar/informe-medico-para-cud): qué planilla corresponde a cada condición en CABA.
 - Límites: DocYa no emite el CUD ni garantiza su otorgamiento o renovación. Lo decide la Junta Evaluadora de cada jurisdicción y el trámite es gratuito. Las planillas de CABA deben ser completadas por un especialista.
 
-## Notas
-- DocYa no reemplaza servicios de emergencia. Ante una urgencia, se recomienda llamar al 107 o 911.
+## Más información
+- [Centro de ayuda](https://www.docya.com.ar/centro-de-ayuda)
+- [Contacto](https://www.docya.com.ar/contacto)
+- [Para profesionales de la salud](https://www.docya.com.ar/profesionales)
+
+## Límites
+- DocYa no reemplaza a los servicios de emergencia. Ante una urgencia, llamar al 107 o al 911.

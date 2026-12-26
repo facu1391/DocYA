@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Clock3, FileText, Globe2, ShieldCheck, Video } from "lucide-react";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import BenefitsGrid from "@/components/seo/BenefitsGrid";
@@ -19,6 +19,7 @@ export const metadata: Metadata = {
     "Hablá con un médico online por videollamada desde cualquier provincia de Argentina. Consulta médica online particular, sin obra social y con profesionales matriculados.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico online por videollamada en Argentina | DocYa",
     description:
       "Consulta médica online con profesionales matriculados, disponible desde cualquier provincia de Argentina.",
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico online en Argentina | DocYa",
     description: "Hablá con un médico por videollamada desde cualquier provincia.",
@@ -190,7 +192,7 @@ export default function MedicoOnlinePage() {
         ctaLabel="Pedir médico online"
       />
 
-      <Script
+      <script
         id="ld-service-medico-online"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

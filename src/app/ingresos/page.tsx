@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 // src/app/ingresos/page.tsx
 import EarningsCalculator from "@/components/sections/EarningsCalculator";
 import EarningsExplainer from "@/components/sections/EarningsExplainer";
@@ -8,6 +9,7 @@ export const metadata = {
   description: "Estimá tus ingresos semanales y mensuales como profesional en DocYa.",
   alternates: { canonical: "/ingresos" },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Calculadora de ingresos",
     description: "Proyectá ingresos semanales y mensuales.",
     url: "/ingresos",

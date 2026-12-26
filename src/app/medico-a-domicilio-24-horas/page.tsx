@@ -6,7 +6,7 @@
 // horario), asi que no se fusionan en una sola pagina.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Clock3, Moon, CalendarDays, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "Médico a domicilio disponible las 24 horas, todos los días del año: noche, madrugada, fines de semana y feriados. Sin turno previo, en CABA.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico a domicilio las 24 horas | DocYa",
     description:
       "Médico a domicilio disponible las 24 horas, todos los días del año, incluidas noches, madrugadas y feriados.",
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico a domicilio las 24 horas | DocYa",
     description: "Noche, madrugada, fines de semana y feriados, sin turno previo.",
@@ -160,7 +162,7 @@ export default function MedicoADomicilio24HorasPage() {
         subtitle="Pedilo desde la app, las 24 horas, los 365 días del año, sin turno previo."
       />
 
-      <Script
+      <script
         id="ld-service-medico-24-horas"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

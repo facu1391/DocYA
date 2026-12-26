@@ -6,7 +6,7 @@
 // resuelve aca para no competir por la misma intencion con dos paginas.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Video, Clock3, ShieldCheck, Wallet } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
     "Teleconsulta médica particular por videollamada, sin obra social ni prepaga. Hablá con un médico matriculado en minutos desde donde estés.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Teleconsulta particular, sin obra social ni prepaga | DocYa",
     description:
       "Teleconsulta médica particular por videollamada, sin obra social ni prepaga. Hablá con un médico en minutos.",
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Teleconsulta particular | DocYa",
     description: "Médico online particular, sin obra social ni prepaga.",
@@ -167,7 +169,7 @@ export default function TeleconsultaParticularPage() {
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta-particular"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

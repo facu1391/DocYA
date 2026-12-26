@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Baby, ClipboardList, FileCheck2, ShieldCheck, Video } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -21,12 +21,14 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: TITLE,
     description: DESCRIPTION,
     url: PATH,
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
@@ -233,7 +235,7 @@ export default function TeleconsultaPediatricaPage() {
         ctaLabel="Solicitar consulta pediátrica"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta-pediatrica"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

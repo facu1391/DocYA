@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Suspense } from "react";
 import Link from "next/link";
 import RegistroHero from "@/components/registro/RegistroHero";
@@ -8,6 +9,7 @@ export const metadata = {
   description: "Registrate gratis y accedé a atención médica y de enfermería a domicilio.",
   alternates: { canonical: "/registro/paciente" },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Registro de pacientes",
     description: "Conectá con profesionales verificados en minutos.",
     url: "/registro/paciente",

@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import Image from "next/image";
 import { Smartphone, Stethoscope } from "lucide-react";
 
@@ -7,6 +8,7 @@ export const metadata = {
     "Descargá DocYa en tu celular. Disponible para iOS y Android, tanto para pacientes como para profesionales de la salud.",
   alternates: { canonical: "/descargas" },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Descargá DocYa",
     description:
       "Disponible para iOS y Android. Atención médica a domicilio desde tu celular.",

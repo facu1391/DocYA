@@ -1,5 +1,5 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import type { Metadata } from "next";
-import Script from "next/script";
 import { ClipboardCheck, FileSignature, Pill, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   title: "Receta médica online con evaluación profesional",
   description: "Consultá con un médico online. Después de evaluarte, el profesional determina si corresponde emitir una receta médica digital.",
   alternates: { canonical: PATH },
-  openGraph: { title: "Receta médica online con evaluación profesional | DocYa", description: "La receta no es automática: primero se realiza una consulta y el médico decide si corresponde indicarla.", url: PATH, type: "website" },
-  twitter: { card: "summary_large_image", title: "Receta médica online | DocYa", description: "Consulta médica y receta digital únicamente cuando el profesional la indica." },
+  openGraph: { images: [SOCIAL_IMAGE], title: "Receta médica online con evaluación profesional | DocYa", description: "La receta no es automática: primero se realiza una consulta y el médico decide si corresponde indicarla.", url: PATH, type: "website" },
+  twitter: { images: [SOCIAL_IMAGE], card: "summary_large_image", title: "Receta médica online | DocYa", description: "Consulta médica y receta digital únicamente cuando el profesional la indica." },
 };
 
 const FAQS = [
@@ -72,6 +72,6 @@ export default function RecetaMedicaOnlinePage() {
       { label: "Médico a domicilio en CABA", href: "/medico-a-domicilio-caba", description: "Evaluación presencial según cobertura" },
     ]} />
     <SeoFinalCta heading="Consultá con un médico" subtitle="Explicá qué necesitás. El profesional evaluará tu caso y decidirá si corresponde emitir una receta." ctaLabel="Pedir consulta" />
-    <Script id="ld-service-receta-online" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+    <script id="ld-service-receta-online" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
   </>;
 }

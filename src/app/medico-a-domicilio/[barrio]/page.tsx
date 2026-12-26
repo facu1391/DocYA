@@ -10,7 +10,7 @@
 // el rewrite que la mapea a esta ruta esta en next.config.ts.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { notFound } from "next/navigation";
 import { Clock3, ShieldCheck, Stethoscope, FileText, Pill, Video } from "lucide-react";
 import {
@@ -55,12 +55,14 @@ export async function generateMetadata({
     description: neighborhood.seoDescription,
     alternates: { canonical: path },
     openGraph: {
+      images: [SOCIAL_IMAGE],
       title: `${title} | DocYa`,
       description: neighborhood.seoDescription,
       url: path,
       type: "website",
     },
     twitter: {
+      images: [SOCIAL_IMAGE],
       card: "summary_large_image",
       title: `${title} | DocYa`,
       description: neighborhood.seoDescription,
@@ -216,7 +218,7 @@ export default async function NeighborhoodPage({
         subtitle="Pedilo desde la app y un profesional matriculado te atiende en tu casa, sin turno previo."
       />
 
-      <Script
+      <script
         id={`ld-service-${neighborhood.slug}`}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

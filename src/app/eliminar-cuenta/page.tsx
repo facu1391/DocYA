@@ -1,3 +1,4 @@
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 
 // src/app/eliminar-cuenta/page.tsx
 import Link from "next/link";
@@ -16,6 +17,7 @@ export const metadata = {
     "Cómo solicitar la eliminación de tu cuenta y los datos asociados en DocYa.",
   alternates: { canonical: "/eliminar-cuenta" },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Eliminación de cuenta – DocYa",
     description:
       "Pasos para solicitar la eliminación de tu cuenta y los datos asociados.",

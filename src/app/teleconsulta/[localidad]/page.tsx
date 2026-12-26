@@ -12,7 +12,7 @@
 // describir una visita presencial fuera de CABA.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { notFound } from "next/navigation";
 import { Clock3, ShieldCheck, Stethoscope, FileText, Pill, Video } from "lucide-react";
 import {
@@ -58,12 +58,14 @@ export async function generateMetadata({
     description: location.seoDescription,
     alternates: { canonical: path },
     openGraph: {
+      images: [SOCIAL_IMAGE],
       title: `${title} | DocYa`,
       description: location.seoDescription,
       url: path,
       type: "website",
     },
     twitter: {
+      images: [SOCIAL_IMAGE],
       card: "summary_large_image",
       title: `${title} | DocYa`,
       description: location.seoDescription,
@@ -227,7 +229,7 @@ export default async function TeleconsultaLocationPage({
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id={`ld-service-${location.slug}`}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

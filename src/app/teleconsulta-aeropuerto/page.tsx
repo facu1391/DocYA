@@ -7,7 +7,7 @@
 // aeropuerto (series el mismo momento con el mismo texto salvo el nombre).
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Video, Plane, FileCheck2, Clock3 } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -27,6 +27,7 @@ export const metadata: Metadata = {
     "¿Te enfermaste antes de tu vuelo o durante una escala en Buenos Aires? Hablá con un médico matriculado por videollamada en Ezeiza, Aeroparque o donde estés, y obtené certificado si corresponde.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico online antes de viajar | DocYa",
     description:
       "Teleconsulta médica antes de tu vuelo o durante una escala en Buenos Aires, en Ezeiza o Aeroparque.",
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico online antes de viajar | DocYa",
     description: "Teleconsulta antes de un vuelo o durante una escala en Buenos Aires.",
@@ -175,7 +177,7 @@ export default function TeleconsultaAeropuertoPage() {
         ctaLabel="Pedir teleconsulta"
       />
 
-      <Script
+      <script
         id="ld-service-teleconsulta-aeropuerto"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

@@ -8,7 +8,7 @@
 // propia con su propio SEO. Cruzada por hreflang con /teleconsulta-turistas.
 
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SOCIAL_IMAGE } from "@/lib/seo/schema";
 import { Video, Globe, Wallet, ShieldCheck } from "lucide-react";
 import { buildServiceJsonLd } from "@/lib/seo/schema";
 import { getLocationsByType } from "@/data/teleconsulta-locations";
@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Medical Care for Tourists in Argentina | DocYa",
     description:
       "Online doctor by video call for tourists anywhere in Argentina. No local health insurance needed, licensed physicians.",
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Medical Care for Tourists in Argentina | DocYa",
     description: "Online doctor by video call, available in every province of Argentina.",
@@ -199,7 +201,7 @@ export default function MedicalCareTouristsPage() {
         ctaLabel="Request a video call"
       />
 
-      <Script
+      <script
         id="ld-service-medical-care-tourists"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
