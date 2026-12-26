@@ -102,6 +102,7 @@ export default function CertificadoMedicoLaboralPage() {
         description="Solicitá una consulta por una ausencia laboral. El médico evalúa tu caso y puede emitir un certificado con firma digital si corresponde."
         primaryCta={{ label: "Pedir consulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Ver otros certificados", href: "/certificado-medico-online" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir consulta médica" />

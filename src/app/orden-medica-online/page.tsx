@@ -46,6 +46,7 @@ export default function OrdenMedicaOnlinePage() {
       description="Hablá con un médico por videollamada. Si la evaluación lo justifica, el profesional puede indicar estudios y emitir una orden digital."
       primaryCta={{ label: "Pedir consulta médica", href: "/pedir" }}
       secondaryCta={{ label: "Conocer la teleconsulta", href: "/medico-online" }}
+      whatsapp
     />
     <DifferentiatorBanner ctaLabel="Pedir consulta" title="La orden médica no es un producto ni un trámite automático." subtitle="Primero se realiza una consulta y el profesional decide qué indicación corresponde." />
     <SeoContentSection heading="Cómo solicitar una evaluación por una orden médica" paragraphs={[

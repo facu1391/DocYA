@@ -101,6 +101,7 @@ export default function TeleconsultaPediatricaPage() {
         descriptionNote="La atención está sujeta a disponibilidad. El profesional determina si el caso puede evaluarse a distancia o requiere atención presencial."
         primaryCta={{ label: "Solicitar consulta pediátrica", href: "/pedir" }}
         secondaryCta={{ label: "Conocer la teleconsulta", href: "/teleconsulta" }}
+        whatsapp
       />
 
       <DifferentiatorBanner

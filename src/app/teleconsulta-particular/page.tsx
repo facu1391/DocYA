@@ -100,6 +100,7 @@ export default function TeleconsultaParticularPage() {
         description="Hablá con un médico matriculado por videollamada y pagá la consulta de forma particular, sin depender de una obra social o prepaga."
         primaryCta={{ label: "Pedir teleconsulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Prefiero que venga a mi casa", href: "/medico-a-domicilio-particular" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir teleconsulta" />

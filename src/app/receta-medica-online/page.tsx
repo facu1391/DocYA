@@ -46,6 +46,7 @@ export default function RecetaMedicaOnlinePage() {
       description="Primero realizás una consulta médica. Después de evaluarte, el profesional determina si corresponde indicar un medicamento y emitir una receta digital."
       primaryCta={{ label: "Pedir consulta médica", href: "/pedir" }}
       secondaryCta={{ label: "Cómo funciona la teleconsulta", href: "/medico-online" }}
+      whatsapp
     />
     <DifferentiatorBanner ctaLabel="Pedir consulta" title="DocYa no vende recetas ni garantiza su emisión." subtitle="El médico toma la decisión clínica después de evaluar al paciente." />
     <SeoContentSection heading="Cómo funciona una receta médica digital en DocYa" paragraphs={[

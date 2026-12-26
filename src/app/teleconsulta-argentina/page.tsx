@@ -101,6 +101,7 @@ export default function TeleconsultaArgentinaPage() {
         description="Hablá con un médico matriculado por videollamada vivas donde vivas: la teleconsulta llega a todas las provincias del país, con el mismo precio y la misma calidad."
         primaryCta={{ label: "Pedir teleconsulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Ver cómo funciona", href: "/teleconsulta" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir teleconsulta" />

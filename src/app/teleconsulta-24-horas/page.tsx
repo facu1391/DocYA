@@ -95,6 +95,7 @@ export default function Teleconsulta24HorasPage() {
         description="Hablá con un médico matriculado por videollamada a cualquier hora del día, en cualquier provincia de Argentina, sin turno previo."
         primaryCta={{ label: "Pedir teleconsulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Prefiero que venga a mi casa", href: "/medico-a-domicilio-24-horas" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir teleconsulta" />

@@ -104,6 +104,7 @@ export default function CertificadoMedicoOnlinePage() {
         description="Solicitá una consulta por teleconsulta o a domicilio. El médico evalúa tu caso y, si corresponde, puede emitir un certificado digital."
         primaryCta={{ label: "Pedir consulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Ver cómo funciona", href: "/#como-funciona" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir consulta médica" />

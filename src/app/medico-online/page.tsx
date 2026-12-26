@@ -98,6 +98,7 @@ export default function MedicoOnlinePage() {
         description="Consultá por videollamada con un médico matriculado desde cualquier provincia, sin trasladarte y sin necesidad de obra social o prepaga."
         primaryCta={{ label: "Hablar con un médico", href: "/pedir" }}
         secondaryCta={{ label: "Consulta particular", href: "/teleconsulta-particular" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir consulta online" />

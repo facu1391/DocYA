@@ -3,6 +3,7 @@ import Breadcrumbs from "./Breadcrumbs";
 import RelatedLinks from "./RelatedLinks";
 import SeoContentSection from "./SeoContentSection";
 import PublicMedicalPrices from "./PublicMedicalPrices";
+import WhatsAppOption from "./WhatsAppOption";
 import { buildServiceJsonLd, SITE_URL, type FaqItem } from "@/lib/seo/schema";
 import { careAlternates } from "@/lib/seo/localized-care";
 
@@ -55,6 +56,7 @@ export default function MedicalIntentPage({ page }: { page: MedicalIntent }) {
         <h1 className="hero-title mb-4 max-w-3xl">{page.title}</h1>
         <p className="mb-7 max-w-2xl text-lg text-text-muted">{page.description}</p>
         <a className="btn-primary inline-flex rounded-full px-7 py-3" href={cta}>{labels.request}</a>
+        {page.language === "es-AR" && page.services.includes("teleconsulta") && <WhatsAppOption />}
       </header>
       <PublicMedicalPrices language={page.language} services={page.services} />
       {page.sections.map((section) => <SeoContentSection key={section.heading} {...section} />)}

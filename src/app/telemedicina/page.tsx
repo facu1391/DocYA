@@ -103,6 +103,7 @@ export default function TelemedicinaPage() {
         descriptionNote="La disponibilidad depende de los profesionales conectados. Cada médico evalúa si el caso puede resolverse a distancia y qué indicaciones corresponden."
         primaryCta={{ label: "Solicitar atención online", href: "/pedir" }}
         secondaryCta={{ label: "Conocer la teleconsulta", href: "/teleconsulta" }}
+        whatsapp
       />
 
       <DifferentiatorBanner

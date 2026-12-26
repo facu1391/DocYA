@@ -115,6 +115,7 @@ export default async function TeleconsultaLocationPage({
         description={`Hablá con un médico matriculado por videollamada en ${location.name}. Mismo precio y misma calidad de atención que en el resto del país.`}
         primaryCta={{ label: "Pedir teleconsulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Ver cómo funciona", href: "/teleconsulta" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir teleconsulta" />

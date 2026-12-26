@@ -100,6 +100,7 @@ export default function TeleconsultaPage() {
         description="Hablá con un médico matriculado por videollamada desde cualquier provincia del país, en minutos y sin turno previo."
         primaryCta={{ label: "Pedir teleconsulta ahora", href: "/pedir" }}
         secondaryCta={{ label: "Prefiero que venga a mi casa", href: "/medico-a-domicilio-caba" }}
+        whatsapp
       />
 
       <DifferentiatorBanner ctaLabel="Pedir teleconsulta" />

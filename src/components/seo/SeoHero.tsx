@@ -3,6 +3,7 @@
 
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import WhatsAppOption from "./WhatsAppOption";
 
 interface SeoHeroProps {
   badge: string;
@@ -12,6 +13,8 @@ interface SeoHeroProps {
   descriptionNote?: string;
   primaryCta: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
+  /** Solo donde se pide videollamada: por WhatsApp no se pide domicilio. */
+  whatsapp?: boolean;
 }
 
 export default function SeoHero({
@@ -22,6 +25,7 @@ export default function SeoHero({
   descriptionNote,
   primaryCta,
   secondaryCta,
+  whatsapp,
 }: SeoHeroProps) {
   return (
     <header className="relative overflow-hidden pt-6 pb-16 md:pb-20">
@@ -95,6 +99,7 @@ export default function SeoHero({
             </a>
           )}
         </motion.div>
+        {whatsapp && <WhatsAppOption />}
       </div>
     </header>
   );

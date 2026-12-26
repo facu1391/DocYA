@@ -7,7 +7,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Instagram, Facebook, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import AdvertisingPreferencesButton from "@/components/marketing/AdvertisingPreferencesButton";
-import { CUD_PATHS } from "@/lib/pedir/cudRequest";
+import { isPatientPath } from "@/lib/patient-paths";
 
 const DOCYA_LOGO_URL = "https://res.cloudinary.com/dqsacd9ez/image/upload/v1788908618/docyanuevo_f1ukcy.png";
 
@@ -16,25 +16,7 @@ export default function Footer({ audience, locale }: { audience?: "public" | "pr
   const year = new Date().getFullYear();
   const pathname = usePathname();
 
-  const isPublicAudience = audience ? audience === "public" :
-    pathname === "/" ||
-    pathname === "/certificados" ||
-    pathname === "/certificados/ads" ||
-    pathname === "/vision" ||
-    pathname.startsWith("/legal/pacientes") ||
-    pathname.startsWith("/registro/paciente") ||
-    pathname.startsWith("/gracias") ||
-    pathname.startsWith("/como-funciona") ||
-    pathname.startsWith("/precios") ||
-    pathname.startsWith("/cobertura") ||
-    pathname.startsWith("/medico-a-domicilio") ||
-    pathname.startsWith("/medico-online") ||
-    pathname === "/medico-por-whatsapp" ||
-    pathname.startsWith("/teleconsulta") ||
-    pathname.startsWith("/receta-medica-online") ||
-    pathname.startsWith("/certificado-medico-online") ||
-    pathname.startsWith("/centro-de-ayuda") ||
-    CUD_PATHS.includes(pathname);
+  const isPublicAudience = audience ? audience === "public" : isPatientPath(pathname) || pathname.startsWith("/gracias");
   const legalBase = isPublicAudience ? "/legal/pacientes" : "/legal/pro";
 
   const publicCopy =
