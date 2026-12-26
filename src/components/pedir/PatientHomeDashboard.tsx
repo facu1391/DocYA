@@ -24,10 +24,11 @@ type Props = {
   onReferral: () => void;
   credential: ReactNode;
   assistant: ReactNode;
+  whatsapp: ReactNode;
   help: ReactNode;
 };
 
-export default function PatientHomeDashboard({ name, photo, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, assistant, help }: Props) {
+export default function PatientHomeDashboard({ name, photo, dark, locale, prices, pricesLoading, referralsEnabled, referralSummary, onService, onReferral, credential, assistant, whatsapp, help }: Props) {
   const es = locale === "es";
   const [pediatricsOpen, setPediatricsOpen] = useState(false);
   const money = (amount?: number) => amount ? `$${amount.toLocaleString("es-AR")}` : pricesLoading ? (es ? "Consultando…" : "Loading…") : (es ? "Ver tarifa al solicitar" : "Check price when requesting");
@@ -82,6 +83,7 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
         })}
       </div>
       <p className={styles.priceNote}>{es ? "Confirmás la tarifa vigente antes de pagar o solicitar la atención." : "You confirm the current price before paying or requesting care."}</p>
+      {whatsapp}
     </section>
 
     <Link href="/pedir/consultas" className={styles.history}>

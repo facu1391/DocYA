@@ -26,6 +26,7 @@ import PatientCredential from "./PatientCredential";
 import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import WhatsappNoticePreference from "./WhatsappNoticePreference";
+import WhatsappAccountOrder from "./WhatsappAccountOrder";
 import PedirAsistente from "./PedirAsistente";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
@@ -492,6 +493,12 @@ export default function PedirHome() {
                 help={whatsappSupport}
                 credential={isPatientTokenUsable(user.access_token)
                   ? <PatientCredential key={user.id} token={user.access_token} locale={locale} dark={dark} /> : null}
+                whatsapp={whatsappUrl && isPatientTokenUsable(user.access_token)
+                  ? <WhatsappAccountOrder api={API} token={user.access_token} english={locale === "en"} canOrder={() => {
+                      if (!checkAccess()) return false;
+                      if (!user.perfil_completo) router.push("/pedir/perfil");
+                      return user.perfil_completo;
+                    }} /> : null}
                 assistant={
                   <PedirAsistente apiUrl={API} locale={locale} dark={dark} muted={muted} text={text} border={border}
                     onRequest={(service, _, child) => {
@@ -642,6 +649,8 @@ export default function PedirHome() {
         @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
         .pedir-access-options { display: grid; gap: 10px; }
         .pedir-whatsapp-order { min-height: 92px; margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
+        .pedir-whatsapp-account { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+        .pedir-whatsapp-account:disabled { cursor: wait; opacity: .65; }
         .pedir-whatsapp-order > svg { flex-shrink: 0; }
         .pedir-whatsapp-order span { display: grid; gap: 3px; }
         .pedir-whatsapp-order strong { font-size: 20px; line-height: 1.25; }
