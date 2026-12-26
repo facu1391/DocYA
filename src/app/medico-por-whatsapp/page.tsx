@@ -10,12 +10,14 @@ const API = (process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL
 const DESCRIPTION =
   "Pedí un médico por WhatsApp y atendete por videollamada con un profesional matriculado. Escribí o mandá un audio, sin crear una cuenta, desde toda Argentina.";
 
+const IMAGE = { url: "/og/docya-atencion-medica-v2.png", width: 1200, height: 630, alt: "DocYa. Tu médico, estés donde estés" };
+
 export const metadata: Metadata = {
   title: "Médico por WhatsApp en Argentina",
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  openGraph: { title: "Médico por WhatsApp en Argentina | DocYa", description: DESCRIPTION, url: PATH, type: "website" },
-  twitter: { card: "summary_large_image", title: "Médico por WhatsApp | DocYa", description: DESCRIPTION },
+  openGraph: { title: "Médico por WhatsApp en Argentina | DocYa", description: DESCRIPTION, url: PATH, type: "website", images: [IMAGE] },
+  twitter: { card: "summary_large_image", title: "Médico por WhatsApp | DocYa", description: DESCRIPTION, images: [IMAGE] },
 };
 
 async function quote(turno: "diurna" | "nocturna"): Promise<number | null> {

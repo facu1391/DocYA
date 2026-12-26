@@ -636,7 +636,7 @@ export default function PedirHome() {
         @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
         .pedir-access-options { display: grid; gap: 10px; }
         .pedir-whatsapp-order { min-height: 92px; margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
-        :global(.pedir-whatsapp-how) { justify-self: center; padding: 10px; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
+        .pedir-whatsapp-how { justify-self: center; padding: 10px; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
         .pedir-whatsapp-order > svg { flex-shrink: 0; }
         .pedir-whatsapp-order span { display: grid; gap: 3px; }
         .pedir-whatsapp-order strong { font-size: 20px; line-height: 1.25; }
