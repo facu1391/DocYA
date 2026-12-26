@@ -41,8 +41,18 @@ const features = [
   { icon: "📋", text: "Historial de documentos con trazabilidad total" },
 ];
 
+const earningsFeatures = [
+  { icon: "💰", text: "Cuánto ganaste, ya descontada la comisión" },
+  { icon: "🩺", text: "Cada consulta: online, híbrida o a domicilio" },
+  { icon: "🧾", text: "Lo que ya te pagamos y lo que falta" },
+];
+
+const wantsEarnings = () => new URLSearchParams(window.location.search).get("volver") === "miganancia";
+
 export default function LoginPage() {
   const router = useRouter();
+  const [earnings, setEarnings] = useState(false);
+  useEffect(() => setEarnings(wantsEarnings()), []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -90,6 +100,11 @@ export default function LoginPage() {
     };
 
     saveSession(sessionData);
+    // Quien viene a ver sus ganancias vuelve ahí: el perfil del recetario no se exige para eso.
+    if (wantsEarnings()) {
+      router.replace("/miganancia");
+      return;
+    }
     if (!sessionData.perfil_completo) {
       router.push("/recetario/completar-perfil");
       return;
@@ -98,7 +113,7 @@ export default function LoginPage() {
       router.push("/recetario/cuenta-en-revision");
       return;
     }
-    router.push(new URLSearchParams(window.location.search).get("volver") === "miganancia" ? "/miganancia" : "/recetario/dashboard");
+    router.push("/recetario/dashboard");
   }, [router]);
 
   const handleGoogleCredential = useCallback(async (credential?: string) => {
@@ -207,7 +222,7 @@ export default function LoginPage() {
               marginBottom: "1.5rem",
             }}
           >
-            El sistema de recetas{" "}
+            {earnings ? "Tus consultas y pagos," : "El sistema de recetas"}{" "}
             <span
               style={{
                 background: "linear-gradient(135deg, var(--primary), var(--secondary))",
@@ -215,9 +230,9 @@ export default function LoginPage() {
                 WebkitTextFillColor: "transparent",
               }}
             >
-              más moderno
+              {earnings ? "bien claros" : "más moderno"}
             </span>{" "}
-            de Argentina
+            {!earnings && "de Argentina"}
           </h1>
           <p
             style={{
@@ -226,11 +241,12 @@ export default function LoginPage() {
               marginBottom: "2.5rem",
             }}
           >
-            Emití recetas y certificados médicos digitales con firma legal, desde cualquier
-            dispositivo.
+            {earnings
+              ? "Mirá cuánto ganaste, qué ya cobraste y qué te falta cobrar."
+              : "Emití recetas y certificados médicos digitales con firma legal, desde cualquier dispositivo."}
           </p>
           <div className="flex flex-col gap-4">
-            {features.map((f, i) => (
+            {(earnings ? earningsFeatures : features).map((f, i) => (
               <div
                 key={i}
                 className="flex items-center gap-4 animate-fade-up"
@@ -291,7 +307,7 @@ export default function LoginPage() {
                 fontSize: "0.9rem",
               }}
             >
-              Ingresá a tu panel para emitir documentos médicos
+              {earnings ? "Ingresá con tu cuenta DocYa Pro para ver tus ganancias" : "Ingresá a tu panel para emitir documentos médicos"}
             </p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -363,7 +379,7 @@ export default function LoginPage() {
                     Ingresando...
                   </>
                 ) : (
-                  "Ingresar al Panel →"
+                  earnings ? "Ver mis ganancias →" : "Ingresar al Panel →"
                 )}
               </button>
             </form>
