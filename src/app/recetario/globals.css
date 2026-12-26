@@ -45,8 +45,6 @@
   --shadow-card: 0 8px 30px rgba(0,0,0,0.1), 0 0 0 1px rgba(13,148,136,0.08);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
 html { scroll-behavior: smooth; }
 
 body {

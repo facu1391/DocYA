@@ -227,10 +227,10 @@ function SignaturePad({ onSigned }: { onSigned: (file: File | null) => void }) {
 // ── Step indicator ─────────────────────────────────────────────────────────────
 function StepIndicator({ current }: { current: number }) {
   return (
-    <div className="flex items-center justify-center gap-0 mb-8">
+    <div className="flex items-start justify-center gap-0 mb-8">
       {steps.map((s, i) => (
-        <div key={i} className="flex items-center">
-          <div className="flex flex-col items-center gap-1">
+        <div key={i} className="flex items-start">
+          <div className="flex w-16 flex-col items-center gap-1 sm:w-auto">
             <div style={{
               width: 36, height: 36, borderRadius: "50%",
               display: "flex", alignItems: "center", justifyContent: "center",
@@ -251,14 +251,13 @@ function StepIndicator({ current }: { current: number }) {
               fontSize: "0.68rem",
               color: current === i + 1 ? "var(--primary)" : "var(--text-muted)",
               fontWeight: current === i + 1 ? 600 : 400,
-              whiteSpace: "nowrap",
-            }}>{s}</span>
+            }} className="text-center leading-tight sm:whitespace-nowrap">{s}</span>
           </div>
           {i < steps.length - 1 && (
-            <div style={{
-              width: 44, height: 1,
+            <div className="w-2 sm:w-11" style={{
+              height: 1,
               background: current > i + 1 ? "var(--primary)" : "var(--glass-border)",
-              margin: "0 0.35rem", marginBottom: "1.2rem",
+              margin: "18px 0.35rem 0",
               transition: "background 0.3s ease",
             }} />
           )}

@@ -175,7 +175,7 @@ export default function HistorialPage() {
                   </div>
 
                   {/* Acciones */}
-                  <div style={{ display:"flex", gap:"0.4rem", flexShrink:0, flexWrap:"wrap", alignItems:"center" }}>
+                  <div style={{ display:"flex", gap:"0.4rem", flexShrink:0, maxWidth:"100%", flexWrap:"wrap", alignItems:"center" }}>
                     {/* Ver HTML */}
                     <a href={recetaUrl} target="_blank" rel="noopener noreferrer"
                       style={{ background:"rgba(10,230,199,0.08)", border:"1px solid rgba(10,230,199,0.2)", color:"var(--primary)", borderRadius:8, padding:"0.45rem 0.9rem", cursor:"pointer", fontSize:"0.82rem", fontWeight:600, textDecoration:"none", transition:"all 0.2s", display:"inline-flex", alignItems:"center", gap:"0.3rem" }}

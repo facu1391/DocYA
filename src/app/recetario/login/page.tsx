@@ -150,7 +150,8 @@ export default function LoginPage() {
       shape: "pill",
       size: "large",
       text: "signin_with",
-      width: 360,
+      // En pantallas chicas el botón se cortaba: Google admite de 200 a 400 px.
+      width: Math.max(200, Math.min(360, googleButtonRef.current.clientWidth)),
       logo_alignment: "left",
     });
   }, [googleReady, handleGoogleCredential]);
