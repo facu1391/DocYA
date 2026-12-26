@@ -1,12 +1,4 @@
 // src/components/sections/FAQs.tsx
-"use client";
-
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/components/ui/accordion";
 import { Plus, Minus } from "lucide-react";
 import Link from "next/link";
 import { faqs } from "./faqs-data";
@@ -34,26 +26,25 @@ export default function FAQs() {
           </header>
 
           <div className="mx-auto mt-10 max-w-4xl space-y-4 md:mt-12 md:space-y-5">
-            <Accordion type="single" collapsible className="space-y-4 md:space-y-5">
+            <div className="space-y-4 md:space-y-5">
               {faqs.map((f, i) => {
                 const num = String(i + 1).padStart(2, "0");
 
                 return (
-                  <AccordionItem
+                  <details
                     key={f.q}
-                    value={f.q}
                     className="
-                      surface overflow-hidden rounded-3xl
+                      group surface overflow-hidden rounded-3xl
                       border border-[color-mix(in_srgb,var(--brand)_8%,var(--border))]
                       shadow-[0_10px_30px_rgba(0,0,0,0.08)]
                       transition-colors
-                      data-[state=open]:border-[color-mix(in_srgb,var(--brand)_45%,transparent)]
+                      open:border-[color-mix(in_srgb,var(--brand)_45%,transparent)]
                     "
                   >
-                    <AccordionTrigger
+                    <summary
                       className="
-                        group flex w-full items-start gap-4 p-5 text-left md:p-6
-                        [&>svg]:hidden
+                        flex w-full cursor-pointer list-none items-start gap-4 p-5 text-left md:p-6
+                        [&::-webkit-details-marker]:hidden
                       "
                     >
                       <span
@@ -73,18 +64,18 @@ export default function FAQs() {
                       </span>
 
                       <span className="ml-auto mt-0.5">
-                        <Plus className="h-5 w-5 text-[var(--brand)] group-data-[state=open]:hidden" />
-                        <Minus className="hidden h-5 w-5 text-[var(--brand)] group-data-[state=open]:block" />
+                        <Plus className="h-5 w-5 text-[var(--brand)] group-open:hidden" />
+                        <Minus className="hidden h-5 w-5 text-[var(--brand)] group-open:block" />
                       </span>
-                    </AccordionTrigger>
+                    </summary>
 
-                    <AccordionContent className="px-6 pb-6 pt-0 text-sm leading-relaxed text-muted-foreground md:text-base">
+                    <div className="px-6 pb-6 pt-0 text-sm leading-relaxed text-muted-foreground md:text-base">
                       {f.a}
-                    </AccordionContent>
-                  </AccordionItem>
+                    </div>
+                  </details>
                 );
               })}
-            </Accordion>
+            </div>
 
             <div className="pt-4 text-center">
               <div className="surface rounded-2xl border p-5">

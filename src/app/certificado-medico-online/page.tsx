@@ -20,7 +20,7 @@ import SeoFinalCta from "@/components/seo/SeoFinalCta";
 const PATH = "/certificado-medico-online";
 
 export const metadata: Metadata = {
-  title: "Certificado médico online con evaluación médica",
+  title: "Certificado médico digital online con médico matriculado",
   description:
     "Solicitá una evaluación médica online o a domicilio. Si corresponde, el médico emite un certificado digital con QR que podés consultar en tu historial de DocYa.",
   alternates: { canonical: PATH },

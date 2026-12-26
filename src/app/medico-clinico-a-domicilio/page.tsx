@@ -7,7 +7,7 @@
 
 import type { Metadata } from "next";
 import { Stethoscope, Users, FileText, Pill } from "lucide-react";
-import { buildServiceJsonLd } from "@/lib/seo/schema";
+import { buildServiceJsonLd, SOCIAL_IMAGE } from "@/lib/seo/schema";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import SeoHero from "@/components/seo/SeoHero";
 import DifferentiatorBanner from "@/components/seo/DifferentiatorBanner";
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     "Médico clínico matriculado a domicilio para adultos y adultos mayores. Evaluación general, diagnóstico y derivación a especialista si corresponde.",
   alternates: { canonical: PATH },
   openGraph: {
+    images: [SOCIAL_IMAGE],
     title: "Médico clínico a domicilio | DocYa",
     description:
       "Médico clínico matriculado a domicilio para evaluación general, diagnóstico y tratamiento.",
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
+    images: [SOCIAL_IMAGE],
     card: "summary_large_image",
     title: "Médico clínico a domicilio | DocYa",
     description: "Evaluación clínica general para adultos y adultos mayores, en tu domicilio.",
