@@ -27,6 +27,7 @@ import PatientHomeDashboard from "./PatientHomeDashboard";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import WhatsappNoticePreference from "./WhatsappNoticePreference";
 import WhatsappAccountOrder from "./WhatsappAccountOrder";
+import TransferenciaPendiente from "./TransferenciaPendiente";
 import { useWhatsappAssistant, whatsappOrderLink } from "@/lib/whatsapp-assistant";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 
@@ -465,6 +466,7 @@ export default function PedirHome() {
           {user ? (
             /* ── LOGUEADO ─────────────────────────────────────── */
             <>
+              <TransferenciaPendiente api={API} user={user} english={locale === "en"} dark={dark} />
               <WhatsappNoticePreference token={user.perfil_completo ? user.access_token : undefined} />
               <PatientHomeDashboard
                 name={user.full_name.split(" ")[0]}

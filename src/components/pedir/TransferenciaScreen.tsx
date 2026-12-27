@@ -9,6 +9,7 @@ import { usePedirTheme } from "./theme";
 import {
   leerPagoPendienteLocal,
   limpiarPagoPendiente,
+  reconstruirPagoDesdeConsulta,
   solicitarConsulta,
 } from "@/lib/pedir/pendingPayment";
 
@@ -23,7 +24,7 @@ export default function TransferenciaScreen() {
   const consultaId = params.get("consulta_id") ?? "";
   const tipo = params.get("tipo") ?? "medico";
   const monto = Number(params.get("monto") || 0);
-  const { bg, inputBg, brandBorder: border, text, muted } = usePedirTheme();
+  const { dark, bg, inputBg, brandBorder: border, text, muted } = usePedirTheme();
   const [user, setUser] = useState<PedirUser | null>(null);
   const [alias, setAlias] = useState("docya.sas");
   const [cvu, setCvu] = useState("0000003100049989113284");
@@ -66,8 +67,9 @@ export default function TransferenciaScreen() {
     activando.current = true;
     setLoading(true);
     try {
-      const pending = leerPagoPendienteLocal();
-      if (!pending || String(pending.consulta_id) !== consultaId) throw new Error("No encontramos los datos de esta solicitud. Volve a iniciarla.");
+      const local = leerPagoPendienteLocal();
+      const pending = local && String(local.consulta_id) === consultaId ? local : await reconstruirPagoDesdeConsulta(consultaId, user);
+      if (!pending) throw new Error("No encontramos los datos de esta solicitud. Volve a iniciarla.");
       const result = await solicitarConsulta({ ...pending, metodo_pago: "transferencia", access_token: user.access_token });
       limpiarPagoPendiente();
       router.replace(`/pedir/buscando?consulta_id=${result.consulta_id}&tipo=${tipo}&metodo=transferencia`);
@@ -79,16 +81,26 @@ export default function TransferenciaScreen() {
   }, [consultaId, router, tipo, user]);
 
   const consultarEstado = useCallback(async () => {
-    if (!user?.access_token || !consultaId || estado === "sin_aviso") return;
+    if (!user?.access_token || !consultaId) return;
     const res = await patientFetch(`${API}/pagos/transferencia/${consultaId}/estado?paciente_uuid=${encodeURIComponent(user.id)}`, {
       headers: { Authorization: `Bearer ${user.access_token}` }, cache: "no-store",
     });
     if (!res.ok) return;
     const data = await res.json();
     const nuevo = data.estado as Estado;
+    // Al volver a la página se retoma lo ya informado; si se rechazó, puede volver a avisar.
+    if (estado === "sin_aviso" && (nuevo === "sin_aviso" || nuevo === "rechazada")) return;
     setEstado(nuevo);
-    if (nuevo === "aprobada" || nuevo === "activada") await activar();
-  }, [activar, consultaId, estado, user]);
+    if (nuevo === "aprobada") await activar();
+    if (nuevo === "activada") {
+      limpiarPagoPendiente();
+      router.replace(`/pedir/buscando?consulta_id=${consultaId}&tipo=${tipo}&metodo=transferencia`);
+    }
+  }, [activar, consultaId, estado, router, tipo, user]);
+
+  useEffect(() => {
+    if (estado === "sin_aviso") void consultarEstado().catch(() => undefined);
+  }, [consultarEstado, estado]);
 
   useEffect(() => {
     if (estado !== "pendiente") return;
@@ -116,6 +128,8 @@ export default function TransferenciaScreen() {
   };
 
   const copiar = async (valor: string) => { try { await navigator.clipboard.writeText(valor); } catch {} };
+  const informada = estado === "pendiente" || estado === "aprobada" || estado === "activada";
+  const ayuda = `https://wa.me/5491168700607?text=${encodeURIComponent(`Hola DocYa, transferí para mi consulta #${consultaId} y quiero saber cómo sigue.`)}`;
   const dinero = monto ? `$${monto.toLocaleString("es-AR")}` : "el monto indicado";
 
   return (
@@ -123,15 +137,17 @@ export default function TransferenciaScreen() {
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <Landmark size={38} color="#2dd4bf" />
-          <h1 style={{ fontSize: 26, margin: "12px 0 6px" }}>{creditoDisponible ? "Tenes un pago disponible" : "Paga por transferencia"}</h1>
+          <h1 style={{ fontSize: 26, margin: "12px 0 6px" }}>{informada ? "Recibimos tu aviso" : creditoDisponible ? "Tenés un pago disponible" : "Pagá por transferencia"}</h1>
           <p style={{ color: muted, lineHeight: 1.5, margin: 0 }}>
-            {creditoDisponible
-              ? <>Tu saldo de <strong style={{ color: text }}>${saldoCredito.toLocaleString("es-AR")}</strong> alcanza para esta consulta. No tenes que volver a transferir.</>
-              : <>Transferi <strong style={{ color: text }}>{dinero}</strong> y luego toca el boton para que verifiquemos el ingreso.</>}
+            {informada
+              ? <>Transferencia de <strong style={{ color: text }}>{dinero}</strong> para la consulta #{consultaId}.</>
+              : creditoDisponible
+              ? <>Tu saldo de <strong style={{ color: text }}>${saldoCredito.toLocaleString("es-AR")}</strong> alcanza para esta consulta. No tenés que volver a transferir.</>
+              : <>Transferí <strong style={{ color: text }}>{dinero}</strong> y después tocá el botón para que verifiquemos el ingreso.</>}
           </p>
         </div>
 
-        {!creditoDisponible && <section style={{ background: inputBg, border: `1px solid ${border}`, borderRadius: 20, padding: 20 }}>
+        {!creditoDisponible && !informada && <section style={{ background: inputBg, border: `1px solid ${border}`, borderRadius: 20, padding: 20 }}>
           {[{ label: "Alias", value: alias }, { label: "CVU", value: cvu }].map(item => (
             <div key={item.label} style={{ marginBottom: 18 }}>
               <div style={{ fontSize: 12, color: muted, textTransform: "uppercase", fontWeight: 800 }}>{item.label}</div>
@@ -144,8 +160,8 @@ export default function TransferenciaScreen() {
           <div style={{ display: "flex", gap: 9, color: muted, fontSize: 13, lineHeight: 1.45 }}><ShieldCheck size={18} color="#2dd4bf" style={{ flexShrink: 0 }} />La consulta no se inicia hasta que un administrador comprueba la transferencia.</div>
         </section>}
 
-        {estado === "sin_aviso" && <button onClick={avisar} disabled={loading} style={{ width: "100%", marginTop: 18, padding: 16, border: 0, borderRadius: 16, background: "#00b3a6", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer" }}>{loading ? <Loader2 className="animate-spin" size={20} /> : creditoDisponible ? "Usar pago disponible" : "Ya realice la transferencia"}</button>}
-        {estado === "pendiente" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(245,158,11,.12)", color: "#fbbf24", display: "flex", gap: 12, alignItems: "center" }}><Clock3 size={22} /><div><strong>Esperando verificacion</strong><div style={{ fontSize: 13, marginTop: 3 }}>Te avisaremos y continuaremos automaticamente cuando se apruebe.</div></div></div>}
+        {estado === "sin_aviso" && <button onClick={avisar} disabled={loading} style={{ width: "100%", marginTop: 18, padding: 16, border: 0, borderRadius: 16, background: "#00b3a6", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer" }}>{loading ? <Loader2 className="animate-spin" size={20} /> : creditoDisponible ? "Usar pago disponible" : "Ya hice la transferencia"}</button>}
+        {estado === "pendiente" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(245,158,11,.12)", color: dark ? "#fbbf24" : "#92400e", display: "flex", gap: 12, alignItems: "flex-start" }}><Clock3 size={22} style={{ flexShrink: 0 }} /><div><strong>Estamos verificando tu transferencia</strong><div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>Dejá esta página abierta: cuando la aprobemos, tu consulta sigue sola. Si la cerrás, volvé a entrar a DocYa con tu cuenta. No hace falta que pagues ni pidas de nuevo.</div><a href={ayuda} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 800, color: "inherit" }}>¿Tarda? Escribinos por WhatsApp</a></div></div>}
         {estado === "rechazada" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(239,68,68,.12)", color: "#f87171", display: "flex", gap: 12 }}><XCircle size={22} /><div><strong>No pudimos verificarla</strong><div style={{ fontSize: 13, marginTop: 3 }}>Revisa el importe o comunicate con soporte antes de volver a avisar.</div></div></div>}
         {(estado === "aprobada" || estado === "activada") && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(16,185,129,.12)", color: "#34d399", display: "flex", gap: 12 }}><Check size={22} /><strong>Transferencia aprobada. Iniciando consulta...</strong></div>}
         {loading && estado !== "sin_aviso" && <div style={{ display: "flex", justifyContent: "center", marginTop: 18 }}><Loader2 className="animate-spin" color="#2dd4bf" /></div>}
