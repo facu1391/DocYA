@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Check, Clock3, Copy, Landmark, Loader2, ShieldCheck, XCircle } from "lucide-react";
 import { usePedirTheme } from "./theme";
+import { TRANSFER_HOURS_ES, useTransfersOpen } from "@/lib/pedir/transferHours";
 import {
   leerPagoPendienteLocal,
   limpiarPagoPendiente,
@@ -34,6 +35,7 @@ export default function TransferenciaScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const activando = useRef(false);
+  const verificando = useTransfersOpen();
 
   useEffect(() => {
     try {
@@ -157,11 +159,11 @@ export default function TransferenciaScreen() {
               </div>
             </div>
           ))}
-          <div style={{ display: "flex", gap: 9, color: muted, fontSize: 13, lineHeight: 1.45 }}><ShieldCheck size={18} color="#2dd4bf" style={{ flexShrink: 0 }} />La consulta no se inicia hasta que un administrador comprueba la transferencia.</div>
+          <div style={{ display: "flex", gap: 9, color: muted, fontSize: 13, lineHeight: 1.45 }}><ShieldCheck size={18} color="#2dd4bf" style={{ flexShrink: 0 }} />Verificamos cada transferencia de {TRANSFER_HOURS_ES}. {verificando ? "La consulta empieza cuando la aprobamos." : "Ahora estamos fuera de ese horario: si transferís, la verificamos cuando volvamos."}</div>
         </section>}
 
         {estado === "sin_aviso" && <button onClick={avisar} disabled={loading} style={{ width: "100%", marginTop: 18, padding: 16, border: 0, borderRadius: 16, background: "#00b3a6", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer" }}>{loading ? <Loader2 className="animate-spin" size={20} /> : creditoDisponible ? "Usar pago disponible" : "Ya hice la transferencia"}</button>}
-        {estado === "pendiente" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(245,158,11,.12)", color: dark ? "#fbbf24" : "#92400e", display: "flex", gap: 12, alignItems: "flex-start" }}><Clock3 size={22} style={{ flexShrink: 0 }} /><div><strong>Estamos verificando tu transferencia</strong><div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>Dejá esta página abierta: cuando la aprobemos, tu consulta sigue sola. Si la cerrás, volvé a entrar a DocYa con tu cuenta. No hace falta que pagues ni pidas de nuevo.</div><a href={ayuda} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 800, color: "inherit" }}>¿Tarda? Escribinos por WhatsApp</a></div></div>}
+        {estado === "pendiente" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(245,158,11,.12)", color: dark ? "#fbbf24" : "#92400e", display: "flex", gap: 12, alignItems: "flex-start" }}><Clock3 size={22} style={{ flexShrink: 0 }} /><div><strong>Estamos verificando tu transferencia</strong><div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>{!verificando && <>Las verificamos de {TRANSFER_HOURS_ES}. </>}Dejá esta página abierta: cuando la aprobemos, tu consulta sigue sola. Si la cerrás, volvé a entrar a DocYa con tu cuenta. No hace falta que pagues ni pidas de nuevo.</div><a href={ayuda} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 800, color: "inherit" }}>¿Tarda? Escribinos por WhatsApp</a></div></div>}
         {estado === "rechazada" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(239,68,68,.12)", color: "#f87171", display: "flex", gap: 12 }}><XCircle size={22} /><div><strong>No pudimos verificarla</strong><div style={{ fontSize: 13, marginTop: 3 }}>Revisa el importe o comunicate con soporte antes de volver a avisar.</div></div></div>}
         {(estado === "aprobada" || estado === "activada") && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(16,185,129,.12)", color: "#34d399", display: "flex", gap: 12 }}><Check size={22} /><strong>Transferencia aprobada. Iniciando consulta...</strong></div>}
         {loading && estado !== "sin_aviso" && <div style={{ display: "flex", justifyContent: "center", marginTop: 18 }}><Loader2 className="animate-spin" color="#2dd4bf" /></div>}

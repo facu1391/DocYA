@@ -26,6 +26,7 @@ import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 import { createPatientFamilyMember, getPatientFamily, familyMemberAge, type PatientFamilyMember } from "@/lib/pedir/patientFamily";
 import CudRequestNotice from "./CudRequestNotice";
 import { CUD_REASON_PREFILL, cudQuery, isCudRequest } from "@/lib/pedir/cudRequest";
+import { TRANSFER_HOURS_EN, TRANSFER_HOURS_ES, useTransferAvailable } from "@/lib/pedir/transferHours";
 import { paymentStatusMessage, RETRY_REQUEST_HANDOFF_KEY, saveRetryDraft, type RetryRequestDraft, type RetryRequestHandoff } from "@/lib/pedir/retryRequest";
 
 const API = process.env.NEXT_PUBLIC_API_BASE!;
@@ -516,6 +517,19 @@ export default function SolicitarScreen() {
     );
   }, [PLACES_KEY, t, verificarCobertura]);
 
+  const { available: transferAvailable, checking: transferChecking } = useTransferAvailable(user?.id, user?.access_token, tarifa?.monto);
+  const transferSchedule = locale === "es" ? TRANSFER_HOURS_ES : TRANSFER_HOURS_EN;
+  const transferClosed = !transferAvailable && !transferChecking;
+  const transferClosedMessage = locale === "es"
+    ? `La transferencia está disponible de ${transferSchedule}. Ahora podés pagar con ${qrEnabled ? "tarjeta o Mercado Pago" : "tarjeta"}.`
+    : `Bank transfer is available ${transferSchedule}. Please choose another payment method.`;
+
+  useEffect(() => {
+    if (metodoPago !== "transferencia" || !transferClosed) return;
+    setMetodoPago(priorizarQr ? "qr_mp" : "tarjeta");
+    setPaymentIssue({ message: transferClosedMessage });
+  }, [metodoPago, transferClosed, transferClosedMessage, priorizarQr]);
+
   const validarSolicitud = useCallback(() => {
     if (!user) return false;
     if (!motivo.trim()) { notify(t.solicitar.motivoRequerido, false); return false; }
@@ -523,6 +537,7 @@ export default function SolicitarScreen() {
     if (lat === null || lng === null || !Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) { notify(t.solicitar.coordenadasRequeridas, false); return false; }
     if (!permiteEfectivo && metodoPago === "efectivo") { notify(t.solicitar.teleconsultaEfectivo, false); return false; }
     if (!tarifa?.monto) { notify(t.solicitar.errorPrecioRetry, false); return false; }
+    if (metodoPago === "transferencia" && !transferAvailable) { notify(transferClosedMessage, false); return false; }
     if (paraOtraPersona) {
       if (!familiarSeleccionadoId) { notify("Elegí quién recibirá la atención.", false); return false; }
       const edad = familyMemberAge(pacienteMenorFechaNacimiento);
@@ -538,7 +553,7 @@ export default function SolicitarScreen() {
       }
     }
     return true;
-  }, [user, motivo, direccion, lat, lng, permiteEfectivo, metodoPago, tarifa, esPediatria, paraOtraPersona, recipientAuthorized, tipo, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, t]);
+  }, [user, motivo, direccion, lat, lng, permiteEfectivo, metodoPago, tarifa, esPediatria, paraOtraPersona, recipientAuthorized, tipo, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, t, transferAvailable, transferClosedMessage]);
 
   const checkoutAmount = translationLanguage && translationQuote?.available
     ? translationQuote.total_amount
@@ -876,6 +891,10 @@ export default function SolicitarScreen() {
 
   const renderMetodoOnline = (m: typeof METODOS_ONLINE[number]) => {
     const selected = metodoPago === m.id;
+    const closed = m.id === "transferencia" && !transferAvailable;
+    const sub = m.id !== "transferencia" ? m.sub : locale === "es"
+      ? closed ? `Ahora no disponible. Horario: ${transferSchedule}` : `Disponible de ${transferSchedule}`
+      : `${closed ? "Not available now. Open" : "Available"} ${transferSchedule}`;
     const recommended = m.id === "qr_mp" && priorizarQr;
     const IconPago = m.icon;
 
@@ -885,7 +904,8 @@ export default function SolicitarScreen() {
         type="button"
         onClick={() => seleccionarMetodoPago(m.id)}
         aria-pressed={selected}
-        style={{ minHeight: recommended ? 76 : 72, display: "flex", alignItems: "center", gap: 10, padding: "12px", borderRadius: 14, border: `1.5px solid ${selected ? cfg.color : border}`, background: selected ? `${cfg.color}16` : inputBg, cursor: "pointer", color: selected ? cfg.color : muted, fontFamily: "inherit", transition: "border-color 0.15s, background 0.15s, box-shadow 0.15s", textAlign: "left", boxShadow: selected ? `0 4px 14px ${cfg.color}18` : "none" }}
+        disabled={closed}
+        style={{ opacity: closed ? 0.6 : 1, minHeight: recommended ? 76 : 72, display: "flex", alignItems: "center", gap: 10, padding: "12px", borderRadius: 14, border: `1.5px solid ${selected ? cfg.color : border}`, background: selected ? `${cfg.color}16` : inputBg, cursor: closed ? "not-allowed" : "pointer", color: selected ? cfg.color : muted, fontFamily: "inherit", transition: "border-color 0.15s, background 0.15s, box-shadow 0.15s", textAlign: "left", boxShadow: selected ? `0 4px 14px ${cfg.color}18` : "none" }}
       >
         <IconPago size={18} style={{ flexShrink: 0 }} />
         <span style={{ minWidth: 0 }}>
@@ -897,7 +917,7 @@ export default function SolicitarScreen() {
               </span>
             )}
           </span>
-          <span style={{ display: "block", color: muted, fontSize: 11, fontWeight: 600, marginTop: 3, lineHeight: 1.3 }}>{m.sub}</span>
+          <span style={{ display: "block", color: muted, fontSize: 11, fontWeight: 600, marginTop: 3, lineHeight: 1.3 }}>{sub}</span>
         </span>
       </button>
     );
@@ -1186,7 +1206,7 @@ export default function SolicitarScreen() {
                 <div style={{ padding: 16, marginBottom: 16, borderRadius: 16, border: "1px solid rgba(129,140,248,.45)", background: "rgba(129,140,248,.13)" }}>
                   <p style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 900 }}><Gift size={19} style={{ verticalAlign: "middle", marginRight: 7 }} />Tenés {availableRewards === 1 ? "una teleconsulta gratis" : `${availableRewards} teleconsultas gratis`}</p>
                   <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", fontWeight: 750 }}><input type="radio" checked={metodoPago === "referral_voucher"} onChange={() => setMetodoPago("referral_voucher")} />Usar mi teleconsulta gratis</label>
-                  <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", marginTop: 10, color: muted }}><input type="radio" checked={metodoPago !== "referral_voucher"} onChange={() => setMetodoPago("transferencia")} />Elegir otra forma de pago</label>
+                  <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", marginTop: 10, color: muted }}><input type="radio" checked={metodoPago !== "referral_voucher"} onChange={() => setMetodoPago(transferAvailable ? "transferencia" : priorizarQr ? "qr_mp" : "tarjeta")} />Elegir otra forma de pago</label>
                 </div>
               )}
               <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: muted, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 14 }}>
