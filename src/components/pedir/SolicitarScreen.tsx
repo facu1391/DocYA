@@ -20,6 +20,7 @@ import RecipientChoice from "./RecipientChoice";
 import MapView from "./MapView";
 import { usePedirTheme } from "./theme";
 import InternationalPaymentHelp from "./InternationalPaymentHelp";
+import { allowTeleconsultOffer, useTeleconsultOffer } from "@/lib/pedir/teleconsultOffer";
 import { useI18n } from "@/lib/i18n/context";
 import { guardarPagoPendiente, limpiarPagoPendiente, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } from "@/lib/pedir/patientReferrals";
@@ -211,6 +212,8 @@ export default function SolicitarScreen() {
   const [translationLanguage, setTranslationLanguage] = useState<TranslationLanguage>("");
   const [translationOpen, setTranslationOpen] = useState(false);
   const [confirmacionPaciente, setConfirmacionPaciente] = useState(false);
+  const [avisosWhatsapp, setAvisosWhatsapp] = useState(false);
+  const puedeOfrecerTeleconsulta = useTeleconsultOffer(tipo === "medico");
   const [fueraCobertura, setFueraCobertura] = useState<CoverageResult | null>(null);
   const [verificandoCobertura, setVerificandoCobertura] = useState(false);
   const [availableRewards, setAvailableRewards] = useState(0);
@@ -587,6 +590,7 @@ export default function SolicitarScreen() {
           recipientAuthorized, metodoPago: method,
         };
         saveRetryDraft(draft);
+        if (puedeOfrecerTeleconsulta && avisosWhatsapp) allowTeleconsultOffer(sourceConsultationId, user.access_token);
         if (retrySourceId) sessionStorage.removeItem(RETRY_REQUEST_HANDOFF_KEY);
       };
 
@@ -858,7 +862,7 @@ export default function SolicitarScreen() {
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [validarSolicitud, user, tarifa, metodoPago, tipo, motivo, direccion, indicacionesDomicilio, lat, lng, categoriaConsulta, provincia, localidad, datosPediatricos, translationPayload, router, t, referralAttemptKey, qrEnabled, checkoutAmount, paypalEnabled, paraOtraPersona, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, pacienteMenorSexo, responsableVinculo, recipientAuthorized, retrySourceId, repetirConsultaId, locale]);
+  }, [validarSolicitud, user, tarifa, metodoPago, tipo, motivo, avisosWhatsapp, puedeOfrecerTeleconsulta, direccion, indicacionesDomicilio, lat, lng, categoriaConsulta, provincia, localidad, datosPediatricos, translationPayload, router, t, referralAttemptKey, qrEnabled, checkoutAmount, paypalEnabled, paraOtraPersona, familiarSeleccionadoId, pacienteMenorNombre, pacienteMenorDni, pacienteMenorFechaNacimiento, pacienteMenorSexo, responsableVinculo, recipientAuthorized, retrySourceId, repetirConsultaId, locale]);
 
   if (!user || (retrySourceId && !retryReady)) return null;
   if (retryError) return <main style={{ maxWidth: 560, margin: "12vh auto", padding: 24, color: text, background: inputBg, border: `1px solid ${border}`, borderRadius: 22 }}><h1 style={{ fontSize: 22 }}>No pudimos recuperar tu solicitud</h1><p>{retryError}</p><Link href="/pedir" style={{ color: "#2dd4bf", fontWeight: 800 }}>Volver al inicio</Link></main>;
@@ -1319,6 +1323,14 @@ export default function SolicitarScreen() {
               )}
             </div>
 
+            {puedeOfrecerTeleconsulta && (
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 10, color: text, fontSize: 14, lineHeight: 1.45, cursor: "pointer" }}>
+                <input type="checkbox" checked={avisosWhatsapp} onChange={event => setAvisosWhatsapp(event.target.checked)} style={{ width: 20, height: 20, flexShrink: 0, margin: 0, accentColor: cfg.color }} />
+                {locale === "es"
+                  ? "Avisame por WhatsApp sobre mi pedido y otras opciones de atención."
+                  : "Message me on WhatsApp about my request and other care options."}
+              </label>
+            )}
             {/* BOTÓN SUBMIT */}
             <button
               onClick={() => {
