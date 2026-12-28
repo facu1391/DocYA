@@ -19,6 +19,7 @@ import AddressInput from "./AddressInput";
 import RecipientChoice from "./RecipientChoice";
 import MapView from "./MapView";
 import { usePedirTheme } from "./theme";
+import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import { useI18n } from "@/lib/i18n/context";
 import { guardarPagoPendiente, limpiarPagoPendiente, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } from "@/lib/pedir/patientReferrals";
@@ -1237,6 +1238,9 @@ export default function SolicitarScreen() {
                   )}
                 </div>
               </>}
+              {metodoPago !== "referral_voucher" && metodoPago !== "efectivo" && (
+                <div style={{ marginBottom: 18 }}><InternationalPaymentHelp monto={checkoutAmount} /></div>
+              )}
               {metodoPago === "referral_voucher" && (
                 <div style={{ borderRadius: 16, border: `1px solid ${border}`, padding: 16, background: inputBg }}><div style={{ display: "flex", justifyContent: "space-between" }}><span>Precio de la teleconsulta</span><strong>{formatPesos(tarifa?.monto)}</strong></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, color: "#a5b4fc" }}><span>Beneficio</span><strong>Teleconsulta gratis</strong></div><div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, paddingTop: 14, borderTop: `1px solid ${border}`, fontSize: 18 }}><span>Total a pagar</span><strong>$0</strong></div></div>
               )}

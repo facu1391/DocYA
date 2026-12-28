@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Loader2, RefreshCw } from "lucide-react";
 import { usePedirTheme } from "./theme";
+import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import { useI18n } from "@/lib/i18n/context";
 import { leerPagoPendienteLocal, limpiarPagoPendiente, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 
@@ -181,6 +182,10 @@ export default function PagoScreen() {
               </button>
             </div>
           )}
+
+          <div style={{ marginBottom: 16 }}>
+            <InternationalPaymentHelp consultaId={consultaId} monto={monto} />
+          </div>
 
           {/* Iframe MP */}
           <div style={{ flex: 1, borderRadius: 20, overflow: "hidden", border: `1.5px solid ${border}`, position: "relative", minHeight: 520, boxShadow: "0 0 40px rgba(0,179,166,0.08)" }}>

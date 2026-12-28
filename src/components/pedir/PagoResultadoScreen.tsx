@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, XCircle, Loader2, RotateCcw, Home } from "lucide-react";
 import { usePedirTheme } from "./theme";
+import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import { useI18n } from "@/lib/i18n/context";
 import {
   leerPagoPendienteLocal,
@@ -151,6 +152,11 @@ export default function PagoResultadoScreen() {
               </p>
               <p style={{ color: muted, fontSize: 14, lineHeight: 1.6, maxWidth: 380, margin: "0 auto" }}>{mensaje}</p>
             </div>
+            {status !== "pending" && (
+              <div style={{ width: "100%", maxWidth: 420 }}>
+                <InternationalPaymentHelp consultaId={consultaId} />
+              </div>
+            )}
             <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 320 }}>
               <Link
                 href="/pedir"

@@ -15,6 +15,7 @@ import {
   AlertCircle, Activity, MessageCircle,
 } from "lucide-react";
 import { usePedirTheme } from "./theme";
+import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import GoogleReviewModal, { useGoogleReviewPrompt } from "./GoogleReviewModal";
 import PacienteChat from "./PacienteChat";
 import NoDoctorAvailableModal from "./NoDoctorAvailableModal";
@@ -528,6 +529,7 @@ export default function BuscandoScreen() {
         {paymentState && <div role="status" style={{ display: "grid", gap: 16, padding: 20 }}>
           <p style={{ color: muted, lineHeight: 1.6, margin: 0 }}>{paymentState.description}</p>
           {paymentState.kind === "rejected" && <Link href={`/pedir/solicitar?tipo=${encodeURIComponent(tipo)}`} onClick={() => localStorage.removeItem("docya_consulta_activa")} style={{ padding: 16, borderRadius: 14, background: "#00b3a6", color: "#fff", textAlign: "center", textDecoration: "none", fontWeight: 700 }}>Volver a solicitar atención</Link>}
+          {paymentState.kind === "rejected" && <InternationalPaymentHelp consultaId={consultaId} />}
           <a href={`https://wa.me/5491168700607?text=${encodeURIComponent(`Hola DocYa, necesito ayuda con el pago de mi consulta #${consultaId}.`)}`} target="_blank" rel="noreferrer" style={{ color: text, textAlign: "center", padding: 12 }}>Necesito ayuda con mi pago</a>
         </div>}
 
@@ -874,6 +876,10 @@ export default function BuscandoScreen() {
               </div>
             </div>
           </div>
+        )}
+
+        {estado === "pago_no_autorizado" && !paymentState && (
+          <div style={{ marginBottom: 16 }}><InternationalPaymentHelp consultaId={consultaId} /></div>
         )}
 
         {/* ── BOTONES DE ACCIÓN ── */}
