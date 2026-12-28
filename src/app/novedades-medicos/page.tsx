@@ -11,8 +11,7 @@ export const metadata: Metadata = {
 // Lo que se anuncia. Tiene que coincidir con Monitoreo → Configuración → Honorario fijo
 // y con Monitoreo → Prioridad de teleconsultas → Beneficio por domicilios.
 const DESDE = "enero de 2027";
-const DOMICILIOS = 2;
-const VENTAJA_SEGUNDOS = 10;
+const VENTAJA_SEGUNDOS = 5;
 const HONORARIOS = [
   { label: "Domicilio de día", hours: "de 7 a 20 h", before: 32000, now: 42000, Icon: House },
   { label: "Domicilio de noche", hours: "de 20 a 7 h", before: 44000, now: 55000, Icon: Moon },
@@ -20,7 +19,10 @@ const HONORARIOS = [
 ];
 
 const PREGUNTAS = [
-  ["¿Cuentan los domicilios que ya hice?", `Sí. Si hiciste ${DOMICILIOS} o más el mes pasado, ya tenés el beneficio este mes.`],
+  ["¿Cuentan los domicilios que ya hice?", "Sí. Si hiciste alguno el mes pasado, ya tenés el beneficio este mes."],
+  ["¿Pasa algo si no acepto un domicilio?", "No, no hay ninguna penalización. Aceptá los que te queden bien."],
+  ["Trabajo en consultorio. ¿Puedo ganarlo igual?", "Sí. Ponete disponible cuando salís. Cuenta cualquier domicilio del mes: a la tarde, a la noche o el fin de semana."],
+  ["¿Y si el paciente cancela después de que acepté?", "Te cuenta igual para el beneficio. Si no lo ves sumado, escribinos."],
   ["¿Puedo seguir haciendo solo teleconsultas?", `Sí. Las seguís recibiendo como siempre. Cuando hay médicos con el beneficio libres, a ellos les llega el aviso ${VENTAJA_SEGUNDOS} segundos antes.`],
   ["¿Y si en mi zona no hay domicilios?", "Los avisos te llegan sin espera, igual que hasta ahora."],
   ["¿Qué pasa con las consultas en efectivo?", "Cobrás en el momento. La diferencia con tu honorario se descuenta de tu saldo, como hasta ahora."],
@@ -57,11 +59,11 @@ export default function Page() {
 
         <section className={`${styles.card} ${styles.benefit}`} aria-labelledby="beneficio">
           <h2 id="beneficio">Tu beneficio por hacer domicilios</h2>
-          <p>Con <strong>{DOMICILIOS} domicilios en el mes</strong> recibís las teleconsultas <strong>{VENTAJA_SEGUNDOS} segundos antes</strong> que el resto de los médicos de tu zona.</p>
+          <p>Con <strong>1 solo domicilio en el mes</strong> recibís las teleconsultas <strong>{VENTAJA_SEGUNDOS} segundos antes</strong> que el resto de los médicos de tu zona.</p>
           <ul>
             <li><CheckCircle2 size={19} aria-hidden /> Vale ese mes y todo el mes siguiente.</li>
-            <li><CheckCircle2 size={19} aria-hidden /> Se activa solo al terminar el domicilio número {DOMICILIOS}.</li>
-            <li><CheckCircle2 size={19} aria-hidden /> Ves tu avance en el inicio de DocYa Pro.</li>
+            <li><CheckCircle2 size={19} aria-hidden /> Se activa solo, apenas terminás el domicilio.</li>
+            <li><CheckCircle2 size={19} aria-hidden /> Ves hasta cuándo lo tenés en el inicio de DocYa Pro.</li>
           </ul>
         </section>
 
