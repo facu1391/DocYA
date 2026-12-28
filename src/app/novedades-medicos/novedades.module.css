@@ -1,0 +1,53 @@
+.page {
+  --paper: #fff;
+  --surface: #f2f6fa;
+  --ink: #132835;
+  --muted: #4c6270;
+  --line: #d7e3e8;
+  --teal: #006e62;
+  --soft: #e3f6f1;
+  min-height: 100vh;
+  padding: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.45;
+}
+:global(.dark) .page {
+  --paper: #102731;
+  --surface: #091d26;
+  --ink: #e9f4f8;
+  --muted: #acc2ce;
+  --line: #294751;
+  --teal: #75e7d4;
+  --soft: #183e40;
+}
+.container { max-width: 36rem; margin: auto; display: grid; gap: 12px; }
+
+.hero { padding: 18px; border-radius: 18px; background: #0a2632; color: #f4fcff; }
+.hero img { width: auto; height: 34px; }
+.hero h1 { margin-top: 14px; font-size: clamp(1.5rem, 6.5vw, 2rem); line-height: 1.15; font-weight: 750; letter-spacing: -.02em; }
+.hero p { margin-top: 8px; color: #c5e3e9; }
+
+.card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.card h2 { font-size: 1.15rem; font-weight: 720; letter-spacing: -.01em; }
+.note { margin-top: 4px; color: var(--muted); font-size: .9rem; }
+
+.fees { margin: 10px 0; }
+.fees li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.fees svg, .benefit svg { flex-shrink: 0; color: var(--teal); }
+.fees span { flex: 1; min-width: 0; font-weight: 600; }
+.fees small { display: block; color: var(--muted); font-size: .85rem; font-weight: 400; }
+.fees strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.benefit { background: var(--soft); border-color: color-mix(in srgb, var(--teal) 35%, transparent); }
+.benefit > p { margin-top: 6px; }
+.benefit ul { margin-top: 10px; display: grid; gap: 7px; }
+.benefit li { display: flex; gap: 8px; }
+.benefit svg { margin-top: 2px; }
+
+.card details { border-bottom: 1px solid var(--line); }
+.card details:last-child { border-bottom: 0; }
+.card summary { min-height: 44px; padding: 11px 0; font-weight: 600; cursor: pointer; }
+.card summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.card details p { padding-bottom: 12px; color: var(--muted); }
+.footer { padding: 2px 6px 16px; color: var(--muted); font-size: .85rem; text-align: center; }

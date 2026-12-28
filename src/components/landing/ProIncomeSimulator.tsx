@@ -52,7 +52,7 @@ export default function ProIncomeSimulator() {
       <strong className={styles.monthly}>{weekly === undefined ? "—" : pesos(weekly * 4)}</strong>
       <p className={styles.resultNote}>4 semanas · {consultas} {consultas === 1 ? "consulta" : "consultas"} por día · {days} {days === 1 ? "día" : "días"} por semana</p>
       <dl><div><dt>Honorario por consulta</dt><dd>{fee === undefined ? "—" : pesos(fee)}</dd></div><div><dt>Ingreso semanal estimado</dt><dd>{weekly === undefined ? "—" : pesos(weekly)}</dd></div></dl>
-      <p className={styles.feeSource}>{loading ? "Consultando honorarios vigentes…" : fee ? "Honorario profesional vigente, después de la comisión de DocYa. No incluye el cargo de gestión del paciente. Importes en pesos argentinos." : "No pudimos consultar un honorario vigente. No mostramos estimaciones con importes antiguos."}</p>
+      <p className={styles.feeSource}>{loading ? "Consultando honorarios vigentes…" : fee ? "Honorario profesional vigente, lo que cobrás vos por consulta. Importes en pesos argentinos." : "No pudimos consultar un honorario vigente. No mostramos estimaciones con importes antiguos."}</p>
       {!loading && !fee && <button className={styles.secondary} type="button" onClick={() => setRetry(value => value + 1)}>Volver a consultar</button>}
     </div>
     <p className={styles.simulatorDisclaimer}>Simulación ilustrativa. Los ingresos dependen de la demanda, disponibilidad y consultas efectivamente realizadas. No representan ingresos garantizados ni contemplan impuestos o gastos propios.</p>

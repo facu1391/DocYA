@@ -27,7 +27,7 @@ type Data = {
   movimientos?: Movement[];
   saldo_detalle?: Record<"consultas" | "efectivo" | "fijo" | "ajustes" | "en_proceso" | "anteriores", Amount>;
   total_recibido?: Amount;
-  tarifas: { tipo: string; monto: Amount; cargo_gestion: Amount; monto_final: Amount }[];
+  tarifas: { tipo: string; monto: Amount; cargo_gestion: Amount; monto_final: Amount; honorario_fijo?: number | null }[];
   liquidaciones: { periodo_inicio: string; periodo_fin: string; monto_pagado: Amount; fecha_liquidacion: string; estado: string }[];
   ciclos: Cycle[];
   cupo_hibrido_hoy?: { fecha: string; tope: number; cubiertas: number; reservadas: number; extras: number; extras_ars: Amount } | null;
@@ -111,6 +111,7 @@ export default function MisGanancias() {
   const today = data?.cupo_hibrido_hoy;
   const rate = data?.semana.comision_porcentaje ?? 20;
   const commission = rate > 0 && rate <= 100 ? rate : 20;
+  const fixedFees = data?.tarifas.some(tarifa => tarifa.honorario_fijo != null);
   const balance = Number(data?.saldo ?? 0);
   const allTotals = summarize(all);
   const parts = data?.saldo_detalle;
@@ -266,10 +267,10 @@ export default function MisGanancias() {
             </section>
             <section className={styles.card} aria-labelledby="tarifas">
               <h2 id="tarifas">Cuánto ganás por consulta</h2>
-              <p className={styles.note}>La comisión de DocYa es del {commission} % sobre el valor de la consulta. El cargo de gestión lo paga el paciente aparte.</p>
+              <p className={styles.note}>{fixedFees ? "Es un monto fijo por consulta, sin porcentajes." : `La comisión de DocYa es del ${commission} % sobre el valor de la consulta. El cargo de gestión lo paga el paciente aparte.`}</p>
               <ul className={styles.list}>{data.tarifas.map(tarifa => <li key={tarifa.tipo} className={styles.listRow}>
-                <span>{rates[tarifa.tipo] || tarifa.tipo}<br /><small className={styles.muted}>El paciente paga {amount(tarifa.monto_final)} ({amount(tarifa.monto)} + {amount(tarifa.cargo_gestion)} de gestión)</small></span>
-                <strong>{amount(Number(tarifa.monto) * (1 - commission / 100))}</strong>
+                <span>{rates[tarifa.tipo] || tarifa.tipo}<br /><small className={styles.muted}>El paciente paga {amount(tarifa.monto_final)}{tarifa.honorario_fijo == null && ` (${amount(tarifa.monto)} + ${amount(tarifa.cargo_gestion)} de gestión)`}</small></span>
+                <strong>{amount(tarifa.honorario_fijo ?? Number(tarifa.monto) * (1 - commission / 100))}</strong>
               </li>)}</ul>
             </section>
           </div>

@@ -4,6 +4,7 @@ const noIndexHeaders = [
   "/login",
   "/partners",
   "/miganancia",
+  "/novedades-medicos",
   "/gracias",
   "/pedir/filtro",
   "/pedir/pago",
