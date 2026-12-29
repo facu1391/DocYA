@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Banknote, ChevronLeft, ChevronRight, ClipboardCheck, House, LogOut, Smartphone, TrendingUp, UserRound, Video } from "lucide-react";
+import { Banknote, ChevronLeft, ChevronRight, ClipboardCheck, House, LogOut, Smartphone, TrendingUp, UserRound, Video, Zap } from "lucide-react";
 import styles from "./mis-ganancias.module.css";
 import { useRouter } from "next/navigation";
 import { clearSession, getToken } from "@/lib/recetario/auth";
@@ -11,6 +11,7 @@ import {
   type Movement, type Period, type StatusFilter, date, filterMovements, inPeriod, periodRange, summarize, todayArgentina,
 } from "./resumen";
 
+const benefitKey = "docya_beneficio_domicilios";
 const login = "/recetario/login?volver=miganancia";
 const api = process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL || "";
 const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -101,6 +102,19 @@ export default function MisGanancias() {
     return () => controller.abort();
   }, [router, attempt]);
 
+  // El beneficio es para quienes hacen teleconsultas. El cartel se abre una vez por mes; el aviso queda siempre.
+  const benefit = useRef<HTMLDialogElement>(null);
+  const showBenefit = Boolean(data?.tarifas.some(tarifa => tarifa.tipo.startsWith("teleconsulta_")));
+  useEffect(() => {
+    if (!showBenefit) return;
+    const month = todayArgentina().slice(0, 7);
+    try {
+      if (localStorage.getItem(benefitKey) === month) return;
+      localStorage.setItem(benefitKey, month);
+    } catch { return; }
+    benefit.current?.showModal();
+  }, [showBenefit]);
+
   const all = useMemo(() => data?.movimientos ?? [], [data]);
   const range = periodRange(period, back, todayArgentina());
   const selected = all.filter(item => inPeriod(item, range));
@@ -163,6 +177,24 @@ export default function MisGanancias() {
         {error ? <div role="alert" className={styles.card}><p>{error}</p>
           <button type="button" className={styles.more} onClick={() => { setError(""); setAttempt(value => value + 1); }}>Reintentar</button>
         </div> : !data ? <p role="status" className={styles.empty}>Cargando tus ganancias…</p> : <>
+          {showBenefit && <section className={styles.benefit} aria-labelledby="beneficio">
+            <span aria-hidden><Zap size={28} /></span>
+            <div>
+              <h2 id="beneficio">Hacé domicilios y sumá más teleconsultas</h2>
+              <p>Los médicos que hacen domicilios reciben las teleconsultas unos segundos antes. Así tenés más chances de tomarlas.</p>
+            </div>
+          </section>}
+          {showBenefit && <dialog ref={benefit} className={styles.dialog} aria-labelledby="beneficio-cartel">
+            <span aria-hidden><Zap size={36} /></span>
+            <p>Beneficio para médicos</p>
+            <h2 id="beneficio-cartel">Hacé domicilios y sumá más teleconsultas</h2>
+            <ul>
+              <li><House size={20} aria-hidden /> Hacés consultas a domicilio.</li>
+              <li><Zap size={20} aria-hidden /> Recibís las teleconsultas unos segundos antes.</li>
+              <li><TrendingUp size={20} aria-hidden /> Tenés más chances de tomarlas y ganar más.</li>
+            </ul>
+            <form method="dialog"><button type="submit">Entendido</button></form>
+          </dialog>}
           <section aria-labelledby="resumen">
             <div className={styles.periodBar}>
               <div>
@@ -275,7 +307,6 @@ export default function MisGanancias() {
                   <strong>{amount(extra ?? Number(tarifa.monto) * (1 - commission / 100))}</strong>
                 </li>;
               })}</ul>
-              {data.tarifas.some(tarifa => tarifa.tipo.startsWith("teleconsulta_")) && <p className={styles.today}><b>Hacer domicilios te da ventaja:</b> los médicos que hacen domicilios reciben las teleconsultas unos segundos antes.</p>}
             </section>
           </div>
         </>}

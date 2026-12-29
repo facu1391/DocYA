@@ -137,3 +137,18 @@
   .hybrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.benefit { display: flex; align-items: center; gap: 18px; padding: clamp(18px, 4vw, 28px); border: 1px solid var(--teal); border-radius: 18px; background: var(--soft); }
+.benefit > span, .dialog > span { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 16px; background: var(--teal); color: var(--paper); }
+.benefit h2 { font-size: clamp(1.25rem, 4.5vw, 1.75rem); font-weight: 750; line-height: 1.2; text-wrap: balance; }
+.benefit p { margin-top: 6px; font-size: 1rem; line-height: 1.45; }
+.dialog { width: min(27rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; overflow: auto; padding: 28px 24px 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 64px #0007; }
+.dialog::backdrop { background: #04151ccc; }
+.dialog > span { width: 64px; height: 64px; margin-bottom: 18px; }
+.dialog > p { color: var(--teal); font-size: .9rem; font-weight: 700; }
+.dialog h2 { margin-top: 4px; font-size: 1.6rem; font-weight: 750; line-height: 1.2; text-wrap: balance; }
+.dialog ul { display: grid; gap: 14px; margin: 20px 0 24px; }
+.dialog li { display: flex; gap: 12px; font-size: 1.05rem; line-height: 1.4; }
+.dialog li svg { flex: none; margin-top: 2px; color: var(--teal); }
+.dialog button { width: 100%; min-height: 52px; border-radius: 12px; background: var(--teal); color: var(--paper); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+@media (max-width: 480px) { .benefit { align-items: flex-start; gap: 14px; } .benefit > span { width: 44px; height: 44px; border-radius: 12px; } }
