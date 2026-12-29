@@ -181,7 +181,7 @@ export default function MisGanancias() {
             <span aria-hidden><Zap size={28} /></span>
             <div>
               <h2 id="beneficio">Hacé domicilios y sumá más teleconsultas</h2>
-              <p>Los médicos que hacen domicilios reciben las teleconsultas unos segundos antes. Así tenés más chances de tomarlas.</p>
+              <p>Con cada domicilio que terminás, recibís las teleconsultas 5 segundos antes durante 10 días. Así tenés más chances de tomarlas.</p>
             </div>
           </section>}
           {showBenefit && <dialog ref={benefit} className={styles.dialog} aria-labelledby="beneficio-cartel">
@@ -189,9 +189,9 @@ export default function MisGanancias() {
             <p>Beneficio para médicos</p>
             <h2 id="beneficio-cartel">Hacé domicilios y sumá más teleconsultas</h2>
             <ul>
-              <li><House size={20} aria-hidden /> Hacés consultas a domicilio.</li>
-              <li><Zap size={20} aria-hidden /> Recibís las teleconsultas unos segundos antes.</li>
-              <li><TrendingUp size={20} aria-hidden /> Tenés más chances de tomarlas y ganar más.</li>
+              <li><House size={20} aria-hidden /> Terminás una consulta a domicilio.</li>
+              <li><Zap size={20} aria-hidden /> Durante 10 días recibís las teleconsultas 5 segundos antes.</li>
+              <li><TrendingUp size={20} aria-hidden /> Tenés más chances de tomarlas y ganar más. Con otro domicilio, los 10 días empiezan de nuevo.</li>
             </ul>
             <form method="dialog"><button type="submit">Entendido</button></form>
           </dialog>}
