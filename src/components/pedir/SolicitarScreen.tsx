@@ -520,7 +520,7 @@ export default function SolicitarScreen() {
     );
   }, [PLACES_KEY, t, verificarCobertura]);
 
-  const { available: transferAvailable, checking: transferChecking } = useTransferAvailable(user?.id, user?.access_token, tarifa?.monto);
+  const { available: transferAvailable, checking: transferChecking, automatic: transferAutomatic } = useTransferAvailable(user?.id, user?.access_token, tarifa?.monto);
   const transferSchedule = locale === "es" ? TRANSFER_HOURS_ES : TRANSFER_HOURS_EN;
   const transferClosed = !transferAvailable && !transferChecking;
   const transferClosedMessage = locale === "es"
@@ -895,7 +895,7 @@ export default function SolicitarScreen() {
   const renderMetodoOnline = (m: typeof METODOS_ONLINE[number]) => {
     const selected = metodoPago === m.id;
     const closed = m.id === "transferencia" && !transferAvailable;
-    const sub = m.id !== "transferencia" ? m.sub : locale === "es"
+    const sub = m.id !== "transferencia" ? m.sub : transferAutomatic ? (locale === "es" ? "Disponible las 24 horas" : "Available 24 hours") : locale === "es"
       ? closed ? `Ahora no disponible. Horario: ${transferSchedule}` : `Disponible de ${transferSchedule}`
       : `${closed ? "Not available now. Open" : "Available"} ${transferSchedule}`;
     const recommended = m.id === "qr_mp" && priorizarQr;

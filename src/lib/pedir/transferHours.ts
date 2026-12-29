@@ -24,9 +24,24 @@ export function useTransfersOpen(): boolean {
   return open;
 }
 
+/** true si el sistema reconoce sola cada transferencia: ahí no hay horario. null mientras se averigua. */
+export function useTransfersAutomatic(): boolean | null {
+  const [automatic, setAutomatic] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    patientFetch(`${API}/pagos/transferencia/datos`, { cache: "no-store" })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => { if (alive) setAutomatic(data?.automatica === true); })
+      .catch(() => { if (alive) setAutomatic(false); });
+    return () => { alive = false; };
+  }, []);
+  return automatic;
+}
+
 /** Con saldo de una transferencia ya aprobada no hay nada que verificar: sirve a cualquier hora. */
-export function useTransferAvailable(patientId?: string, token?: string, amount?: number): { available: boolean; checking: boolean } {
-  const open = useTransfersOpen();
+export function useTransferAvailable(patientId?: string, token?: string, amount?: number): { available: boolean; checking: boolean; automatic: boolean } {
+  const automatic = useTransfersAutomatic();
+  const open = useTransfersOpen() || automatic === true;
   const [credit, setCredit] = useState<boolean | null>(null);
   useEffect(() => {
     if (open || !patientId || !token || !amount) return;
@@ -40,5 +55,5 @@ export function useTransferAvailable(patientId?: string, token?: string, amount?
       .catch(() => { if (alive) setCredit(false); });
     return () => { alive = false; };
   }, [open, patientId, token, amount]);
-  return { available: open || credit === true, checking: !open && credit === null };
+  return { available: open || credit === true, checking: !open && (credit === null || automatic === null), automatic: automatic === true };
 }
