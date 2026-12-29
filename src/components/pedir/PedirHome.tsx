@@ -1,7 +1,7 @@
 "use client";
 
 import { isPatientTokenUsable, PATIENT_LOGIN_RETURN_KEY, paymentLoginReturnPath, requestPatientLogin } from "@/lib/pedir/session";
-import { hasAdsSignup } from "@/lib/marketing/adsLanding";
+import { hasAdsSignup, linkAdToAccount } from "@/lib/marketing/adsLanding";
 import { cudQuery } from "@/lib/pedir/cudRequest";
 import TeleconsultaDeviceModal from "./TeleconsultaDeviceModal";
 
@@ -217,6 +217,7 @@ export default function PedirHome() {
 
   const saveUser = (u: PedirUser) => {
     localStorage.setItem("pedir_user", JSON.stringify(u));
+    void linkAdToAccount();
     try {
       const documentId = sessionStorage.getItem("docya:document-return");
       sessionStorage.removeItem("docya:document-return");

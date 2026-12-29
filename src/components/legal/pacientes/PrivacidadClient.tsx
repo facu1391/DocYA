@@ -142,8 +142,8 @@ export default function PrivacidadClient() {
             en las pantallas de atención.
           </p>
           <p className="mt-2">Si llegás desde un anuncio de DocYa, tu navegador recuerda durante 30 días la fecha y la página
-            del anuncio. Si te registrás o pedís una consulta, guardamos ese dato en tu cuenta para saber si nuestra publicidad
-            funciona. También podés contarnos cómo nos conociste; es opcional. No compartimos estos datos con Google ni con
+            del anuncio. Si te registrás, ingresás a tu cuenta o pedís una consulta, también por WhatsApp o desde la app, guardamos ese dato
+            en tu cuenta para saber si nuestra publicidad funciona. También podés contarnos cómo nos conociste; es opcional. No compartimos estos datos con Google ni con
             otras empresas.</p>
           {MARKETING_ENABLED && <>
             <p className="mt-2">Si llegás desde un anuncio y aceptás la medición opcional, DocYa registra el identificador

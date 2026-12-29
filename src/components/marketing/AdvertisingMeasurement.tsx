@@ -5,7 +5,7 @@ import { ShieldCheck, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { CONSENT_EVENT, OPEN_CONSENT_EVENT, MARKETING_ENABLED, attachConsultation, consent, ensureVisit, landingEvidence,
   marketingFetch, patientSession, permitted, readProof, retryWithdrawals, saveConsent, publicMarketingPath } from "@/lib/marketing/measurement";
-import { rememberAdsSignup } from "@/lib/marketing/adsLanding";
+import { linkAdToAccount, rememberAdsSignup } from "@/lib/marketing/adsLanding";
 import GoogleMeasurement from "./GoogleMeasurement";
 import { analyticsConsent, saveAnalyticsConsent } from "@/lib/marketing/analyticsConsent";
 import styles from "./advertising-measurement.module.css";
@@ -70,6 +70,7 @@ export default function AdvertisingMeasurement() {
       ["cpc", "ppc", "paidsearch"].includes(url.searchParams.get("utm_medium")?.toLowerCase() ?? ""));
     // The ad landings remember their own page.
     if (taggedLanding && !dedicatedLanding) rememberAdsSignup("otra");
+    void linkAdToAccount();
     let dismissed=dismissedAutomatically.current;
     try { dismissed ||= sessionStorage.getItem(NOTICE_SESSION_KEY)==="1"; }
     catch { /* Keep dismissal in memory if storage is unavailable. */ }

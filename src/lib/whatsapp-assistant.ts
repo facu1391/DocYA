@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { adReference } from "@/lib/marketing/adsLanding";
 
 const API = (process.env.NEXT_PUBLIC_API_BASE || process.env.NEXT_PUBLIC_API_URL || "https://docya-railway-production.up.railway.app").replace(/\/$/, "");
 
@@ -25,5 +26,6 @@ export function useWhatsappAssistant(enabled = true) {
 }
 
 export function whatsappOrderLink(url: string, english: boolean) {
-  return `${url}?text=${encodeURIComponent(english ? "Hello, I would like to see a doctor." : "Hola, quiero hacer una consulta con un médico.")}`;
+  const message = english ? "Hello, I would like to see a doctor." : "Hola, quiero hacer una consulta con un médico.";
+  return `${url}?text=${encodeURIComponent(message + adReference())}`;
 }

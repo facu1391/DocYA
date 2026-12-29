@@ -1,8 +1,9 @@
-import { AD_MARK_KEY, consent } from "@/lib/marketing/measurement";
+import { AD_MARK_KEY, consent, patientSession } from "@/lib/marketing/measurement";
 
 const KEY = "docya_ads_landing_journey";
 const SIGNUP_KEY = "docya_ads_signup";
 const ORIGIN_KEY = "docya_origin_sent";
+const PATIENT_AD_KEY = "docya_ad_mark_account";
 const ANSWER_KEY = "docya_how_heard";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MARK_DAYS = 30;
@@ -62,6 +63,34 @@ export async function sendLandingEvent(path: string, journeyId: string, request?
     });
     return result.ok;
   } catch { return false; }
+}
+
+const AD_REF_PAGES: Record<AdPage, string> = { teleconsulta: "T", certificados: "C", domicilio: "D", escolar: "E", otra: "O" };
+
+/** Added to the WhatsApp message of whoever came from an ad: the page and the day, nothing about the person. */
+export function adReference() {
+  const mark = readAdMark();
+  const page = mark && AD_REF_PAGES[mark.page];
+  return page ? `\n\n(Ref: ${page}${mark.day.slice(5).replace("-", "")})` : "";
+}
+
+/** Leaves the ad in the patient's account, once per ad day, so an order from the app or WhatsApp also counts. */
+export async function linkAdToAccount() {
+  try {
+    const mark = readAdMark();
+    const patient = patientSession();
+    const api = process.env.NEXT_PUBLIC_API_BASE;
+    if (!mark || !patient || !api) return;
+    const key = `${patient.id}:${mark.day}`;
+    if (localStorage.getItem(PATIENT_AD_KEY) === key) return;
+    const result = await fetch(`${api}/marketing/me/ad`, {
+      method: "POST",
+      referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${patient.access_token}` },
+      body: JSON.stringify({ ad_day: mark.day, page: mark.page }),
+    });
+    if (result.ok) localStorage.setItem(PATIENT_AD_KEY, key);
+  } catch { /* Measurement stays independent of care. */ }
 }
 
 async function sendOrigin(consultationId: string, token: string, origin: { ad_day?: string; page?: AdPage; answer?: HowHeard }) {
