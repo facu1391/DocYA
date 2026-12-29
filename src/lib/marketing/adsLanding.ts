@@ -1,8 +1,30 @@
+import { AD_MARK_KEY, consent } from "@/lib/marketing/measurement";
+
 const KEY = "docya_ads_landing_journey";
 const SIGNUP_KEY = "docya_ads_signup";
+const ORIGIN_KEY = "docya_origin_sent";
+const ANSWER_KEY = "docya_how_heard";
 const DAY_MS = 24 * 60 * 60 * 1000;
+const MARK_DAYS = 30;
+const argentinaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" });
 
-export function rememberAdsSignup() {
+export type AdPage = "teleconsulta" | "certificados" | "domicilio" | "escolar" | "otra";
+export type HowHeard = "google" | "instagram" | "recomendacion" | "otro";
+
+/** The ad this browser opened in the last 30 days: only the day and the page, never the person or the search. */
+export function readAdMark(): { day: string; page: AdPage } | null {
+  try {
+    if (consent()?.advertising === false) return null;
+    const mark = JSON.parse(localStorage.getItem(AD_MARK_KEY) || "null");
+    const age = Date.now() - Number(mark?.at);
+    return age >= 0 && age < MARK_DAYS * DAY_MS ? { day: argentinaDay.format(mark.at), page: mark.page } : null;
+  } catch { return null; }
+}
+
+export function rememberAdsSignup(page: AdPage) {
+  try {
+    if (consent()?.advertising !== false) localStorage.setItem(AD_MARK_KEY, JSON.stringify({ at: Date.now(), page }));
+  } catch { /* Registration stays available. */ }
   try {
     sessionStorage.setItem(SIGNUP_KEY, JSON.stringify({
       expires: Date.now() + DAY_MS,
@@ -12,6 +34,7 @@ export function rememberAdsSignup() {
 }
 
 export function hasAdsSignup() {
+  if (readAdMark()) return true;
   try {
     const entry = JSON.parse(sessionStorage.getItem(SIGNUP_KEY) || "null");
     if (!entry || entry.expires <= Date.now()) return false;
@@ -39,6 +62,40 @@ export async function sendLandingEvent(path: string, journeyId: string, request?
     });
     return result.ok;
   } catch { return false; }
+}
+
+async function sendOrigin(consultationId: string, token: string, origin: { ad_day?: string; page?: AdPage; answer?: HowHeard }) {
+  const api = process.env.NEXT_PUBLIC_API_BASE;
+  if (!api || !/^\d+$/.test(consultationId)) return false;
+  try {
+    const result = await fetch(`${api}/marketing/consultations/${consultationId}/origin`, {
+      method: "POST",
+      keepalive: true,
+      referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(origin),
+    });
+    // A rejected origin will not be accepted later either: only outages are retried.
+    return result.status < 500;
+  } catch { return false; }
+}
+
+/** Tells DocYa, once per consultation, that this browser came from an ad. */
+export async function sendAdMark(consultationId: string, token: string) {
+  try {
+    const mark = readAdMark();
+    if (!mark || localStorage.getItem(ORIGIN_KEY) === consultationId) return;
+    if (await sendOrigin(consultationId, token, { ad_day: mark.day, page: mark.page })) localStorage.setItem(ORIGIN_KEY, consultationId);
+  } catch { /* Measurement stays independent of care. */ }
+}
+
+export function hasAnsweredHowHeard() {
+  try { return localStorage.getItem(ANSWER_KEY) !== null; } catch { return true; }
+}
+
+export async function sendHowHeard(consultationId: string, token: string, answer: HowHeard) {
+  try { localStorage.setItem(ANSWER_KEY, "1"); } catch { /* It may be asked again. */ }
+  await sendOrigin(consultationId, token, { answer });
 }
 
 export function saveLandingJourney(id: string) {

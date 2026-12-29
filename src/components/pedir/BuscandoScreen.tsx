@@ -2,7 +2,8 @@
 
 import WhatsappConsultationConsent from "./WhatsappConsultationConsent";
 
-import { countLandingRequest } from "@/lib/marketing/adsLanding";
+import { countLandingRequest, sendAdMark } from "@/lib/marketing/adsLanding";
+import HowHeardQuestion from "./HowHeardQuestion";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -260,6 +261,7 @@ export default function BuscandoScreen() {
       }
       if (!res.ok) return;
       const d = await res.json();
+      if (user?.access_token) void sendAdMark(consultaId, user.access_token);
       if (esTeleconsulta && user?.access_token && ["buscando_medico", "asignada", "en_videollamada", "finalizada"].includes(d.estado)) {
         void countLandingRequest(consultaId, user.access_token);
       }
@@ -880,6 +882,10 @@ export default function BuscandoScreen() {
 
         {estado === "pago_no_autorizado" && !paymentState && (
           <div style={{ marginBottom: 16 }}><InternationalPaymentHelp consultaId={consultaId} /></div>
+        )}
+
+        {(esPendiente || esFin) && !paymentState && user?.access_token && (
+          <HowHeardQuestion consultationId={consultaId} token={user.access_token} />
         )}
 
         {/* ── BOTONES DE ACCIÓN ── */}

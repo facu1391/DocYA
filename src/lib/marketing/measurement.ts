@@ -3,6 +3,7 @@ export const CONSENT_VERSION = "ads-v1";
 export const CONSENT_KEY = "docya_ad_consent_v1";
 const VISIT_KEY = "docya_marketing_visit_v1";
 const REVOKE_KEY = "docya_marketing_withdrawals_v1";
+export const AD_MARK_KEY = "docya_ad_mark_v1";
 export const CONSENT_EVENT = "docya:ad-consent";
 export const OPEN_CONSENT_EVENT = "docya:open-ad-consent";
 const API = process.env.NEXT_PUBLIC_API_BASE || "";
@@ -131,6 +132,7 @@ export function saveConsent(advertising:boolean) {
     localStorage.setItem(CONSENT_KEY,JSON.stringify({advertising,version:CONSENT_VERSION,updated_at:new Date().toISOString()}));
     if (!advertising) {
       localStorage.removeItem(VISIT_KEY);
+      localStorage.removeItem(AD_MARK_KEY);
       if (old) queueWithdrawal(old);
       for (const item of document.cookie.split(";")) {
         const key=item.split("=")[0].trim();

@@ -58,7 +58,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true, esc
 
   useEffect(() => {
     if (paid) {
-      rememberAdsSignup();
+      rememberAdsSignup(escolar ? "escolar" : certificados ? "certificados" : "teleconsulta");
       getVisit();
     }
     const api = process.env.NEXT_PUBLIC_API_BASE;
@@ -69,7 +69,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true, esc
       .then(data => { const amount = Number(data?.monto); if (Number.isFinite(amount) && amount > 0) setPrice(amount); })
       .catch(() => {});
     return () => controller.abort();
-  }, [paid]);
+  }, [paid, certificados, escolar]);
 
   useEffect(() => {
     if (!heroAction.current || typeof IntersectionObserver === "undefined") return;

@@ -18,7 +18,7 @@ export default function LandingDetails() {
   useEffect(() => {
     const evidence = landingEvidence(location.href, document.referrer);
     const paidCampaign = evidence.utm_source === "google" && evidence.utm_medium === "cpc" && evidence.utm_campaign;
-    if (evidence.gclid || paidCampaign) rememberAdsSignup();
+    if (evidence.gclid || paidCampaign) rememberAdsSignup("domicilio");
 
     const controller = new AbortController();
     fetch("/api/tarifas-publicas", { cache: "no-store", signal: controller.signal })

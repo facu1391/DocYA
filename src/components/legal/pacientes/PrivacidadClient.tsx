@@ -140,7 +140,12 @@ export default function PrivacidadClient() {
             motivos de consulta ni documentos médicos en los eventos analíticos.
             No enviamos estos eventos a Google Ads ni utilizamos herramientas publicitarias
             en las pantallas de atención.
-          </p>{MARKETING_ENABLED && <>
+          </p>
+          <p className="mt-2">Si llegás desde un anuncio de DocYa, tu navegador recuerda durante 30 días la fecha y la página
+            del anuncio. Si te registrás o pedís una consulta, guardamos ese dato en tu cuenta para saber si nuestra publicidad
+            funciona. También podés contarnos cómo nos conociste; es opcional. No compartimos estos datos con Google ni con
+            otras empresas.</p>
+          {MARKETING_ENABLED && <>
             <p className="mt-2">Si llegás desde un anuncio y aceptás la medición opcional, DocYa registra el identificador
               del clic y la campaña para medir internamente las primeras consultas pagadas. Podés cambiar tu elección
               en cualquier momento desde las preferencias de privacidad.</p>
