@@ -390,7 +390,7 @@ export default function PedirHome() {
       href={`https://wa.me/5491168700607?text=${encodeURIComponent(locale === "es" ? "Hola DocYa, tengo una duda antes de solicitar atención médica." : "Hi DocYa, I have a question before requesting medical care.")}`}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ color: text, background: dark ? "#25d36614" : "#25d3660d" }}
+      style={{ color: text, background: dark ? "#25d36614" : "#ffffff" }}
     >
       <FaWhatsapp size={27} color={dark ? "#70e5a0" : "#167c42"} aria-hidden="true" />
       <span>
@@ -643,7 +643,7 @@ export default function PedirHome() {
         .pedir-access-intro { font-size: var(--text-lead); line-height: 24px; margin: 0; opacity: .82; }
         .pedir-login-card { width: 100%; min-width: 0; padding: var(--space-3); border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-card); box-shadow: var(--glass-shadow); }
         .pedir-access-options { display: grid; gap: var(--space-2); }
-        .pedir-access-main { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid rgba(20,184,166,.42); border-radius: var(--radius-card); background: linear-gradient(160deg, rgba(20,184,166,.22), rgba(20,184,166,.08)); }
+        .pedir-access-main { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--panel-main-line); border-radius: var(--radius-card); background: var(--panel-main); }
         .pedir-google { min-height: 48px; display: flex; position: relative; align-items: center; justify-content: center; }
         .pedir-google > [role=status] { position: absolute; }
         .pedir-access-note { margin: 0; text-align: center; font-size: var(--text-body); line-height: 24px; }
@@ -651,12 +651,12 @@ export default function PedirHome() {
         .pedir-access-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border: 1px solid var(--glass-line); border-radius: var(--radius-control); background: transparent; color: inherit; text-align: center; text-decoration: none; font: inherit; font-size: var(--text-lead); line-height: 24px; font-weight: 700; cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
         .pedir-access-create { background: var(--glass-inset); border-color: rgba(20,184,166,.6); }
         .pedir-access-button:hover { background-color: rgba(20,184,166,.14); }
-        .pedir-access-primary, .pedir-access-primary:hover { background: #28d2c4; border-color: #28d2c4; color: #032523; }
+        .pedir-access-primary, .pedir-access-primary:hover, .light .pedir-access-create, .light .pedir-access-create:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
         .pedir-apple, .pedir-apple:hover { background: #161f2c; color: #fff; border-color: #526276; }
         .pedir-access-button:disabled { cursor: wait; opacity: .65; }
         .pedir-access-app { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
         .pedir-access-app p { margin: 0; font-size: var(--text-body); line-height: 24px; font-weight: 600; text-align: center; }
-        .pedir-whatsapp-order { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border: 1px solid rgba(37,168,92,.5); border-radius: var(--radius-card); background: linear-gradient(160deg, rgba(37,168,92,.20), rgba(37,168,92,.08)); color: inherit; text-decoration: none; transition: border-color .18s ease; }
+        .pedir-whatsapp-order { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border: 1px solid rgba(37,168,92,.5); border-radius: var(--radius-card); background: var(--panel-whatsapp); color: inherit; text-decoration: none; transition: border-color .18s ease; }
         .pedir-whatsapp-order:hover { border-color: #25a85c; }
         .pedir-whatsapp-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: var(--radius-control); background: #0f7a3d; color: #fff; }
         .pedir-whatsapp-copy { display: grid; gap: 4px; min-width: 0; }
@@ -684,7 +684,7 @@ export default function PedirHome() {
         }
         .wa-card { min-width: 220px; }
         .pedir-help-options { display: grid; gap: 12px; width: 340px; max-width: 100%; min-width: 0; }
-        .pedir-whatsapp-support { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 80px; padding: 16px 24px; border: 1px solid #25a85c70; border-radius: 16px; text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
+        .pedir-whatsapp-support { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 80px; padding: 16px 24px; border: 1px solid #25a85c70; border-radius: 16px; box-shadow: var(--glass-shadow); text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
         .pedir-whatsapp-support:hover { border-color: #25a85c; }
         .pedir-whatsapp-support > :global(svg) { flex-shrink: 0; }
         .pedir-whatsapp-support > span { display: grid; gap: 4px; min-width: 0; flex: 1; }

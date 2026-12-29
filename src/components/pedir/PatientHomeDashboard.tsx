@@ -32,22 +32,22 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
   const [pediatricsOpen, setPediatricsOpen] = useState(false);
   const money = (amount?: number) => amount ? `$${amount.toLocaleString("es-AR")}` : pricesLoading ? (es ? "Consultando…" : "Loading…") : (es ? "Ver tarifa al solicitar" : "Check price when requesting");
   const services = [
-    { id: "medico" as const, title: es ? "Médico" : "Doctor", description: es ? "Atención médica a domicilio" : "Medical care at home", icon: Stethoscope, glow: "#13b8a6", color: dark ? "#36c5b5" : "#08796d", tint: "#eff8f5" },
-    { id: "enfermero" as const, title: es ? "Enfermería" : "Nursing", description: es ? "Cuidados y atención en casa" : "Nursing care at home", icon: HeartPulse, glow: "#8b5cf6", color: dark ? "#b59af7" : "#6d42b4", tint: "#f5f1fc" },
-    { id: "teleconsulta" as const, title: es ? "Teleconsulta" : "Online doctor", description: es ? "Consultá con un médico online" : "Speak to a doctor online", icon: Video, glow: "#0eafe5", color: dark ? "#66c9f1" : "#0877a3", tint: "#eef7fc" },
-    { id: "pediatria" as const, title: es ? "Pediatría" : "Pediatrics", description: es ? "Para chicos y adolescentes" : "Care for children and teens", icon: Baby, glow: "#ec4899", color: dark ? "#f49cc6" : "#b73a78", tint: "#fdf0f6" },
+    { id: "medico" as const, title: es ? "Médico" : "Doctor", description: es ? "Atención médica a domicilio" : "Medical care at home", icon: Stethoscope, glow: "#13b8a6", color: dark ? "#36c5b5" : "#08796d" },
+    { id: "enfermero" as const, title: es ? "Enfermería" : "Nursing", description: es ? "Cuidados y atención en casa" : "Nursing care at home", icon: HeartPulse, glow: "#8b5cf6", color: dark ? "#b59af7" : "#6d42b4" },
+    { id: "teleconsulta" as const, title: es ? "Teleconsulta" : "Online doctor", description: es ? "Consultá con un médico online" : "Speak to a doctor online", icon: Video, glow: "#0eafe5", color: dark ? "#66c9f1" : "#0877a3" },
+    { id: "pediatria" as const, title: es ? "Pediatría" : "Pediatrics", description: es ? "Para chicos y adolescentes" : "Care for children and teens", icon: Baby, glow: "#ec4899", color: dark ? "#f49cc6" : "#b73a78" },
   ];
   const pediatricMinimum = prices.medico?.monto && prices.teleconsulta?.monto ? Math.min(prices.medico.monto, prices.teleconsulta.monto) : undefined;
   const vars = {
     "--home-line": "var(--glass-line)",
-    "--home-text": dark ? "#e9f2f2" : "#142e35",
-    "--home-muted": dark ? "#a5b9bd" : "#586e76",
-    "--home-accent": dark ? "#4fc8b8" : "#08796d",
+    "--home-text": dark ? "#e9f2f2" : "#0f2430",
+    "--home-muted": dark ? "#a5b9bd" : "#53666f",
+    "--home-accent": dark ? "#4fc8b8" : "#007f79",
     "--home-hover": "var(--glass-inset)",
-    "--home-action": dark ? "#28d2c4" : "#08796d",
-    "--home-action-ink": dark ? "#032523" : "#ffffff",
-    "--home-glow-strength": dark ? "45%" : "24%",
-    "--home-tint-strength": dark ? "18%" : "10%",
+    "--home-action": "var(--accent)",
+    "--home-action-ink": "var(--accent-ink)",
+    "--home-glow-strength": dark ? "45%" : "28%",
+    "--home-tint-strength": dark ? "18%" : "0%",
   } as CSSProperties;
 
   return <div className={styles.dashboard} style={vars}>
@@ -69,7 +69,7 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
           const pediatric = service.id === "pediatria";
           const amount = pediatric ? pediatricMinimum : prices[service.id as Service]?.monto;
           const Icon = service.icon;
-          return <article key={service.id} className={styles.service} style={{ "--service-color": service.color, "--service-glow": service.glow, "--service-icon-fill": dark ? service.glow : service.tint, "--service-icon-ink": dark ? "#ffffff" : service.color } as CSSProperties}>
+          return <article key={service.id} className={styles.service} style={{ "--service-glow": service.glow, "--service-icon-fill": dark ? service.glow : service.color } as CSSProperties}>
             <div className={styles.serviceTop}><span className={styles.serviceIcon}><Icon size={29} strokeWidth={1.8} aria-hidden="true" /></span><span className={styles.serviceMode}>{pediatric ? (es ? "Online o en casa" : "Online or at home") : service.id === "teleconsulta" ? "Online" : (es ? "A domicilio" : "At home")}</span></div>
             <h3>{service.title}</h3>
             <p className={styles.serviceDescription}>{service.description}</p>
@@ -84,6 +84,7 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
       <p className={styles.priceNote}>{es ? "Confirmás la tarifa vigente antes de pagar o solicitar la atención." : "You confirm the current price before paying or requesting care."}</p>
     </section>
 
+    <div className={styles.records}>
     <Link href="/pedir/consultas" className={styles.history}>
       <span className={styles.historyIcon}><ClipboardPlus size={25} strokeWidth={1.7} aria-hidden="true" /></span>
       <span><strong className={`${shimmer.title}${dark ? ` ${shimmer.dark}` : ""}`}>{es ? "Mi historial de atención" : "My care history"}</strong><small>{es ? "Consultas, recetas, certificados y órdenes médicas" : "Consultations, prescriptions, certificates, and medical orders"}</small></span>
@@ -95,6 +96,7 @@ export default function PatientHomeDashboard({ name, photo, dark, locale, prices
       <span><strong>{es ? "Mis documentos" : "My documents"}</strong><small>{es ? "Recetas, certificados y órdenes médicas" : "Prescriptions, certificates, and medical orders"}</small></span>
       <ChevronRight size={21} aria-hidden="true" />
     </Link>
+    </div>
 
     <section className={styles.help} aria-label={es ? "Ayuda para tu atención" : "Help with your care"}>{help}</section>
 
