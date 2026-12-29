@@ -16,6 +16,7 @@ export type Movement = {
   estado: "por_cobrar" | "pago_en_proceso" | "pagada" | "incluida_en_fijo" | "cobrada_efectivo" | "comision_a_descontar" | "saldada_antes" | "en_revision";
   pagado_el: string | null;
   paciente?: string | null;
+  documento?: string | null;
   edad?: number | null;
   motivo?: string | null;
   localidad?: string | null;

@@ -107,8 +107,9 @@ export default function MisGanancias() {
   const totals = summarize(selected);
   const rows = filterMovements(selected, filter);
   const oldest = all.length ? all[all.length - 1].fecha : "";
-  const cycle = data?.ciclos[cycleIndex];
+  // Sólo viene cargado mientras la modalidad híbrida está activa.
   const today = data?.cupo_hibrido_hoy;
+  const cycle = today ? data?.ciclos[cycleIndex] : undefined;
   const rate = data?.semana.comision_porcentaje ?? 20;
   const commission = rate > 0 && rate <= 100 ? rate : 20;
   const balance = Number(data?.saldo ?? 0);
@@ -224,7 +225,7 @@ export default function MisGanancias() {
             <div className={styles.filters} role="group" aria-label="Filtrar consultas">
               {filters.map(([value, label]) => {
                 const count = filterMovements(selected, value).length;
-                return value !== "todas" && !count && filter !== value ? null :
+                return (value !== "todas" && !count && filter !== value) || (value === "hibridas" && !today) ? null :
                   <button type="button" key={value} aria-pressed={filter === value} onClick={() => { setFilter(value); setVisible(PAGE); }}>{label} <span>{count}</span></button>;
               })}
             </div>
@@ -238,6 +239,7 @@ export default function MisGanancias() {
                   <strong>{item.tipo === "teleconsulta" ? "Teleconsulta" : "A domicilio"}{item.hibrida && (covered ? " híbrida" : " híbrida extra")}</strong>
                   <small>{date(item.fecha)} · Consulta #{item.consulta_id} · {methods[item.metodo_pago] || item.metodo_pago}</small>
                   {item.paciente && <span className={styles.patient}><b>{item.paciente}</b>{item.edad != null && `, ${item.edad} ${item.edad === 1 ? "año" : "años"}`}{item.tipo === "domicilio" && item.localidad && ` · ${item.localidad}`}</span>}
+                  {item.documento && <span className={styles.patient}>{item.documento}</span>}
                   {item.motivo && (item.motivo.length > 160
                     ? <details className={styles.reason}><summary><span>Motivo: {item.motivo}</span><u>Ver completo</u></summary></details>
                     : <span className={styles.reason}>Motivo: {item.motivo}</span>)}
@@ -266,11 +268,13 @@ export default function MisGanancias() {
             </section>
             <section className={styles.card} aria-labelledby="tarifas">
               <h2 id="tarifas">Cuánto ganás por consulta</h2>
-              <p className={styles.note}>La comisión de DocYa es del {commission} % sobre el valor de la consulta. El cargo de gestión lo paga el paciente aparte.</p>
-              <ul className={styles.list}>{data.tarifas.map(tarifa => <li key={tarifa.tipo} className={styles.listRow}>
-                <span>{rates[tarifa.tipo] || tarifa.tipo}<br /><small className={styles.muted}>El paciente paga {amount(tarifa.monto_final)} ({amount(tarifa.monto)} + {amount(tarifa.cargo_gestion)} de gestión)</small></span>
-                <strong>{amount(Number(tarifa.monto) * (1 - commission / 100))}</strong>
-              </li>)}</ul>
+              <ul className={styles.list}>{data.tarifas.map(tarifa => {
+                const extra = today && tarifa.tipo.startsWith("teleconsulta_") ? data.ciclos[0]?.extra_ars : undefined;
+                return <li key={tarifa.tipo} className={styles.listRow}>
+                  <span>{rates[tarifa.tipo] || tarifa.tipo}{extra !== undefined && " extra, fuera del fijo"}</span>
+                  <strong>{amount(extra ?? Number(tarifa.monto) * (1 - commission / 100))}</strong>
+                </li>;
+              })}</ul>
             </section>
           </div>
         </>}
