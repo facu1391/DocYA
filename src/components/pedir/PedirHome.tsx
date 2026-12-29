@@ -115,7 +115,7 @@ export default function PedirHome() {
   const [pricesLoading, setPricesLoading] = useState(true);
   const [precios, setPrecios]           = useState<Partial<Record<ServicioId, PrecioServicio>>>({});
   const [referralSummary, setReferralSummary] = useState<PatientReferralSummary | null>(null);
-  const { dark, setTheme, homeBg: bg, cardBg, border, text, muted, headerBg, logo } = usePedirTheme();
+  const { dark, setTheme, cardBg, border, text, muted, logo } = usePedirTheme();
   const { t, locale, setLocale } = useI18n();
   const [showChristmasLogo, setShowChristmasLogo] = useState(false);
 
@@ -381,6 +381,9 @@ export default function PedirHome() {
                   </svg>{appleBusy ? t.pedir.verificando : (locale === "es" ? "Ingresar con Apple" : "Sign in with Apple")}
     </button>
   );
+  const institutionalSupport = (
+    <InstitutionalSupport locale={locale} className="pedir-institutional rounded-2xl border border-white/10 bg-[#0c232b] p-6 text-center md:text-left" />
+  );
   const whatsappSupport = (
     <a
       className="pedir-whatsapp-support"
@@ -403,10 +406,12 @@ export default function PedirHome() {
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={() => { setGoogleUnavailable(false); setGoogleLoaded(true); }} onError={() => setGoogleUnavailable(true)} />
       <Script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js" strategy="afterInteractive" onReady={() => setAppleLoaded(true)} />
 
-      <div className={user ? "pedir-app-page" : undefined} style={{ minHeight: "100vh", background: bg, color: text, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+      <div className={`pedir-ambient-page${user ? " pedir-app-page" : ""}`} style={{ minHeight: "100vh", color: text, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+
+        <div className="pedir-ambient" aria-hidden="true" />
 
         {/* HEADER */}
-        <header className={user ? "pedir-header pedir-app-shell" : "pedir-header pedir-access-header"} style={{ borderBottom: `1px solid ${border}`, background: headerBg, backdropFilter: "blur(14px)", position: "sticky", top: 0, zIndex: 50 }}>
+        <header className={user ? "pedir-header pedir-app-shell" : "pedir-header pedir-access-header"} style={{ borderBottom: "1px solid var(--glass-line)", background: "var(--glass-bar)", backdropFilter: "blur(20px) saturate(1.4)", WebkitBackdropFilter: "blur(20px) saturate(1.4)", position: "sticky", top: 0, zIndex: 50 }}>
           <div className="pedir-header-inner" style={{ maxWidth: 1200, margin: "0 auto" }}>
             <Link href={user ? "/pedir" : "/"} className="pedir-header-logo">
               <Image
@@ -453,7 +458,7 @@ export default function PedirHome() {
             ) : null}
             <button className="pedir-header-language" onClick={() => setLocale(locale === "es" ? "en" : "es")} aria-label={locale === "es" ? "Switch to English" : "Cambiar a Español"} title={locale === "es" ? "English" : "Español"} style={{ background: "none", cursor: "pointer", color: muted, padding: 8, borderRadius: 999, display: "flex", alignItems: "center", gap: 4, border: `1px solid ${border}`, position: "relative" }}>
               <Globe size={18} />
-              <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>{user ? (locale === "es" ? "EN" : "ES") : (locale === "es" ? "English" : "Español")}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>{user ? (locale === "es" ? "EN" : "ES") : (locale === "es" ? "English" : "Español")}</span>
             </button>
             <button className="pedir-header-theme" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={locale === "es" ? dark ? "Usar tema claro" : "Usar tema oscuro" : dark ? "Switch to light mode" : "Switch to dark mode"} style={{ background: "none", cursor: "pointer", color: muted, padding: 8, borderRadius: 999, display: "flex", alignItems: "center", border: `1px solid ${border}` }}>
               {dark ? <Sun size={18} /> : <Moon size={18} />}
@@ -462,7 +467,7 @@ export default function PedirHome() {
           </div>
         </header>
 
-        <main className={user ? "pedir-app-main" : undefined} style={{ maxWidth: 1200, margin: "0 auto", padding: user ? "0 24px 48px" : "0 24px 80px" }}>
+        <main className={user ? "pedir-app-main" : undefined} style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px 48px" }}>
           {user ? (
             /* ── LOGUEADO ─────────────────────────────────────── */
             <>
@@ -494,29 +499,25 @@ export default function PedirHome() {
                     }} /> : null}
               />
 
-              <p className="mb-6 text-center text-xs leading-relaxed" style={{ color: muted }}>{t.pedir.trustSummary}</p>
+              <p className="mb-6 text-center text-sm leading-relaxed" style={{ color: muted }}>{t.pedir.trustSummary}</p>
 
               {/* EMERGENCY STRIP */}
-              <div style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.18)", borderRadius: 18, padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.18)", borderRadius: 16, padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                   <AlertTriangle size={22} color="#f87171" />
                   <div>
-                    <p style={{ fontWeight: 700, color: "#f87171", fontSize: 14, margin: 0 }}>{t.pedir.emergencia}</p>
-                    <p style={{ color: muted, fontSize: 13, margin: 0 }}>{t.pedir.emergenciaDetalle}</p>
+                    <p style={{ fontWeight: 700, color: dark ? "#fca5a5" : "#b91c1c", fontSize: 16, margin: 0 }}>{t.pedir.emergencia}</p>
+                    <p style={{ color: muted, fontSize: 14, margin: 0 }}>{t.pedir.emergenciaDetalle}</p>
                   </div>
                 </div>
-                <a href="tel:107" style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", borderRadius: 12, background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", color: "#f87171", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>
+                <a href="tel:107" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 48, padding: "8px 24px", borderRadius: 12, background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", color: dark ? "#fca5a5" : "#b91c1c", fontWeight: 700, fontSize: 16, textDecoration: "none" }}>
                   <Phone size={16} /> {t.pedir.llamar107}
                 </a>
               </div>
             </>
           ) : (
             <div className="pedir-login">
-              <section className="pedir-login-card" style={{
-                background: dark ? "#0b2029" : "#ffffff",
-                border: `1px solid ${border}`,
-                boxShadow: dark ? "0 18px 50px rgba(0,0,0,.26)" : "0 18px 50px rgba(15,23,42,.08)",
-              }}>
+              <div className="pedir-login-intro">
                 <h1 tabIndex={-1} className="pedir-access-title">
                   {emailView ? (locale === "es" ? "Ingresá con tu correo" : "Sign in with email")
                     : wantsCertificate ? (locale === "es" ? "Consulta por certificado médico" : "Medical certificate consultation")
@@ -528,16 +529,20 @@ export default function PedirHome() {
                     : wantsTeleconsulta ? (locale === "es" ? "Vas a ver el precio antes de pagar." : "You will see the price before paying.")
                     : (locale === "es" ? "Las 24 horas, sin turno." : "24 hours a day, no appointment.")}
                 </p>
+              </div>
+              <section className="pedir-login-card">
                 {!emailView ? (
                   <div className="pedir-access-options">
+                    <div className="pedir-access-main">
                     <div className="pedir-google">
                       <div ref={googleRef} style={{ visibility: googleBusy ? "hidden" : "visible", width: "100%", colorScheme: "light" }} />
                       {googleBusy && <span role="status">{t.pedir.verificando}</span>}
                       {googleUnavailable && <span role="status">{locale === "es" ? "Google no está disponible. Elegí otra opción." : "Google is unavailable. Choose another option."}</span>}
                     </div>
                     <p className="pedir-access-note">{locale === "es" ? "Google es lo más fácil: no necesitás contraseña." : "Google is the easiest way: no password needed."}</p>
+                    </div>
                     {appleDevice && appleButton}
-                    <Link href={registerRoute} className="pedir-access-button">
+                    <Link href={registerRoute} className="pedir-access-button pedir-access-create">
                       {locale === "es" ? "Crear cuenta con mi correo" : "Create an account with my email"}
                     </Link>
                     <button type="button" className="pedir-access-button" onClick={() => setEmailView(true)}>
@@ -550,8 +555,8 @@ export default function PedirHome() {
                     {offersWhatsapp && whatsappUrl && (
                       <a className="pedir-whatsapp-order" target="_blank" rel="noopener noreferrer"
                         href={whatsappOrderLink(whatsappUrl, locale === "en")}>
-                        <FaWhatsapp size={32} aria-hidden="true" />
-                        <span>
+                        <span className="pedir-whatsapp-icon"><FaWhatsapp size={24} aria-hidden="true" /></span>
+                        <span className="pedir-whatsapp-copy">
                           <strong>{locale === "es" ? "¿Te resulta difícil? Pedilo por WhatsApp" : "Finding it hard? Request on WhatsApp"}</strong>
                           <small>{locale === "es" ? "Te guía DocYa IA, nuestra asistente virtual, y la videollamada es con un médico. Escribí o mandá un audio, sin crear una cuenta." : "DocYa AI, our virtual assistant, guides you, and the video call is with a doctor. Text or voice message, no account needed."}</small>
                         </span>
@@ -596,14 +601,15 @@ export default function PedirHome() {
                   <p><ShieldCheck size={18} aria-hidden="true" /> {locale === "es" ? "Tus datos están protegidos" : "Your data is protected"}</p>
                 </div>
               </section>
+              {institutionalSupport}
             </div>
           )}
-          <InstitutionalSupport locale={locale} className="mt-8 rounded-2xl border border-white/10 bg-[#0c232b] p-6 text-center sm:p-8 md:text-left" />
+          {user && institutionalSupport}
         </main>
 
         {/* FOOTER */}
         <footer style={{ borderTop: `1px solid ${border}`, padding: "24px 24px", textAlign: "center" }}>
-          <p style={{ fontSize: 13, color: muted }}>
+          <p style={{ fontSize: 14, lineHeight: "24px", color: muted }}>
             {t.pedir.footerText}
             <Link href="/legal/pacientes/terminos" style={{ color: muted, textDecoration: "underline" }}>{t.pedir.terminos}</Link>
             {" · "}
@@ -631,46 +637,59 @@ export default function PedirHome() {
         .pedir-documents-icon { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(0,179,166,.11); }
         .pedir-documents-copy { min-width: 0; flex: 1; }
         .pedir-documents-arrow { flex: 0 0 auto; }
-        .pedir-login { display: grid; grid-template-columns: minmax(0, 460px); justify-content: center; padding: 32px 0 16px; }
-        .pedir-login-card { width: 100%; min-width: 0; border-radius: 24px; padding: clamp(18px, 5vw, 28px); }
-        .pedir-access-title { text-align: center; font-size: clamp(25px, 5vw, 32px); line-height: 1.2; font-weight: 800; margin: 0 0 10px; }
-        .pedir-access-intro { text-align: center; font-size: 19px; margin: 0 0 20px; }
-        @media (max-width: 400px) { .pedir-access-header .pedir-header-logo img { width: 108px !important; } }
-        .pedir-access-options { display: grid; gap: 10px; }
-        .pedir-whatsapp-order { min-height: 92px; margin-top: 10px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #0f7a3d; color: #fff; text-decoration: none; }
-        .pedir-whatsapp-how { justify-self: center; padding: 10px; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
-        .pedir-whatsapp-order > svg { flex-shrink: 0; }
-        .pedir-whatsapp-order span { display: grid; gap: 3px; }
-        .pedir-whatsapp-order strong { font-size: 20px; line-height: 1.25; }
-        .pedir-whatsapp-order small { font-size: 16px; line-height: 1.35; }
-        .pedir-access-app { display: grid; justify-items: center; gap: 8px; margin-top: 10px; }
-        .pedir-access-app p { margin: 0; font-size: 18px; font-weight: 700; text-align: center; }
-        .pedir-access-note { margin: -2px 0 6px; text-align: center; font-size: 17px; line-height: 1.4; }
-        .pedir-google { min-height: 52px; display: flex; position: relative; align-items: center; justify-content: center; }
+        .pedir-login { display: grid; grid-template-columns: minmax(0, 480px); justify-content: center; gap: var(--space-3); padding: var(--space-4) 0 0; }
+        .pedir-login-intro { text-align: center; }
+        .pedir-access-title { font-size: var(--text-display); line-height: 40px; font-weight: 800; margin: 0 0 var(--space-1); }
+        .pedir-access-intro { font-size: var(--text-lead); line-height: 24px; margin: 0; opacity: .82; }
+        .pedir-login-card { width: 100%; min-width: 0; padding: var(--space-3); border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-card); box-shadow: var(--glass-shadow); }
+        .pedir-access-options { display: grid; gap: var(--space-2); }
+        .pedir-access-main { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid rgba(20,184,166,.42); border-radius: var(--radius-card); background: linear-gradient(160deg, rgba(20,184,166,.22), rgba(20,184,166,.08)); }
+        .pedir-google { min-height: 48px; display: flex; position: relative; align-items: center; justify-content: center; }
         .pedir-google > [role=status] { position: absolute; }
-        .pedir-access-button { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: 1px solid rgba(0,150,137,.65); border-radius: 12px; color: inherit; text-align: center; text-decoration: none; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
-        .pedir-access-primary { background: #28d2c4; color: #032523; }
-        .pedir-apple { background: #161f2c; color: #fff; border-color: #526276; }
+        .pedir-access-note { margin: 0; text-align: center; font-size: var(--text-body); line-height: 24px; }
+        .pedir-login-card .pedir-access-button { min-height: 56px; }
+        .pedir-access-button { width: 100%; display: flex; align-items: center; justify-content: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border: 1px solid var(--glass-line); border-radius: var(--radius-control); background: transparent; color: inherit; text-align: center; text-decoration: none; font: inherit; font-size: var(--text-lead); line-height: 24px; font-weight: 700; cursor: pointer; transition: background-color .18s ease, border-color .18s ease; }
+        .pedir-access-create { background: var(--glass-inset); border-color: rgba(20,184,166,.6); }
+        .pedir-access-button:hover { background-color: rgba(20,184,166,.14); }
+        .pedir-access-primary, .pedir-access-primary:hover { background: #28d2c4; border-color: #28d2c4; color: #032523; }
+        .pedir-apple, .pedir-apple:hover { background: #161f2c; color: #fff; border-color: #526276; }
         .pedir-access-button:disabled { cursor: wait; opacity: .65; }
-        .pedir-access-support { margin-top: 20px; padding-top: 10px; border-top: 1px solid rgba(0,150,137,.3); }
-        .pedir-access-support a, .pedir-access-support p { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; text-align: center; }
-        .pedir-access-support a { min-height: 48px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-        .pedir-access-support p { margin: 4px 0 0; }
-        .pedir-access-field { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
-        .pedir-access-field input { width: 100%; min-height: 54px; border: 1px solid rgba(0,150,137,.6); border-radius: 12px; background: transparent; color: inherit; padding: 10px 12px; font-size: 16px; }
+        .pedir-access-app { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
+        .pedir-access-app p { margin: 0; font-size: var(--text-body); line-height: 24px; font-weight: 600; text-align: center; }
+        .pedir-whatsapp-order { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border: 1px solid rgba(37,168,92,.5); border-radius: var(--radius-card); background: linear-gradient(160deg, rgba(37,168,92,.20), rgba(37,168,92,.08)); color: inherit; text-decoration: none; transition: border-color .18s ease; }
+        .pedir-whatsapp-order:hover { border-color: #25a85c; }
+        .pedir-whatsapp-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: var(--radius-control); background: #0f7a3d; color: #fff; }
+        .pedir-whatsapp-copy { display: grid; gap: 4px; min-width: 0; }
+        .pedir-whatsapp-copy strong { font-size: var(--text-lead); line-height: 24px; }
+        .pedir-whatsapp-copy small { font-size: var(--text-body); line-height: 24px; }
+        .pedir-whatsapp-how { justify-self: center; padding: var(--space-1); font-size: var(--text-body); line-height: 24px; text-decoration: underline; text-underline-offset: 4px; }
+        .pedir-access-support { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--glass-line); }
+        .pedir-access-support a, .pedir-access-support p { display: flex; align-items: center; justify-content: center; gap: var(--space-1); font-size: var(--text-body); line-height: 24px; text-align: center; }
+        .pedir-access-support a { min-height: 48px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+        .pedir-access-support p { margin: 0; }
+        .pedir-access-field { display: grid; gap: var(--space-1); font-size: var(--text-body); line-height: 24px; font-weight: 600; }
+        .pedir-access-field input { width: 100%; min-height: 56px; border: 1px solid rgba(0,150,137,.6); border-radius: var(--radius-control); background: var(--glass-inset); color: inherit; padding: var(--space-1) var(--space-2); font-size: var(--text-body); }
         .pedir-password-field { position: relative; }
-        .pedir-password-field input { padding-right: 58px; }
-        .pedir-password-field button { position: absolute; right: 2px; top: 2px; width: 50px; height: 50px; display: grid; place-items: center; color: inherit; cursor: pointer; }
-        .pedir-access-error { margin: 0; padding: 8px; background: rgba(239,68,68,.15); border-radius: 8px; }
+        .pedir-password-field input { padding-right: 56px; }
+        .pedir-password-field button { position: absolute; right: 4px; top: 4px; width: 48px; height: 48px; display: grid; place-items: center; color: inherit; cursor: pointer; }
+        .pedir-access-error { margin: 0; padding: var(--space-1) var(--space-2); background: rgba(239,68,68,.15); border-radius: var(--radius-control); }
         .pedir-login-card :is(button,a,input):focus-visible { outline: 3px solid #00a998; outline-offset: 3px; }
+        .pedir-app-main .pedir-institutional { margin-top: var(--space-4); }
+        @media (min-width: 1000px) {
+          .pedir-login { grid-template-columns: minmax(0, 1fr) 480px; grid-template-rows: auto 1fr; column-gap: var(--space-8); row-gap: var(--space-4); align-items: start; max-width: 1056px; margin: 0 auto; padding-top: var(--space-6); }
+          .pedir-login-intro { text-align: left; padding-top: var(--space-6); }
+          .pedir-access-title { font-size: 56px; line-height: 64px; margin-bottom: var(--space-2); }
+          .pedir-access-intro { font-size: var(--text-title); line-height: 32px; }
+          .pedir-login-card { grid-column: 2; grid-row: 1 / span 2; }
+        }
         .wa-card { min-width: 220px; }
         .pedir-help-options { display: grid; gap: 12px; width: 340px; max-width: 100%; min-width: 0; }
-        .pedir-whatsapp-support { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 78px; padding: 14px 16px; border: 1px solid #25a85c70; border-radius: 20px; text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
+        .pedir-whatsapp-support { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 80px; padding: 16px 24px; border: 1px solid #25a85c70; border-radius: 16px; text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
         .pedir-whatsapp-support:hover { border-color: #25a85c; }
         .pedir-whatsapp-support > :global(svg) { flex-shrink: 0; }
         .pedir-whatsapp-support > span { display: grid; gap: 4px; min-width: 0; flex: 1; }
-        .pedir-whatsapp-support strong { font-size: 14px; line-height: 1.35; }
-        .pedir-whatsapp-support small { font-size: 12px; line-height: 1.4; }
+        .pedir-whatsapp-support strong { font-size: 16px; line-height: 24px; }
+        .pedir-whatsapp-support small { font-size: 14px; line-height: 20px; }
         @media (max-width: 900px) {
           .pedir-cards { grid-template-columns: 1fr; }
           .pedir-documents-banner { margin-top: -22px; }
@@ -698,8 +717,14 @@ export default function PedirHome() {
           .pedir-documents-banner p:first-child { font-size: 15px !important; }
           .pedir-documents-secondary { display: none; }
           .pedir-documents-arrow { margin-top: 10px; }
-          .pedir-login { padding-top: 20px; padding-bottom: 40px; }
-          .pedir-login-card { width: 100%; }
+          .pedir-login { padding-top: var(--space-3); }
+          .pedir-login-card { padding: var(--space-2); }
+          .pedir-access-header { padding: 0 16px; }
+          .pedir-access-header .pedir-header-inner { display: flex; height: 64px; }
+          .pedir-access-header .pedir-header-logo img { width: 120px !important; }
+          .pedir-access-header .pedir-header-controls { display: flex; width: auto; margin-left: auto; gap: 8px; }
+          .pedir-access-header .pedir-header-language { padding: 8px 12px !important; gap: 4px !important; }
+          .pedir-access-header .pedir-header-theme { width: 46px; justify-content: center; }
         }
         @media (max-width: 340px) {
           .pedir-header-controls { grid-template-columns: minmax(70px, .85fr) minmax(76px, 1.15fr) 46px 42px; gap: 4px; }
@@ -724,7 +749,7 @@ export default function PedirHome() {
           .pedir-app-shell .pedir-header-controls { gap: 4px; }
           .pedir-app-main { padding-left: 16px !important; padding-right: 16px !important; }
           .pedir-app-page { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-          .pedir-app-main .pedir-whatsapp-support { min-height: 78px; border-radius: 17px; }
+          .pedir-app-main .pedir-whatsapp-support { padding: 16px; }
         }
       `}</style>
     </>

@@ -2,12 +2,37 @@
   --pedir-focus: #14b8a6;
   --pedir-dark-page-background: radial-gradient(ellipse 80% 520px at 0% 580px, rgba(0,179,166,.18), transparent 75%), radial-gradient(ellipse 75% 620px at 100% 340px, rgba(22,105,175,.15), transparent 75%), #04151c;
   --pedir-page-background: var(--pedir-dark-page-background);
+  /* Espacios: múltiplos de 8 (4 sólo entre un título y su bajada). */
+  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-6: 48px; --space-8: 64px;
+  /* Letras: siete tamaños, nada por debajo de 12. */
+  --text-label: 12px; --text-small: 14px; --text-body: 16px; --text-lead: 18px; --text-title: 24px; --text-display: 32px; --text-hero: 40px;
+  --radius-control: 12px; --radius-card: 16px; --radius-panel: 24px;
+  /* Vidrio en capas: encabezado, tarjeta y panel dentro de la tarjeta. */
+  --glass-bar: rgba(6,24,32,.72);
+  --glass-card: linear-gradient(160deg, rgba(148,226,222,.13), rgba(120,190,205,.055) 55%), rgba(7,30,39,.62);
+  --glass-inset: rgba(190,240,240,.07);
+  --glass-line: rgba(178,232,232,.17);
+  --glass-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 64px -24px rgba(0,8,14,.75);
+  --ambient: radial-gradient(60% 48% at 12% 6%, rgba(20,184,166,.34), transparent 70%), radial-gradient(56% 52% at 96% 30%, rgba(38,112,205,.30), transparent 72%), radial-gradient(70% 46% at 40% 108%, rgba(13,148,136,.26), transparent 72%), #04151c;
   min-height: 100svh;
   background: var(--pedir-page-background);
   text-rendering: optimizeLegibility;
 }
 .light .pedir-experience {
   --pedir-page-background: radial-gradient(ellipse 80% 520px at 0% 580px, rgba(0,179,166,.09), transparent 75%), radial-gradient(ellipse 75% 620px at 100% 340px, rgba(22,105,175,.07), transparent 75%), #f5f7fa;
+  --glass-bar: rgba(247,251,252,.74);
+  --glass-card: linear-gradient(160deg, rgba(255,255,255,.94), rgba(255,255,255,.72));
+  --glass-inset: rgba(8,121,109,.055);
+  --glass-line: rgba(14,80,92,.15);
+  --glass-shadow: inset 0 1px 0 #fff, 0 24px 56px -28px rgba(13,62,80,.34);
+  --ambient: radial-gradient(60% 48% at 10% 4%, rgba(20,184,166,.30), transparent 70%), radial-gradient(56% 52% at 98% 32%, rgba(56,132,224,.22), transparent 72%), radial-gradient(70% 46% at 38% 108%, rgba(20,184,166,.20), transparent 72%), #f1f6f8;
+}
+/* Luz ambiental: fija detrás del contenido, sin animación ni filtros que carguen el celular. */
+.pedir-ambient-page { position: relative; isolation: isolate; }
+.pedir-ambient { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; pointer-events: none; background: var(--ambient); }
+@media (prefers-reduced-transparency: reduce) {
+  .pedir-experience { --glass-bar: #06212b; --glass-card: #0b2630; --glass-inset: #12323d; }
+  .light .pedir-experience { --glass-bar: #ffffff; --glass-card: #ffffff; --glass-inset: #eff6f6; }
 }
 .pedir-experience main { animation: pedir-enter .3s ease-out; }
 .pedir-experience h1, .pedir-experience h2, .pedir-experience h3 { text-wrap: balance; letter-spacing: -.025em; }
