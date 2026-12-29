@@ -643,8 +643,8 @@ export default function PedirHome() {
         .pedir-access-intro { font-size: var(--text-lead); line-height: 24px; margin: 0; opacity: .82; }
         .pedir-login-card { width: 100%; min-width: 0; padding: var(--space-3); border: 1px solid var(--glass-line); border-radius: var(--radius-panel); background: var(--glass-card); box-shadow: var(--glass-shadow); }
         .pedir-access-options { display: grid; gap: var(--space-2); }
-        .pedir-access-main { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--panel-main-line); border-radius: var(--radius-card); background: var(--panel-main); }
-        .pedir-google { min-height: 48px; display: flex; position: relative; align-items: center; justify-content: center; }
+        .pedir-access-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--panel-main-line); border-radius: var(--radius-card); background: var(--panel-main); }
+        .pedir-google { min-width: 0; min-height: 48px; display: flex; position: relative; align-items: center; justify-content: center; }
         .pedir-google > [role=status] { position: absolute; }
         .pedir-access-note { margin: 0; text-align: center; font-size: var(--text-body); line-height: 24px; }
         .pedir-login-card .pedir-access-button { min-height: 56px; }
