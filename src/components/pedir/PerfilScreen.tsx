@@ -10,6 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import AddressInput from "./AddressInput";
+import PatientDataCorrection from "./PatientDataCorrection";
 import WhatsappConsultationConsent from "./WhatsappConsultationConsent";
 import { usePedirTheme } from "./theme";
 import { useI18n } from "@/lib/i18n/context";
@@ -34,7 +35,7 @@ const notify = (msg: string, ok = true) => {
 
 export default function PerfilScreen() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [user, setUser] = useState<PedirUser | null>(null);
   const { dark, bg, surface, brandBorder: border, text, muted, inputBg, headerBg, logo } = usePedirTheme();
 
@@ -67,6 +68,14 @@ export default function PerfilScreen() {
       setNombreCompleto(u.full_name ?? "");
     } catch { router.replace("/pedir"); }
   }, [router]);
+
+  // Si DocYa ya aprobó una corrección, el saludo del inicio muestra el nombre nuevo.
+  const actualizarNombre = useCallback((full_name: string) => {
+    try {
+      const guardado = JSON.parse(localStorage.getItem("pedir_user") || "null");
+      if (guardado && guardado.full_name !== full_name) localStorage.setItem("pedir_user", JSON.stringify({ ...guardado, full_name }));
+    } catch {}
+  }, []);
 
   const guardar = useCallback(async () => {
     if (!user) return;
@@ -141,7 +150,8 @@ export default function PerfilScreen() {
       <main style={{ maxWidth: 720, margin: "0 auto", padding: "32px 20px 80px" }}>
         {user.perfil_completo ? (
           <>
-            <h1 style={{ fontSize: 28, marginBottom: 20 }}>Mi perfil</h1>
+            <h1 style={{ fontSize: 32, fontWeight: 800, marginBottom: 24 }}>{locale === "en" ? "My profile" : "Mi perfil"}</h1>
+            <PatientDataCorrection token={user.access_token} onName={actualizarNombre} />
             <WhatsappConsultationConsent token={user.access_token} />
           </>
         ) : <>

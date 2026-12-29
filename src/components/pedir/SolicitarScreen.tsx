@@ -169,10 +169,10 @@ export default function SolicitarScreen() {
     { id: "efectivo", icon: Banknote,   label: t.solicitar.metodos.efectivoTitle, sub: t.solicitar.metodos.efectivoSub },
   ];
 
-  const METODOS_ONLINE = METODOS.filter(m => m.id !== "efectivo");
-  const METODOS_PRINCIPALES = METODOS_ONLINE.filter(m => m.id === "qr_mp" || m.id === "tarjeta" || m.id === "paypal")
-    .sort((a, b) => priorizarQr ? Number(b.id === "qr_mp") - Number(a.id === "qr_mp") : 0);
-  const METODOS_SECUNDARIOS = METODOS_ONLINE.filter(m => m.id === "transferencia");
+  // Todos a la vista, en este orden.
+  const ORDEN_ONLINE: MetodoPago[] = ["qr_mp", "transferencia", "tarjeta", "paypal"];
+  const METODOS_ONLINE = METODOS.filter(m => m.id !== "efectivo")
+    .sort((a, b) => ORDEN_ONLINE.indexOf(a.id) - ORDEN_ONLINE.indexOf(b.id));
 
   const cfg = TIPO_CONFIG[tipo] ?? TIPO_CONFIG.medico;
 
@@ -199,7 +199,6 @@ export default function SolicitarScreen() {
   const [guardandoFamiliar, setGuardandoFamiliar] = useState(false);
   const [metodoPago, setMetodoPago] = useState<MetodoPago>(tipo === "teleconsulta" ? "tarjeta" : "efectivo");
   const metodoElegido = useRef(false);
-  const [otrosMediosAbiertos, setOtrosMediosAbiertos] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [retryHandoff, setRetryHandoff] = useState<RetryRequestHandoff | null>(null);
@@ -891,7 +890,6 @@ export default function SolicitarScreen() {
     setPaymentIssue(null);
     metodoElegido.current = true;
     setMetodoPago(metodo);
-    if (metodo === "saldo_mp" || metodo === "transferencia") setOtrosMediosAbiertos(true);
   };
 
   const renderMetodoOnline = (m: typeof METODOS_ONLINE[number]) => {
@@ -1211,7 +1209,7 @@ export default function SolicitarScreen() {
                 <div style={{ padding: 16, marginBottom: 16, borderRadius: 16, border: "1px solid rgba(129,140,248,.45)", background: "rgba(129,140,248,.13)" }}>
                   <p style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 900 }}><Gift size={19} style={{ verticalAlign: "middle", marginRight: 7 }} />Tenés {availableRewards === 1 ? "una teleconsulta gratis" : `${availableRewards} teleconsultas gratis`}</p>
                   <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", fontWeight: 750 }}><input type="radio" checked={metodoPago === "referral_voucher"} onChange={() => setMetodoPago("referral_voucher")} />Usar mi teleconsulta gratis</label>
-                  <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", marginTop: 10, color: muted }}><input type="radio" checked={metodoPago !== "referral_voucher"} onChange={() => setMetodoPago(transferAvailable ? "transferencia" : priorizarQr ? "qr_mp" : "tarjeta")} />Elegir otra forma de pago</label>
+                  <label style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer", marginTop: 10, color: muted }}><input type="radio" checked={metodoPago !== "referral_voucher"} onChange={() => setMetodoPago(priorizarQr ? "qr_mp" : transferAvailable ? "transferencia" : "tarjeta")} />Elegir otra forma de pago</label>
                 </div>
               )}
               <label style={{ display: "block", fontSize: 13, fontWeight: 700, color: muted, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 14 }}>
@@ -1220,26 +1218,7 @@ export default function SolicitarScreen() {
               {metodoPago !== "referral_voucher" && <>
                 {renderMetodoEfectivo()}
                 <div className="payment-methods-primary">
-                  {METODOS_PRINCIPALES.filter(method => method.id !== "paypal" || !translationLanguage).map(renderMetodoOnline)}
-                </div>
-                <div style={{ marginBottom: 18 }}>
-                  <button
-                    type="button"
-                    aria-expanded={otrosMediosAbiertos}
-                    onClick={() => {
-                      if (metodoPago === "saldo_mp" || metodoPago === "transferencia") setOtrosMediosAbiertos(true);
-                      else setOtrosMediosAbiertos(abierto => !abierto);
-                    }}
-                    style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "11px 13px", borderRadius: 14, border: `1px solid ${metodoPago === "saldo_mp" || metodoPago === "transferencia" ? cfg.color : border}`, background: metodoPago === "saldo_mp" || metodoPago === "transferencia" ? `${cfg.color}10` : "transparent", color: text, cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 800, textAlign: "left" }}
-                  >
-                    <span>Otros medios de pago{metodoPago === "transferencia" ? " · Transferencia seleccionada" : ""}</span>
-                    <ChevronDown size={18} color={metodoPago === "saldo_mp" || metodoPago === "transferencia" ? cfg.color : muted} style={{ flexShrink: 0, transform: otrosMediosAbiertos ? "rotate(180deg)" : "rotate(0deg)", transition: "transform .15s" }} />
-                  </button>
-                  {otrosMediosAbiertos && (
-                    <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
-                      {METODOS_SECUNDARIOS.map(renderMetodoOnline)}
-                    </div>
-                  )}
+                  {METODOS_ONLINE.filter(method => method.id !== "paypal" || !translationLanguage).map(renderMetodoOnline)}
                 </div>
               </>}
               {metodoPago !== "referral_voucher" && metodoPago !== "efectivo" && (
@@ -1374,12 +1353,11 @@ export default function SolicitarScreen() {
 
       <style>{`
         .teleconsulta-whatsapp-help { position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; background: #25d366; color: #063b24; text-decoration: none; font-size: 14px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
-        .payment-methods-primary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .payment-methods-primary { display: grid; gap: 8px; margin-bottom: 16px; }
         .family-member-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         .family-modal-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         @media (max-width: 640px) { .teleconsulta-whatsapp-help { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); width: 52px; height: 52px; min-height: 52px; padding: 0; justify-content: center; } .teleconsulta-whatsapp-help span { display: none; } }
         @media (max-width: 560px) { .family-member-grid, .family-modal-fields { grid-template-columns: 1fr; } }
-        @media (max-width: 420px) { .payment-methods-primary { grid-template-columns: 1fr; } }
       `}</style>
 
       {modalFamiliarAbierto && (
