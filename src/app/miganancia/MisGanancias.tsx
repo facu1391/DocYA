@@ -275,6 +275,7 @@ export default function MisGanancias() {
                   <strong>{amount(extra ?? Number(tarifa.monto) * (1 - commission / 100))}</strong>
                 </li>;
               })}</ul>
+              {data.tarifas.some(tarifa => tarifa.tipo.startsWith("teleconsulta_")) && <p className={styles.today}><b>Hacer domicilios te da ventaja:</b> los médicos que hacen domicilios reciben las teleconsultas unos segundos antes.</p>}
             </section>
           </div>
         </>}
