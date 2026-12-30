@@ -272,3 +272,13 @@ export async function recuperarConsultaPendienteGlobal(
     return null;
   }
 }
+
+/** La transferencia que este paciente dejó en curso, solo si ya se aprobó. Evita que pida y pague dos veces. */
+export async function recuperarTransferenciaPaga(user: PedirUser): Promise<ConsultaEnCursoInfo | null> {
+  const pago = leerPagoPendienteLocal();
+  if (pago?.metodo_pago !== "transferencia" || String(pago.paciente_uuid) !== String(user.id)) return null;
+  const info = await recuperarConsultaPendienteGlobal(user);
+  if (info?.consultaId !== String(pago.consulta_id)) return null;
+  limpiarPagoPendiente();
+  return info;
+}

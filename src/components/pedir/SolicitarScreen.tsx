@@ -22,7 +22,7 @@ import { usePedirTheme } from "./theme";
 import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import { allowTeleconsultOffer, useTeleconsultOffer } from "@/lib/pedir/teleconsultOffer";
 import { useI18n } from "@/lib/i18n/context";
-import { guardarPagoPendiente, limpiarPagoPendiente, solicitarConsulta } from "@/lib/pedir/pendingPayment";
+import { guardarPagoPendiente, limpiarPagoPendiente, recuperarTransferenciaPaga, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } from "@/lib/pedir/patientReferrals";
 import { PATIENT_REFERRALS_ENABLED } from "@/lib/pedir/referralFeature";
 import { createPatientFamilyMember, getPatientFamily, familyMemberAge, type PatientFamilyMember } from "@/lib/pedir/patientFamily";
@@ -616,6 +616,13 @@ export default function SolicitarScreen() {
         }
         return true;
       };
+
+      // Volvió del banco a esta pantalla: si el pedido anterior ya está pago, se sigue con ese.
+      const paga = await recuperarTransferenciaPaga(user);
+      if (paga) {
+        router.replace(`/pedir/buscando?consulta_id=${paga.consultaId}&tipo=${paga.tipo}&metodo=transferencia`);
+        return;
+      }
 
       if (metodoPago === "paypal") {
         if (!paypalEnabled || !user.access_token || tipo !== "teleconsulta") throw new Error(t.paypalCheckout.checkError);
