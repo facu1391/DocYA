@@ -43,6 +43,7 @@ export default function TransferenciaScreen() {
   const [otraCuenta, setOtraCuenta] = useState(false);
   const [titular, setTitular] = useState("");
   const [copiado, setCopiado] = useState("");
+  const [recibida, setRecibida] = useState(false);
 
   useEffect(() => {
     try {
@@ -111,6 +112,7 @@ export default function TransferenciaScreen() {
     if (!res.ok) return;
     const data = await res.json();
     const nuevo = data.estado as Estado;
+    setRecibida(data.recibida === true);
     // Al volver a la página se retoma lo ya informado; si se rechazó, puede volver a avisar.
     if (estado === "sin_aviso" && (nuevo === "sin_aviso" || nuevo === "rechazada")) return;
     setEstado(nuevo);
@@ -164,8 +166,8 @@ export default function TransferenciaScreen() {
     <main style={{ minHeight: "100vh", background: bg, color: text, padding: "36px 18px", fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" }}>
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <Landmark size={38} color="#2dd4bf" />
-          <h1 style={{ fontSize: 26, margin: "12px 0 6px" }}>{informada ? "Recibimos tu aviso" : creditoDisponible ? "Tenés un pago disponible" : "Pagá por transferencia"}</h1>
+          <Landmark size={38} color="#2dd4bf" style={{ display: "block", margin: "0 auto" }} />
+          <h1 style={{ fontSize: 26, fontWeight: 800, margin: "12px 0 6px" }}>{informada ? "Recibimos tu aviso" : creditoDisponible ? "Tenés un pago disponible" : "Pagá por transferencia"}</h1>
           <p style={{ color: muted, lineHeight: 1.5, margin: 0 }}>
             {informada
               ? <>Transferencia de <strong style={{ color: text }}>{dinero}</strong> para la consulta #{consultaId}.</>
@@ -208,7 +210,7 @@ export default function TransferenciaScreen() {
 
         {estado === "sin_aviso" && <button onClick={avisar} disabled={loading || (!creditoDisponible && !aTransferir)} style={{ width: "100%", marginTop: 18, padding: 16, border: 0, borderRadius: 16, background: "#00b3a6", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer" }}>{loading ? <Loader2 className="animate-spin" size={20} /> : creditoDisponible ? "Usar pago disponible" : "Ya hice la transferencia"}</button>}
         {estado === "sin_aviso" && !creditoDisponible && <p style={{ textAlign: "center", fontSize: 14, margin: "16px 0 0" }}><Link href={`/pedir/solicitar?tipo=${tipo}`} style={{ color: muted }}>Todavía no transferí: pagar de otra forma</Link></p>}
-        {estado === "pendiente" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(245,158,11,.12)", color: dark ? "#fbbf24" : "#92400e", display: "flex", gap: 12, alignItems: "flex-start" }}><Clock3 size={22} style={{ flexShrink: 0 }} /><div><strong>Estamos verificando tu transferencia</strong><div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>{exacto && <>Tiene que ser de <strong>{dinero}</strong> exactos. {automatica && <>Si mandaste otro importe, la revisa una persona de {TRANSFER_HOURS_ES}. </>}</>}{!verificando && !automatica && <>Las verificamos de {TRANSFER_HOURS_ES}. </>}Dejá esta página abierta: cuando la aprobemos, tu consulta sigue sola. Si la cerrás, volvé a entrar a DocYa con tu cuenta. No hace falta que pagues ni pidas de nuevo.</div><a href={ayuda} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 800, color: "inherit" }}>¿Tarda? Escribinos por WhatsApp</a></div></div>}
+        {estado === "pendiente" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(245,158,11,.12)", color: dark ? "#fbbf24" : "#92400e", display: "flex", gap: 12, alignItems: "flex-start" }}><Clock3 size={22} style={{ flexShrink: 0 }} /><div><strong>{recibida ? "¡Tu transferencia ya llegó!" : "Estamos verificando tu transferencia"}</strong><div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 3 }}>{recibida && "La estamos confirmando. "}{exacto && !recibida && <>Tiene que ser de <strong>{dinero}</strong> exactos. {automatica && <>Si mandaste otro importe, la revisa una persona de {TRANSFER_HOURS_ES}. </>}</>}{!verificando && !automatica && <>Las verificamos de {TRANSFER_HOURS_ES}. </>}Dejá esta página abierta: cuando la aprobemos, tu consulta sigue sola. Si la cerrás, volvé a entrar a DocYa con tu cuenta. No hace falta que pagues ni pidas de nuevo.</div><a href={ayuda} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 800, color: "inherit" }}>¿Tarda? Escribinos por WhatsApp</a></div></div>}
         {estado === "rechazada" && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(239,68,68,.12)", color: "#f87171", display: "flex", gap: 12 }}><XCircle size={22} /><div><strong>No pudimos verificarla</strong><div style={{ fontSize: 13, marginTop: 3 }}>Revisa el importe o comunicate con soporte antes de volver a avisar.</div></div></div>}
         {(estado === "aprobada" || estado === "activada") && <div style={{ marginTop: 18, padding: 18, borderRadius: 16, background: "rgba(16,185,129,.12)", color: "#34d399", display: "flex", gap: 12 }}><Check size={22} /><strong>Transferencia aprobada. Iniciando consulta...</strong></div>}
         {loading && estado !== "sin_aviso" && <div style={{ display: "flex", justifyContent: "center", marginTop: 18 }}><Loader2 className="animate-spin" color="#2dd4bf" /></div>}
