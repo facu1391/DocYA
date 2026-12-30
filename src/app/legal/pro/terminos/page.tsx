@@ -20,7 +20,7 @@ export default function Terminos() {
           <div className="mx-auto w-full max-w-6xl px-4">
             <div className="mx-auto max-w-3xl text-center">
               <div className="flex justify-center">
-                <span className="badge">Última actualización: 30/05/2026</span>
+                <span className="badge">Última actualización: 30/12/2026</span>
               </div>
               <h1 className="mt-4 text-2xl md:text-4xl font-semibold">
                 Términos y Condiciones — DocYa Pro
@@ -148,7 +148,7 @@ export default function Terminos() {
                   El valor de cada prestación será el <strong>vigente e informado a través de la plataforma al momento de la solicitud</strong>, pudiendo variar según el tipo de servicio, modalidad, horario, ubicación u otras condiciones aplicables.
                 </li>
                 <li>
-                  La comisión de <strong>DocYa SAS será del 20%</strong> sobre el valor de la prestación, correspondiente al servicio de intermediación digital.
+                  La comisión de <strong>DocYa SAS será del 20%</strong> sobre el valor de la prestación, más el <strong>cargo de gestión</strong> incluido en el precio final que abona el paciente. Ambos conceptos retribuyen el servicio de intermediación digital y no reducen el honorario informado al profesional.
                 </li>
                 <li>
                   DocYa SAS liquidará al profesional el importe que le corresponda luego de aplicar la comisión de intermediación y los demás conceptos que resulten aplicables conforme a estos Términos y Condiciones.
@@ -160,7 +160,7 @@ export default function Terminos() {
                   El profesional será <strong>responsable exclusivo de sus obligaciones fiscales ante ARCA</strong> como prestador independiente.
                 </li>
                 <li>
-                  DocYa SAS emitirá los comprobantes fiscales que correspondan por sus servicios de intermediación.
+                  DocYa SAS emitirá al profesional el comprobante fiscal por la <strong>comisión y el cargo de gestión</strong> de las consultas finalizadas desde el 28/12/2026. Ese comprobante no implica un cobro adicional: los importes ya están contemplados en la liquidación.
                 </li>
               </ul>
 
