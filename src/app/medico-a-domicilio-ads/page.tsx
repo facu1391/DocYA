@@ -6,6 +6,7 @@ import styles from "./landing.module.css";
 export const metadata: Metadata = {
   title: "Médico a domicilio en CABA sin turno | DocYa",
   description: "Solicitá una consulta médica particular y presencial en CABA con un médico matriculado, según disponibilidad.",
+  keywords: [],
   robots: { index: false, follow: true },
 };
 
