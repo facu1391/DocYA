@@ -1,8 +1,10 @@
 .rating { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; max-width: 100%; padding: 8px 16px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); color: inherit; font-size: 14px; line-height: 20px; text-align: left; text-decoration: none; transition: background-color .18s ease; }
 .rating:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .rating:focus-visible { outline: 3px solid #36d6c2; outline-offset: 4px; }
-.stars { flex-shrink: 0; color: #f5b301; font-size: 16px; letter-spacing: 1px; }
-.copy { display: flex; flex-wrap: wrap; gap: 0 8px; }
-.copy strong { font-weight: 600; }
+.logo { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+.copy { display: grid; }
+.score { display: flex; align-items: center; gap: 8px; }
+.score strong { font-size: 16px; font-weight: 700; }
+.stars { color: #f5b301; font-size: 16px; letter-spacing: 1px; }
 .count { opacity: .8; }
-.arrow { flex-shrink: 0; font-size: 18px; opacity: .7; }
+.arrow { flex-shrink: 0; margin-left: 8px; font-size: 18px; opacity: .7; }
