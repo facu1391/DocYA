@@ -1,0 +1,8 @@
+.rating { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; max-width: 100%; padding: 8px 16px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); color: inherit; font-size: 14px; line-height: 20px; text-align: left; text-decoration: none; transition: background-color .18s ease; }
+.rating:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.rating:focus-visible { outline: 3px solid #36d6c2; outline-offset: 4px; }
+.stars { flex-shrink: 0; color: #f5b301; font-size: 16px; letter-spacing: 1px; }
+.copy { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.copy strong { font-weight: 600; }
+.count { opacity: .8; }
+.arrow { flex-shrink: 0; font-size: 18px; opacity: .7; }

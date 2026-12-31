@@ -6,6 +6,7 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, ClipboardList, FileCheck, FolderOpen, Video, Wallet } from "lucide-react";
+import GoogleRating from "@/components/google-reviews/GoogleRating";
 import WhatsAppSupportButton from "@/components/fab/WhatsAppSupportButton";
 import TeleconsultaGuideVideo from "@/components/pedir/TeleconsultaGuideVideo";
 import { rememberAdsSignup, saveLandingJourney, sendLandingEvent } from "@/lib/marketing/adsLanding";
@@ -126,6 +127,7 @@ export default function TeleconsultaAds({ certificados = false, paid = true, esc
       </p>
       {!escolar && <p className="mb-4 min-h-7 text-lg font-semibold" aria-live="polite">{formattedPrice ? `${formattedPrice} por teleconsulta` : "Consultá la tarifa vigente al solicitar"}</p>}
       <div ref={heroAction}>{requestButton}</div>
+      <div className="mt-4"><GoogleRating /></div>
       <p className="mt-3 text-sm text-text-muted">Ingresá o creá tu cuenta para continuar. Vas a poder revisar el importe antes de pagar.</p>
       {!escolar && <><p className="mt-3 text-sm text-text-muted">
         ¿Tenés dudas antes de pagar?{" "}

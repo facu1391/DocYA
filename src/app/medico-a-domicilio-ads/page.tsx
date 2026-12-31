@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
+import GoogleRating from "@/components/google-reviews/GoogleRating";
 import LandingDetails from "./LandingDetails";
 import styles from "./landing.module.css";
 
@@ -28,6 +29,7 @@ export default function MedicoADomicilioAdsPage() {
               <p className={styles.lead}>Pedí una consulta presencial en tu casa con un médico matriculado. La atención es particular y está sujeta a disponibilidad de profesionales.</p>
               <a href="/pedir" className={styles.button}>Solicitar un médico <ArrowRight size={19} aria-hidden /></a>
               <a href="#tarifas" className={styles.priceLink}>Ver precios</a>
+              <div className={styles.googleRating}><GoogleRating /></div>
             </div>
             <video className={styles.video} controls playsInline preload="none"
               poster="/videos/docya-domicilio-ads.webp" aria-label="Video de atención médica a domicilio con DocYa">

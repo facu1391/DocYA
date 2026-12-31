@@ -24,6 +24,7 @@ import { patientPhotoUrl } from "@/lib/pedir/patientPhoto";
 import { AppStoreBadges } from "./PatientAppCard";
 import PatientCredential from "./PatientCredential";
 import PatientHomeDashboard from "./PatientHomeDashboard";
+import GoogleRating from "@/components/google-reviews/GoogleRating";
 import InstitutionalSupport from "@/components/layouts/InstitutionalSupport";
 import WhatsappNoticePreference from "./WhatsappNoticePreference";
 import WhatsappAccountOrder from "./WhatsappAccountOrder";
@@ -530,6 +531,7 @@ export default function PedirHome() {
                     : wantsTeleconsulta ? (locale === "es" ? "Vas a ver el precio antes de pagar." : "You will see the price before paying.")
                     : (locale === "es" ? "Las 24 horas, sin turno." : "24 hours a day, no appointment.")}
                 </p>
+                <GoogleRating english={locale === "en"} className="mt-4" />
               </div>
               <section className="pedir-login-card">
                 {!emailView ? (

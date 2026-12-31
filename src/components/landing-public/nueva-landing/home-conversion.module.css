@@ -19,6 +19,7 @@
 .homeButton:focus-visible, .videoButton:focus-visible { outline: 3px solid var(--home-accent, #36d6c2); outline-offset: 4px; }
 .homeButton:disabled, .videoButton:disabled, .homeButton[aria-disabled="true"], .videoButton[aria-disabled="true"] { background: #d3dddf; color: #53636a; border-color: #a7b7be; cursor: not-allowed; }
 .hero a:focus-visible, .content a:focus-visible, .content button:focus-visible, .content summary:focus-visible { outline: 3px solid var(--home-accent); outline-offset: 5px; }
+.googleRating { margin-top: 24px; }
 .caption { font-size: 12px; line-height: 1.7; margin: 24px 0 0; color: #bdcfd8; }
 .whatsappSupport { margin-top: 26px; }
 .whatsappSupport p { margin: 0 0 8px; color: #bdcfd8; font-size: 15px; line-height: 1.7; }

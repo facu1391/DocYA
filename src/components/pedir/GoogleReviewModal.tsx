@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Star } from "lucide-react";
+import { GOOGLE_REVIEWS_URL } from "@/components/google-reviews/google-profile";
 import { usePedirTheme } from "./theme";
-
-const GOOGLE_REVIEW_URL = "https://www.google.com/maps/place/Docya/@-34.5881905,-58.5046802,28631m/data=!3m1!1e3!4m8!3m7!1s0x227cfd3ecd2165ab:0xb45f693db877ce97!8m2!3d-34.5883596!4d-58.4222798!9m1!1b1!16s%2Fg%2F11zgshhbd1";
 
 export function useGoogleReviewPrompt(consultaId: string, finalizada: boolean) {
   const [open, setOpen] = useState(false);
@@ -63,7 +62,7 @@ export default function GoogleReviewModal({ open, onClose }: { open: boolean; on
           Tu opinión nos ayuda a mejorar y también puede ayudar a otras personas a elegir nuestro servicio.
         </p>
         <a
-          href={GOOGLE_REVIEW_URL}
+          href={GOOGLE_REVIEWS_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 flex min-h-12 w-full items-center justify-center rounded-2xl px-4 text-center text-sm font-extrabold text-white transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
