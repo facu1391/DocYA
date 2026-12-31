@@ -356,6 +356,7 @@ export interface RecetaResumen {
   documento: string;
   url_html?: string | null;
   sent_to_farmalink?: boolean;
+  consulta_id?: number | null;
 }
 
 export async function emitirReceta(

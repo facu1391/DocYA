@@ -172,6 +172,11 @@ export default function HistorialPage() {
                     <div style={{ color:"var(--text-muted)", fontSize:"0.78rem", marginTop:2, display:"flex", alignItems:"center", gap:"0.3rem" }}>
                       <CalendarDays size={11} strokeWidth={1.8} /> {r.fecha} &nbsp;·&nbsp; ID #{r.id}
                     </div>
+                    {r.consulta_id && esValida && (
+                      <div style={{ color:"var(--text-muted)", fontSize:"0.78rem", marginTop:4, lineHeight:1.45 }}>
+                        El paciente ya la tiene en su cuenta de DocYa. No hace falta que se la mandes.
+                      </div>
+                    )}
                   </div>
 
                   {/* Acciones */}
@@ -193,13 +198,13 @@ export default function HistorialPage() {
                     </a>
 
                     {/* Compartir */}
-                    <button title="Compartir receta"
+                    {!r.consulta_id && <button title="Compartir receta"
                       onClick={() => compartirReceta(recetaUrl, r.paciente)}
                       style={{ background:"rgba(124,58,237,0.08)", border:"1px solid rgba(124,58,237,0.2)", color:"#a78bfa", borderRadius:8, padding:"0.45rem 0.9rem", cursor:"pointer", fontSize:"0.82rem", fontWeight:600, transition:"all 0.2s", display:"inline-flex", alignItems:"center", gap:"0.3rem" }}
                       onMouseEnter={(e) => (e.currentTarget.style.background="rgba(124,58,237,0.15)")}
                       onMouseLeave={(e) => (e.currentTarget.style.background="rgba(124,58,237,0.08)")}>
                       <Share2 size={13} strokeWidth={2} /> Compartir
-                    </button>
+                    </button>}
 
                     {/* Anular */}
                     {esValida && (
