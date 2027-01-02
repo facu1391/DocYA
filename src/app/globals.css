@@ -518,3 +518,8 @@
   background: var(--brand);
   opacity: 1;
 }
+
+/* Guía de DocYa Pro: «hidden» en main impide que el índice acompañe al bajar. */
+main:has(#guia-pro) {
+  overflow: clip visible;
+}
