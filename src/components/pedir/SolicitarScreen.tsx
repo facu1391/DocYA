@@ -21,6 +21,7 @@ import MapView from "./MapView";
 import { usePedirTheme } from "./theme";
 import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import { allowTeleconsultOffer, useTeleconsultOffer } from "@/lib/pedir/teleconsultOffer";
+import { acceptConsultationWhatsapp, useConsultationWhatsapp } from "@/lib/pedir/consultationWhatsapp";
 import { useI18n } from "@/lib/i18n/context";
 import { guardarPagoPendiente, limpiarPagoPendiente, recuperarTransferenciaPaga, solicitarConsulta } from "@/lib/pedir/pendingPayment";
 import { getPatientReferrals, newReferralAttemptKey, reserveReferralReward } from "@/lib/pedir/patientReferrals";
@@ -213,6 +214,7 @@ export default function SolicitarScreen() {
   const [confirmacionPaciente, setConfirmacionPaciente] = useState(false);
   const [avisosWhatsapp, setAvisosWhatsapp] = useState(false);
   const puedeOfrecerTeleconsulta = useTeleconsultOffer(tipo === "medico");
+  const whatsappMedico = useConsultationWhatsapp(tipo === "teleconsulta", user?.access_token);
   const [fueraCobertura, setFueraCobertura] = useState<CoverageResult | null>(null);
   const [verificandoCobertura, setVerificandoCobertura] = useState(false);
   const [availableRewards, setAvailableRewards] = useState(0);
@@ -1516,6 +1518,15 @@ export default function SolicitarScreen() {
                 </p>
               </div>
               <p style={{ color: muted, lineHeight: 1.5 }}>La historia clínica y los documentos se emitirán a nombre de la persona que recibe la atención.</p>
+              {whatsappMedico && <p style={{ color: muted, lineHeight: 1.5 }}>
+                {whatsappMedico.phone
+                  ? locale === "es"
+                    ? <>Al continuar, aceptás que el médico te escriba por el WhatsApp de DocYa al <strong style={{ color: text }}>{whatsappMedico.phone}</strong> si falla la conexión o para hacer un seguimiento. Podés desactivarlo en tu perfil. ¿El número está mal? Corregilo en tu perfil antes de continuar.</>
+                    : <>By continuing, you agree that your doctor may message you on DocYa&apos;s WhatsApp at <strong style={{ color: text }}>{whatsappMedico.phone}</strong> if the connection fails or for follow-up. You can turn this off in your profile. Wrong number? Update it in your profile first.</>
+                  : locale === "es"
+                    ? "Tu cuenta no tiene un teléfono válido. Cargalo en tu perfil para que el médico pueda escribirte por WhatsApp si falla la conexión."
+                    : "Your account has no valid phone number. Add it in your profile so your doctor can message you on WhatsApp if the connection fails."}
+              </p>}
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1.35fr", gap: 10, padding: "0 26px 26px" }}>
@@ -1528,7 +1539,10 @@ export default function SolicitarScreen() {
               </button>
               <button
                 type="button"
-                onClick={handleSubmit}
+                onClick={() => {
+                  if (whatsappMedico?.phone) acceptConsultationWhatsapp(whatsappMedico.phone, user.access_token);
+                  void handleSubmit();
+                }}
                 disabled={submitting}
                 style={{ padding: "14px 16px", borderRadius: 15, border: "none", background: `linear-gradient(90deg, ${cfg.color}, #2dd4bf)`, color: "#fff", fontSize: 14, fontWeight: 800, cursor: submitting ? "wait" : "pointer", fontFamily: "inherit", boxShadow: `0 10px 24px ${cfg.color}35` }}
               >

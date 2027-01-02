@@ -19,6 +19,9 @@
 .address svg { flex-shrink: 0; color: var(--accent); }
 .panel { min-width: 0; padding: 8px 0; }
 .panel > div { box-sizing: border-box; }
+/* Con médico asignado, primero va el acceso a la videollamada. Se ordena por CSS para no cortar una carga en curso. */
+.studiesLast { display: flex; flex-direction: column; }
+.studiesLast > [aria-labelledby="patient-studies"] { order: 1; margin-top: 24px; }
 .status > div:first-child { display: none !important; }
 .status h1 { font-size: 22px !important; }
 @keyframes pulse { 0% { transform: scale(.75); opacity: .3; } 100% { transform: scale(1.2); opacity: 0; } }

@@ -19,6 +19,7 @@ import { usePedirTheme } from "./theme";
 import InternationalPaymentHelp from "./InternationalPaymentHelp";
 import GoogleReviewModal, { useGoogleReviewPrompt } from "./GoogleReviewModal";
 import PacienteChat from "./PacienteChat";
+import PatientStudies from "./PatientStudies";
 import NoDoctorAvailableModal from "./NoDoctorAvailableModal";
 import PatientAppCard from "./PatientAppCard";
 import { useI18n } from "@/lib/i18n/context";
@@ -101,7 +102,7 @@ const notify = (message: string) => {
 };
 
 export default function BuscandoScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
   const consultaId = params.get("consulta_id") ?? "";
@@ -523,9 +524,12 @@ export default function BuscandoScreen() {
             {esTeleconsulta && <div className={styles.address}><Video size={18} /><span>{t.buscando.tipos.teleconsulta}</span></div>}
           </div>
         </section>
-        <section className={styles.panel} aria-label={estadoTitulo}>
+        <section className={`${styles.panel} ${esTeleconsulta && !esPendiente ? styles.studiesLast : ""}`} aria-label={estadoTitulo}>
         {esTeleconsulta && data && (esPendiente || estado === "asignada" || estado === "en_videollamada") && !paymentState && (
           <WhatsappConsultationConsent token={user?.access_token} consultaId={consultaId} />
+        )}
+        {esTeleconsulta && data && user?.access_token && (esPendiente || estado === "asignada" || estado === "en_videollamada") && !paymentState && (
+          <PatientStudies consultaId={consultaId} token={user.access_token} locale={locale === "en" ? "en" : "es"} />
         )}
 
         {paymentState && <div role="status" style={{ display: "grid", gap: 16, padding: 20 }}>
